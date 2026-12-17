@@ -1,0 +1,46 @@
+{
+ "near": {
+  "x0": -140.0,
+  "y0": -140.0,
+  "x1": 140.0,
+  "y1": 140.0,
+  "dem": "assets/dem_near.bin",
+  "dem_w": 280,
+  "dem_h": 280,
+  "dem_note": "float32 LE, row 0 = sever (y1), hodnoty = H - H0, st\u0159edy pixel\u016f",
+  "ortho": "assets/ortho_near.jpg"
+ },
+ "mid": {
+  "x0": -600.0,
+  "y0": -600.0,
+  "x1": 600.0,
+  "y1": 600.0,
+  "dem": "assets/dem_mid.bin",
+  "dem_w": 300,
+  "dem_h": 300,
+  "dem_note": "float32 LE, row 0 = sever (y1), hodnoty = H - H0, st\u0159edy pixel\u016f",
+  "ortho": "assets/ortho_mid.jpg"
+ },
+ "far": {
+  "x0": -6000.0,
+  "y0": -6000.0,
+  "x1": 6000.0,
+  "y1": 6000.0,
+  "dem": "assets/dem_far.bin",
+  "dem_w": 400,
+  "dem_h": 400,
+  "dem_note": "float32 LE, row 0 = sever (y1), hodnoty = H - H0, st\u0159edy pixel\u016f",
+  "ortho": "assets/ortho_far.jpg"
+ },
+ "hor": {
+  "x0": -15000.0,
+  "y0": -15000.0,
+  "x1": 15000.0,
+  "y1": 15000.0,
+  "dem": "assets/dem_hor.bin",
+  "dem_w": 300,
+  "dem_h": 300,
+  "dem_note": "float32 LE, row 0 = sever (y1), hodnoty = H - H0, st\u0159edy pixel\u016f",
+  "ortho": "assets/ortho_hor.jpg"
+ }
+}

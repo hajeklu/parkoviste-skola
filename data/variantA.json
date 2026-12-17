@@ -1,0 +1,5490 @@
+{
+ "meta": {
+  "title": "Varianta A – studie (12/2026)",
+  "summary": "Studie navrhuje samostatné parkoviště pro 7 zaměstnanců ZŠ (z toho 1 vyhrazené) na školní zahradě západně od budovy, se samostatným vjezdem ze silnice III/2911. Před školou vznikají dvě podélná stání K+R a nový chodník 2,0 m podél budovy; levá část oplocení a rododendron se odstraní. Nový přechod je posunutý mimo osu vchodu kvůli zásobování a doplněný zábradlím proti vybíhání dětí a elektrickou bránou pro zásobovací vjezd. Vozovka se nezužuje pod ~6 m asfaltu, aby se vozidla mohla vyhýbat.",
+  "stats": {
+   "Stání pro zaměstnance": "7 (1 vyhrazené)",
+   "Stání K+R": "2 (podélná, 7,75 × 2,25 m)",
+   "Vzdálenost parkoviště od sportovního hřiště": "≈ 4,6 m (k parcele 235/3)",
+   "Vzdálenost parkoviště od dětského hřiště": "≈ 43 m (dětské hřiště za školou)",
+   "Nové zpevněné plochy": "≈ 410 m² (parkoviště ≈ 240 m²)",
+   "Kácení stromů": "1 strom + rododendron (dle studie); navíc modřín ≈ 14 m a strom ≈ 5,5 m (studie neuvádí)",
+   "Nová výsadba": "8 stromů",
+   "Přechod pro chodce": "nový, 3,0 m, mimo osu vchodu, se zábradlím",
+   "Zásobování": "z vozovky el. bránou 4,0 m vedle přechodu",
+   "Zábor zahrady školy": "≈ 360 m² z p. č. 235/2 (z toho zpevněno ≈ 330 m²)",
+   "Dotčené pozemky": "235/2, 2180/1; 238/1 ≈ 5 m² (souhlas vlastníka nebo výkup); u silnice souhlas KSS LK a PČR",
+   "Orientační cena": "≈ 2,2–2,9 mil. Kč bez DPH (odhad z výměr, studie cenu neuvádí)"
+  },
+  "notes": [
+   "Plus: kapacita 7 stání mimo vozovku, rodiče mají vyhrazená K+R stání u chodníku.",
+   "Plus: nový přechod s nástupišti, signálními a varovnými pásy, zábradlím a osvětlením; rozhledy pro 50 km/h jsou ve studii doložené.",
+   "Plus: zásobovací vjezd el. bránou vedle přechodu (kvůli němu studie posunula přechod mimo osu vchodu); vozovka zůstává široká ≈ 6 m.",
+   "Minus (výhrada obce): parkoviště leží jen ≈ 4,6 m od hranice sportovního hřiště (p. č. 235/3), auta ze stání couvají a vyjíždějí v jeho bezprostřední blízkosti.",
+   "Minus: zábor ≈ 360 m² školní zahrady (p. č. 235/2), kácení zeleně a nový vjezd ze silnice vedle trafostanice.",
+   "Minus: výjezd z parkoviště potřebuje kácení stromu kvůli rozhledu a zákaz vjezdu B 1 s výjimkou; úprava hrany silnice (zálivy K+R, nová obruba) vyžaduje souhlas kraje (KSS LK) a Policie ČR.",
+   "Minus: zásobovací vozidlo za bránou (plocha hluboká jen ≈ 2,3 m) pokračuje přes chodník a po cestě ke vchodu, kterou chodí děti.",
+   "Stávající zpomalovací semafor u jižního okraje silnice stojí v rozhledovém poli přechodu; studie ho nekreslí, musel by se přemístit.",
+   "Studie u jižního okraje vozovky západně od zálivů K+R vyznačuje místo pro případnou výhybnu na navazujícím úseku směrem k Frýdlantu (mimo rozsah studie, orientačně).",
+   "Jde o studii (stupeň TST): prvky varianty A jsou převzaté z výkresů studie s přesností cca ±0,1 m. Vozovka, stromy a okolí jsou z ortofota, DMP a katastru (±1–3 m); jižní okraj vozovky je doplněný podle výkresu studie.",
+   "Orientační cena je jen hrubý odhad z výměr (studie cenu neuvádí); výměry jsou orientační.",
+   "Kácení: studie uvádí 1 strom kvůli rozhledu (jedna koruna ≈ Ø 10 m u sjezdu k trafostanici) a rododendron. Podle leteckých dat (DMP 1G a ortofoto) stojí v ploše stavby ještě 2 stromy, které by stavba odstranila také: modřín ≈ 14 m v zálivu K+R a strom ≈ 5,5 m u jižního nástupiště; dále 3 keře u původního plotu.",
+   "Pozemky: stavba zasahuje i na 238/1 ≈ 5 m² (jižní nástupiště). Vlastník neověřen; podmínkou je jeho souhlas nebo výkup části pozemku.",
+   "Vzdálenost od sportovního hřiště = nejmenší vzdálenost ploch stání a uličky parkoviště od hranice parcely 235/3 (sportovní hřiště).",
+   "Vzdálenost od dětského hřiště = nejmenší vzdálenost ploch stání a uličky od nejbližší herní plochy dětí: pískové plochy dětského hřiště za školou nebo pískoviště MŠ. Tato varianta: dětské hřiště za školou ≈ 43 m; pískoviště MŠ ≈ 45 m."
+  ]
+ },
+ "remove": [
+  "fence-school-road-west",
+  "wall-school-road-west",
+  "fence-school-path-west-south",
+  "wall-school-path-west-south",
+  "shrub-rhododendron",
+  "tree-rozhled-west",
+  "gate-school-entrance",
+  "bin-school-2",
+  "mailbox-sjezd"
+ ],
+ "features": [
+  {
+   "id": "a-park-aisle",
+   "kind": "surface",
+   "material": "paving-perm-anthracite",
+   "polygon": [
+    [
+     -15.69,
+     -1.2
+    ],
+    [
+     -11.07,
+     2.83
+    ],
+    [
+     2.82,
+     -13.13
+    ],
+    [
+     2.83,
+     -13.12
+    ],
+    [
+     3.01,
+     -13.3
+    ],
+    [
+     3.21,
+     -13.46
+    ],
+    [
+     3.43,
+     -13.59
+    ],
+    [
+     3.66,
+     -13.69
+    ],
+    [
+     3.9,
+     -13.76
+    ],
+    [
+     4.15,
+     -13.8
+    ],
+    [
+     4.41,
+     -13.81
+    ],
+    [
+     4.66,
+     -13.78
+    ],
+    [
+     4.91,
+     -13.73
+    ],
+    [
+     5.14,
+     -13.64
+    ],
+    [
+     5.37,
+     -13.52
+    ],
+    [
+     4.98,
+     -14.01
+    ],
+    [
+     4.4,
+     -14.63
+    ],
+    [
+     3.81,
+     -15.24
+    ],
+    [
+     3.23,
+     -15.87
+    ],
+    [
+     2.65,
+     -16.49
+    ],
+    [
+     2.06,
+     -17.1
+    ],
+    [
+     1.48,
+     -17.72
+    ],
+    [
+     0.89,
+     -18.34
+    ],
+    [
+     0.32,
+     -18.97
+    ],
+    [
+     -0.28,
+     -19.58
+    ],
+    [
+     -0.88,
+     -20.18
+    ],
+    [
+     -1.49,
+     -20.77
+    ],
+    [
+     -2.11,
+     -21.34
+    ],
+    [
+     -2.74,
+     -21.91
+    ],
+    [
+     -3.1,
+     -22.23
+    ],
+    [
+     -3.16,
+     -22.19
+    ],
+    [
+     -2.77,
+     -21.67
+    ],
+    [
+     -2.44,
+     -21.1
+    ],
+    [
+     -2.19,
+     -20.49
+    ],
+    [
+     -2.03,
+     -19.86
+    ],
+    [
+     -1.94,
+     -19.21
+    ],
+    [
+     -1.94,
+     -18.56
+    ],
+    [
+     -2.03,
+     -17.91
+    ],
+    [
+     -2.2,
+     -17.27
+    ],
+    [
+     -2.45,
+     -16.67
+    ],
+    [
+     -2.77,
+     -16.1
+    ],
+    [
+     -3.17,
+     -15.58
+    ]
+   ],
+   "note": "Parkoviště – ulička 6,0 m a vjezd, vsakovací dlažba 200×200 antracit (spára 10 mm)"
+  },
+  {
+   "id": "a-stall-7",
+   "kind": "surface",
+   "material": "paving-perm-grey",
+   "polygon": [
+    [
+     -11.07,
+     2.83
+    ],
+    [
+     -7.66,
+     5.79
+    ],
+    [
+     -5.89,
+     3.76
+    ],
+    [
+     -9.3,
+     0.79
+    ]
+   ],
+   "note": "Stání č. 7 (2,50 × 4,50 m + 0,50 m přesah), vsakovací dlažba šedá"
+  },
+  {
+   "id": "a-stall-6",
+   "kind": "surface",
+   "material": "paving-perm-grey",
+   "polygon": [
+    [
+     -9.13,
+     0.6
+    ],
+    [
+     -5.73,
+     3.57
+    ],
+    [
+     -4.25,
+     1.88
+    ],
+    [
+     -7.66,
+     -1.09
+    ]
+   ],
+   "note": "Stání č. 6 (2,50 × 4,50 m + 0,50 m přesah), vsakovací dlažba šedá"
+  },
+  {
+   "id": "a-stall-5",
+   "kind": "surface",
+   "material": "paving-perm-grey",
+   "polygon": [
+    [
+     -7.49,
+     -1.28
+    ],
+    [
+     -4.08,
+     1.68
+    ],
+    [
+     -2.61,
+     -0.01
+    ],
+    [
+     -6.02,
+     -2.98
+    ]
+   ],
+   "note": "Stání č. 5 (2,50 × 4,50 m + 0,50 m přesah), vsakovací dlažba šedá"
+  },
+  {
+   "id": "a-stall-4",
+   "kind": "surface",
+   "material": "paving-perm-grey",
+   "polygon": [
+    [
+     -5.85,
+     -3.17
+    ],
+    [
+     -2.44,
+     -0.2
+    ],
+    [
+     -0.97,
+     -1.89
+    ],
+    [
+     -4.38,
+     -4.86
+    ]
+   ],
+   "note": "Stání č. 4 (2,50 × 4,50 m + 0,50 m přesah), vsakovací dlažba šedá"
+  },
+  {
+   "id": "a-stall-3",
+   "kind": "surface",
+   "material": "paving-perm-grey",
+   "polygon": [
+    [
+     -4.21,
+     -5.05
+    ],
+    [
+     -0.8,
+     -2.08
+    ],
+    [
+     0.67,
+     -3.78
+    ],
+    [
+     -2.74,
+     -6.74
+    ]
+   ],
+   "note": "Stání č. 3 (2,50 × 4,50 m + 0,50 m přesah), vsakovací dlažba šedá"
+  },
+  {
+   "id": "a-stall-2",
+   "kind": "surface",
+   "material": "paving-perm-grey",
+   "polygon": [
+    [
+     -2.57,
+     -6.93
+    ],
+    [
+     0.84,
+     -3.97
+    ],
+    [
+     2.31,
+     -5.66
+    ],
+    [
+     -1.1,
+     -8.63
+    ]
+   ],
+   "note": "Stání č. 2 (2,50 × 4,50 m + 0,50 m přesah), vsakovací dlažba šedá"
+  },
+  {
+   "id": "a-stall-1",
+   "kind": "surface",
+   "material": "paving-anthracite-smooth",
+   "polygon": [
+    [
+     -0.93,
+     -8.82
+    ],
+    [
+     2.48,
+     -5.85
+    ],
+    [
+     4.72,
+     -8.43
+    ],
+    [
+     1.31,
+     -11.4
+    ]
+   ],
+   "note": "Stání č. 1 vyhrazené pro osobu se zdravotním postižením, hladká dlažba antracit, 3,50 m"
+  },
+  {
+   "id": "a-stall-divider-1",
+   "kind": "surface",
+   "material": "paving-perm-red",
+   "polygon": [
+    [
+     -9.3,
+     0.79
+    ],
+    [
+     -5.89,
+     3.76
+    ],
+    [
+     -5.73,
+     3.57
+    ],
+    [
+     -9.13,
+     0.6
+    ]
+   ],
+   "note": "Dělicí pruh stání, vsakovací dlažba červená"
+  },
+  {
+   "id": "a-stall-divider-2",
+   "kind": "surface",
+   "material": "paving-perm-red",
+   "polygon": [
+    [
+     -7.66,
+     -1.09
+    ],
+    [
+     -4.25,
+     1.88
+    ],
+    [
+     -4.08,
+     1.68
+    ],
+    [
+     -7.49,
+     -1.28
+    ]
+   ],
+   "note": "Dělicí pruh stání, vsakovací dlažba červená"
+  },
+  {
+   "id": "a-stall-divider-3",
+   "kind": "surface",
+   "material": "paving-perm-red",
+   "polygon": [
+    [
+     -6.02,
+     -2.98
+    ],
+    [
+     -2.61,
+     -0.01
+    ],
+    [
+     -2.44,
+     -0.2
+    ],
+    [
+     -5.85,
+     -3.17
+    ]
+   ],
+   "note": "Dělicí pruh stání, vsakovací dlažba červená"
+  },
+  {
+   "id": "a-stall-divider-4",
+   "kind": "surface",
+   "material": "paving-perm-red",
+   "polygon": [
+    [
+     -4.38,
+     -4.86
+    ],
+    [
+     -0.97,
+     -1.89
+    ],
+    [
+     -0.8,
+     -2.08
+    ],
+    [
+     -4.21,
+     -5.05
+    ]
+   ],
+   "note": "Dělicí pruh stání, vsakovací dlažba červená"
+  },
+  {
+   "id": "a-stall-divider-5",
+   "kind": "surface",
+   "material": "paving-perm-red",
+   "polygon": [
+    [
+     -2.74,
+     -6.74
+    ],
+    [
+     0.67,
+     -3.78
+    ],
+    [
+     0.84,
+     -3.97
+    ],
+    [
+     -2.57,
+     -6.93
+    ]
+   ],
+   "note": "Dělicí pruh stání, vsakovací dlažba červená"
+  },
+  {
+   "id": "a-stall-divider-6",
+   "kind": "surface",
+   "material": "paving-perm-red",
+   "polygon": [
+    [
+     -1.1,
+     -8.63
+    ],
+    [
+     2.31,
+     -5.66
+    ],
+    [
+     2.48,
+     -5.85
+    ],
+    [
+     -0.93,
+     -8.82
+    ]
+   ],
+   "note": "Dělicí pruh stání, vsakovací dlažba červená"
+  },
+  {
+   "id": "a-green-park",
+   "kind": "surface",
+   "material": "grass",
+   "polygon": [
+    [
+     -4.66,
+     -22.99
+    ],
+    [
+     -3.94,
+     -22.36
+    ],
+    [
+     -3.52,
+     -21.94
+    ],
+    [
+     -3.15,
+     -21.46
+    ],
+    [
+     -2.85,
+     -20.94
+    ],
+    [
+     -2.61,
+     -20.38
+    ],
+    [
+     -2.46,
+     -19.8
+    ],
+    [
+     -2.38,
+     -19.21
+    ],
+    [
+     -2.37,
+     -18.6
+    ],
+    [
+     -2.45,
+     -18.01
+    ],
+    [
+     -2.6,
+     -17.42
+    ],
+    [
+     -2.83,
+     -16.87
+    ],
+    [
+     -3.13,
+     -16.34
+    ],
+    [
+     -3.5,
+     -15.87
+    ],
+    [
+     -16.31,
+     -1.16
+    ],
+    [
+     -7.63,
+     6.4
+    ],
+    [
+     4.95,
+     -8.05
+    ],
+    [
+     23.12,
+     7.78
+    ],
+    [
+     23.27,
+     7.61
+    ],
+    [
+     4.78,
+     -8.49
+    ],
+    [
+     -7.66,
+     5.79
+    ],
+    [
+     -15.69,
+     -1.2
+    ],
+    [
+     -3.17,
+     -15.58
+    ],
+    [
+     -2.77,
+     -16.1
+    ],
+    [
+     -2.44,
+     -16.68
+    ],
+    [
+     -2.19,
+     -17.29
+    ],
+    [
+     -2.02,
+     -17.92
+    ],
+    [
+     -1.94,
+     -18.58
+    ],
+    [
+     -1.94,
+     -19.24
+    ],
+    [
+     -2.03,
+     -19.89
+    ],
+    [
+     -2.2,
+     -20.52
+    ],
+    [
+     -2.46,
+     -21.13
+    ],
+    [
+     -2.79,
+     -21.7
+    ],
+    [
+     -3.19,
+     -22.22
+    ],
+    [
+     -3.66,
+     -22.69
+    ],
+    [
+     -4.38,
+     -23.31
+    ]
+   ],
+   "note": "Nový zelený pás kolem parkoviště a podél chodníku (městská zeleň)"
+  },
+  {
+   "id": "a-sidewalk",
+   "kind": "surface",
+   "material": "paving-sidewalk-grey",
+   "polygon": [
+    [
+     1.31,
+     -11.4
+    ],
+    [
+     2.04,
+     -10.76
+    ],
+    [
+     2.55,
+     -11.35
+    ],
+    [
+     6.02,
+     -8.34
+    ],
+    [
+     5.56,
+     -7.81
+    ],
+    [
+     22.0,
+     6.51
+    ],
+    [
+     24.27,
+     3.9
+    ],
+    [
+     22.97,
+     2.78
+    ],
+    [
+     23.15,
+     2.58
+    ],
+    [
+     23.3,
+     2.71
+    ],
+    [
+     23.62,
+     2.34
+    ],
+    [
+     18.36,
+     -2.24
+    ],
+    [
+     18.17,
+     -2.31
+    ],
+    [
+     17.96,
+     -2.29
+    ],
+    [
+     17.77,
+     -2.26
+    ],
+    [
+     17.54,
+     -2.18
+    ],
+    [
+     17.32,
+     -2.09
+    ],
+    [
+     17.12,
+     -1.99
+    ],
+    [
+     16.9,
+     -1.89
+    ],
+    [
+     16.69,
+     -1.79
+    ],
+    [
+     16.48,
+     -1.69
+    ],
+    [
+     16.27,
+     -1.6
+    ],
+    [
+     16.1,
+     -1.53
+    ],
+    [
+     15.94,
+     -1.49
+    ],
+    [
+     15.81,
+     -1.5
+    ],
+    [
+     15.67,
+     -1.59
+    ],
+    [
+     5.91,
+     -10.09
+    ],
+    [
+     5.76,
+     -10.3
+    ],
+    [
+     5.73,
+     -10.47
+    ],
+    [
+     5.72,
+     -10.64
+    ],
+    [
+     5.77,
+     -10.77
+    ],
+    [
+     5.8,
+     -10.91
+    ],
+    [
+     5.85,
+     -11.04
+    ],
+    [
+     5.89,
+     -11.17
+    ],
+    [
+     5.93,
+     -11.3
+    ],
+    [
+     5.97,
+     -11.44
+    ],
+    [
+     6.01,
+     -11.57
+    ],
+    [
+     6.05,
+     -11.71
+    ],
+    [
+     6.09,
+     -11.84
+    ],
+    [
+     6.13,
+     -11.97
+    ],
+    [
+     6.17,
+     -12.11
+    ],
+    [
+     6.2,
+     -12.25
+    ],
+    [
+     6.2,
+     -12.42
+    ],
+    [
+     6.18,
+     -12.6
+    ],
+    [
+     6.11,
+     -12.83
+    ],
+    [
+     6.04,
+     -12.97
+    ],
+    [
+     5.65,
+     -13.32
+    ],
+    [
+     5.44,
+     -13.47
+    ],
+    [
+     5.22,
+     -13.6
+    ],
+    [
+     4.97,
+     -13.7
+    ],
+    [
+     4.72,
+     -13.77
+    ],
+    [
+     4.46,
+     -13.8
+    ],
+    [
+     4.2,
+     -13.8
+    ],
+    [
+     3.94,
+     -13.77
+    ],
+    [
+     3.69,
+     -13.7
+    ],
+    [
+     3.45,
+     -13.6
+    ],
+    [
+     3.22,
+     -13.47
+    ],
+    [
+     3.01,
+     -13.31
+    ],
+    [
+     2.83,
+     -13.12
+    ]
+   ],
+   "note": "Nový chodník 2,0 m podél školy a ostrůvek u vjezdu, betonová dlažba 200×100 šedá"
+  },
+  {
+   "id": "a-access-st1",
+   "kind": "surface",
+   "material": "paving-sidewalk-smooth",
+   "polygon": [
+    [
+     2.04,
+     -10.76
+    ],
+    [
+     4.72,
+     -8.43
+    ],
+    [
+     4.78,
+     -8.49
+    ],
+    [
+     5.56,
+     -7.81
+    ],
+    [
+     6.02,
+     -8.34
+    ],
+    [
+     2.55,
+     -11.35
+    ]
+   ],
+   "offset": 0.08,
+   "holes": [
+    [
+     [
+      2.32,
+      -10.68
+     ],
+     [
+      5.38,
+      -8.01
+     ],
+     [
+      5.63,
+      -8.3
+     ],
+     [
+      2.57,
+      -10.97
+     ]
+    ]
+   ],
+   "note": "Bezbariérový přístup ze stání č. 1 na chodník (snížená obruba), dlažba bez zkosených hran"
+  },
+  {
+   "id": "a-access-st1-tactile",
+   "kind": "surface",
+   "material": "paving-tactile-red",
+   "polygon": [
+    [
+     2.32,
+     -10.68
+    ],
+    [
+     5.38,
+     -8.01
+    ],
+    [
+     5.63,
+     -8.3
+    ],
+    [
+     2.57,
+     -10.97
+    ]
+   ],
+   "offset": 0.04,
+   "note": "Varovný pás u snížené obruby"
+  },
+  {
+   "id": "a-kr-9",
+   "kind": "surface",
+   "material": "paving-perm-grey",
+   "polygon": [
+    [
+     5.91,
+     -10.09
+    ],
+    [
+     10.67,
+     -5.94
+    ],
+    [
+     12.15,
+     -7.64
+    ],
+    [
+     6.04,
+     -12.97
+    ],
+    [
+     6.11,
+     -12.83
+    ],
+    [
+     6.18,
+     -12.6
+    ],
+    [
+     6.2,
+     -12.42
+    ],
+    [
+     6.2,
+     -12.25
+    ],
+    [
+     6.17,
+     -12.11
+    ],
+    [
+     6.13,
+     -11.97
+    ],
+    [
+     6.09,
+     -11.84
+    ],
+    [
+     6.05,
+     -11.71
+    ],
+    [
+     6.01,
+     -11.57
+    ],
+    [
+     5.97,
+     -11.44
+    ],
+    [
+     5.93,
+     -11.3
+    ],
+    [
+     5.89,
+     -11.17
+    ],
+    [
+     5.85,
+     -11.04
+    ],
+    [
+     5.8,
+     -10.91
+    ],
+    [
+     5.77,
+     -10.77
+    ],
+    [
+     5.72,
+     -10.64
+    ],
+    [
+     5.73,
+     -10.47
+    ],
+    [
+     5.76,
+     -10.3
+    ]
+   ],
+   "note": "Podélné stání K+R č. 9 (7,75 × 2,25 m), vsakovací dlažba šedá"
+  },
+  {
+   "id": "a-kr-divider",
+   "kind": "surface",
+   "material": "paving-perm-red",
+   "polygon": [
+    [
+     10.67,
+     -5.94
+    ],
+    [
+     10.83,
+     -5.8
+    ],
+    [
+     12.31,
+     -7.5
+    ],
+    [
+     12.15,
+     -7.64
+    ]
+   ],
+   "note": "Dělicí pruh mezi zálivy K+R"
+  },
+  {
+   "id": "a-kr-8",
+   "kind": "surface",
+   "material": "paving-perm-grey",
+   "polygon": [
+    [
+     10.83,
+     -5.8
+    ],
+    [
+     15.67,
+     -1.59
+    ],
+    [
+     15.81,
+     -1.5
+    ],
+    [
+     15.94,
+     -1.49
+    ],
+    [
+     16.1,
+     -1.53
+    ],
+    [
+     16.27,
+     -1.6
+    ],
+    [
+     16.48,
+     -1.69
+    ],
+    [
+     16.69,
+     -1.79
+    ],
+    [
+     16.9,
+     -1.89
+    ],
+    [
+     17.12,
+     -1.99
+    ],
+    [
+     17.32,
+     -2.09
+    ],
+    [
+     17.54,
+     -2.18
+    ],
+    [
+     17.77,
+     -2.26
+    ],
+    [
+     17.96,
+     -2.29
+    ],
+    [
+     18.17,
+     -2.31
+    ],
+    [
+     18.36,
+     -2.24
+    ],
+    [
+     12.31,
+     -7.5
+    ]
+   ],
+   "note": "Podélné stání K+R č. 8 (7,75 × 2,25 m), vsakovací dlažba šedá"
+  },
+  {
+   "id": "a-cross-n-top-tactile",
+   "kind": "surface",
+   "material": "paving-tactile-red",
+   "polygon": [
+    [
+     22.81,
+     7.22
+    ],
+    [
+     27.04,
+     10.89
+    ],
+    [
+     27.57,
+     10.28
+    ],
+    [
+     23.35,
+     6.6
+    ]
+   ],
+   "offset": 0.145,
+   "note": "Varovný pás na rozhraní pěší plochy a zásobovacího sjezdu"
+  },
+  {
+   "id": "a-cross-n-cap",
+   "kind": "surface",
+   "material": "paving-sidewalk-smooth",
+   "polygon": [
+    [
+     22.21,
+     6.69
+    ],
+    [
+     22.81,
+     7.22
+    ],
+    [
+     23.35,
+     6.6
+    ],
+    [
+     22.74,
+     6.07
+    ]
+   ],
+   "offset": 0.145
+  },
+  {
+   "id": "a-cross-n-smooth-l",
+   "kind": "surface",
+   "material": "paving-sidewalk-smooth",
+   "polygon": [
+    [
+     22.0,
+     6.51
+    ],
+    [
+     22.21,
+     6.69
+    ],
+    [
+     24.47,
+     4.08
+    ],
+    [
+     24.27,
+     3.9
+    ]
+   ],
+   "offset": 0.145
+  },
+  {
+   "id": "a-cross-n-signal",
+   "kind": "surface",
+   "material": "paving-tactile-red",
+   "polygon": [
+    [
+     22.74,
+     6.07
+    ],
+    [
+     23.35,
+     6.6
+    ],
+    [
+     25.08,
+     4.61
+    ],
+    [
+     24.47,
+     4.08
+    ]
+   ],
+   "offset": 0.145,
+   "note": "Signální pás přechodu 0,80 m"
+  },
+  {
+   "id": "a-cross-n-signal-low",
+   "kind": "surface",
+   "material": "paving-tactile-red",
+   "polygon": [
+    [
+     24.47,
+     4.08
+    ],
+    [
+     25.08,
+     4.61
+    ],
+    [
+     25.25,
+     4.41
+    ],
+    [
+     24.65,
+     3.89
+    ]
+   ],
+   "offset": 0.08
+  },
+  {
+   "id": "a-cross-n-smooth-r",
+   "kind": "surface",
+   "material": "paving-sidewalk-smooth",
+   "polygon": [
+    [
+     23.35,
+     6.6
+    ],
+    [
+     23.56,
+     6.78
+    ],
+    [
+     25.29,
+     4.79
+    ],
+    [
+     25.08,
+     4.61
+    ]
+   ],
+   "offset": 0.145
+  },
+  {
+   "id": "a-cross-n-smooth-t",
+   "kind": "surface",
+   "material": "paving-sidewalk-smooth",
+   "polygon": [
+    [
+     23.56,
+     6.78
+    ],
+    [
+     27.57,
+     10.28
+    ],
+    [
+     27.77,
+     10.05
+    ],
+    [
+     23.76,
+     6.55
+    ]
+   ],
+   "offset": 0.145
+  },
+  {
+   "id": "a-cross-n-walk",
+   "kind": "surface",
+   "material": "paving-sidewalk-grey",
+   "polygon": [
+    [
+     23.76,
+     6.55
+    ],
+    [
+     24.57,
+     7.26
+    ],
+    [
+     26.1,
+     5.5
+    ],
+    [
+     25.29,
+     4.79
+    ]
+   ],
+   "offset": 0.145
+  },
+  {
+   "id": "a-supply-drive",
+   "kind": "surface",
+   "material": "paving-drive-anthracite",
+   "polygon": [
+    [
+     24.57,
+     7.26
+    ],
+    [
+     27.77,
+     10.05
+    ],
+    [
+     29.3,
+     8.29
+    ],
+    [
+     26.1,
+     5.5
+    ]
+   ],
+   "offset": 0.145,
+   "note": "Zásobovací sjezd za elektrickou bránou, dlažba 200×100 antracit"
+  },
+  {
+   "id": "a-cross-n-smooth-b1",
+   "kind": "surface",
+   "material": "paving-sidewalk-smooth",
+   "polygon": [
+    [
+     22.97,
+     2.78
+    ],
+    [
+     24.47,
+     4.08
+    ],
+    [
+     24.65,
+     3.89
+    ],
+    [
+     23.15,
+     2.58
+    ]
+   ],
+   "offset": 0.08
+  },
+  {
+   "id": "a-cross-n-smooth-b2",
+   "kind": "surface",
+   "material": "paving-sidewalk-smooth",
+   "polygon": [
+    [
+     25.08,
+     4.61
+    ],
+    [
+     29.3,
+     8.29
+    ],
+    [
+     29.48,
+     8.09
+    ],
+    [
+     25.25,
+     4.41
+    ]
+   ],
+   "offset": 0.08
+  },
+  {
+   "id": "a-cross-n-warning",
+   "kind": "surface",
+   "material": "paving-tactile-red",
+   "polygon": [
+    [
+     23.3,
+     2.71
+    ],
+    [
+     29.48,
+     8.09
+    ],
+    [
+     29.8,
+     7.72
+    ],
+    [
+     23.62,
+     2.34
+    ]
+   ],
+   "offset": 0.04,
+   "note": "Varovný pás 0,40 m podél snížené obruby přechodu a vjezdu"
+  },
+  {
+   "id": "a-strip-east-1",
+   "kind": "surface",
+   "material": "paving-sidewalk-smooth",
+   "polygon": [
+    [
+     29.24,
+     8.37
+    ],
+    [
+     38.43,
+     16.16
+    ],
+    [
+     38.89,
+     15.64
+    ],
+    [
+     29.8,
+     7.72
+    ]
+   ],
+   "note": "Zpevněný pás 0,6 m mezi novou obrubou a stávajícím oplocením (vozovka zúžena na ~6 m)"
+  },
+  {
+   "id": "a-strip-east-2",
+   "kind": "surface",
+   "material": "paving-sidewalk-smooth",
+   "polygon": [
+    [
+     41.89,
+     19.09
+    ],
+    [
+     46.27,
+     22.81
+    ],
+    [
+     46.31,
+     22.77
+    ],
+    [
+     46.38,
+     22.66
+    ],
+    [
+     46.42,
+     22.53
+    ],
+    [
+     46.43,
+     22.4
+    ],
+    [
+     46.41,
+     22.28
+    ],
+    [
+     46.35,
+     22.16
+    ],
+    [
+     46.26,
+     22.06
+    ],
+    [
+     42.3,
+     18.61
+    ]
+   ]
+  },
+  {
+   "id": "a-oldsjezd-smooth",
+   "kind": "surface",
+   "material": "paving-sidewalk-smooth",
+   "polygon": [
+    [
+     38.34,
+     16.27
+    ],
+    [
+     41.75,
+     19.24
+    ],
+    [
+     41.98,
+     18.98
+    ],
+    [
+     38.57,
+     16.01
+    ]
+   ],
+   "offset": 0.08,
+   "note": "Před ponechaným stávajícím sjezdem"
+  },
+  {
+   "id": "a-oldsjezd-warning",
+   "kind": "surface",
+   "material": "paving-tactile-red",
+   "polygon": [
+    [
+     38.57,
+     16.01
+    ],
+    [
+     41.98,
+     18.98
+    ],
+    [
+     42.3,
+     18.61
+    ],
+    [
+     38.89,
+     15.64
+    ]
+   ],
+   "offset": 0.04,
+   "note": "Varovný pás u snížené obruby stávajícího sjezdu"
+  },
+  {
+   "id": "a-cross-s-warning",
+   "kind": "surface",
+   "material": "paving-tactile-red",
+   "polygon": [
+    [
+     28.15,
+     -1.78
+    ],
+    [
+     30.38,
+     0.17
+    ],
+    [
+     30.74,
+     -0.24
+    ],
+    [
+     28.5,
+     -2.19
+    ]
+   ],
+   "offset": 0.04,
+   "note": "Varovný pás jižního nástupiště"
+  },
+  {
+   "id": "a-cross-s-smooth-b1",
+   "kind": "surface",
+   "material": "paving-sidewalk-smooth",
+   "polygon": [
+    [
+     28.5,
+     -2.19
+    ],
+    [
+     29.32,
+     -1.48
+    ],
+    [
+     29.49,
+     -1.68
+    ],
+    [
+     28.68,
+     -2.39
+    ]
+   ],
+   "offset": 0.14
+  },
+  {
+   "id": "a-cross-s-smooth-b2",
+   "kind": "surface",
+   "material": "paving-sidewalk-smooth",
+   "polygon": [
+    [
+     29.92,
+     -0.95
+    ],
+    [
+     30.74,
+     -0.24
+    ],
+    [
+     30.91,
+     -0.44
+    ],
+    [
+     30.1,
+     -1.15
+    ]
+   ],
+   "offset": 0.14
+  },
+  {
+   "id": "a-cross-s-signal-low",
+   "kind": "surface",
+   "material": "paving-tactile-red",
+   "polygon": [
+    [
+     29.32,
+     -1.48
+    ],
+    [
+     29.92,
+     -0.95
+    ],
+    [
+     30.1,
+     -1.15
+    ],
+    [
+     29.49,
+     -1.68
+    ]
+   ],
+   "offset": 0.14
+  },
+  {
+   "id": "a-cross-s-walk-w",
+   "kind": "surface",
+   "material": "paving-sidewalk-grey",
+   "polygon": [
+    [
+     28.68,
+     -2.39
+    ],
+    [
+     29.25,
+     -1.89
+    ],
+    [
+     30.63,
+     -3.47
+    ],
+    [
+     30.05,
+     -3.97
+    ]
+   ],
+   "offset": 0.14
+  },
+  {
+   "id": "a-cross-s-walk-e",
+   "kind": "surface",
+   "material": "paving-sidewalk-grey",
+   "polygon": [
+    [
+     30.32,
+     -0.95
+    ],
+    [
+     30.91,
+     -0.44
+    ],
+    [
+     32.29,
+     -2.02
+    ],
+    [
+     31.7,
+     -2.54
+    ]
+   ],
+   "offset": 0.14
+  },
+  {
+   "id": "a-cross-s-smooth-l",
+   "kind": "surface",
+   "material": "paving-sidewalk-smooth",
+   "polygon": [
+    [
+     29.25,
+     -1.89
+    ],
+    [
+     29.49,
+     -1.68
+    ],
+    [
+     30.87,
+     -3.26
+    ],
+    [
+     30.63,
+     -3.47
+    ]
+   ],
+   "offset": 0.14
+  },
+  {
+   "id": "a-cross-s-smooth-r",
+   "kind": "surface",
+   "material": "paving-sidewalk-smooth",
+   "polygon": [
+    [
+     30.1,
+     -1.15
+    ],
+    [
+     30.32,
+     -0.95
+    ],
+    [
+     31.7,
+     -2.54
+    ],
+    [
+     31.47,
+     -2.73
+    ]
+   ],
+   "offset": 0.14
+  },
+  {
+   "id": "a-cross-s-signal",
+   "kind": "surface",
+   "material": "paving-tactile-red",
+   "polygon": [
+    [
+     29.49,
+     -1.68
+    ],
+    [
+     30.1,
+     -1.15
+    ],
+    [
+     31.47,
+     -2.73
+    ],
+    [
+     30.87,
+     -3.26
+    ]
+   ],
+   "offset": 0.14,
+   "note": "Signální pás jižního nástupiště"
+  },
+  {
+   "id": "a-cross-s-green-w",
+   "kind": "surface",
+   "material": "grass",
+   "polygon": [
+    [
+     28.16,
+     -1.8
+    ],
+    [
+     28.07,
+     -3.08
+    ],
+    [
+     28.51,
+     -3.57
+    ],
+    [
+     29.78,
+     -3.65
+    ]
+   ],
+   "note": "Zelená plocha u nástupiště (dle výkresu)"
+  },
+  {
+   "id": "a-cross-s-green-e",
+   "kind": "surface",
+   "material": "grass",
+   "polygon": [
+    [
+     30.4,
+     0.15
+    ],
+    [
+     31.68,
+     0.06
+    ],
+    [
+     32.11,
+     -0.43
+    ],
+    [
+     32.01,
+     -1.7
+    ]
+   ]
+  },
+  {
+   "id": "a-related-sidewalk",
+   "kind": "surface",
+   "material": "paving-sidewalk-grey",
+   "polygon": [
+    [
+     -10.51,
+     -38.77
+    ],
+    [
+     -7.3,
+     -36.01
+    ],
+    [
+     -2.48,
+     -31.88
+    ],
+    [
+     2.35,
+     -27.75
+    ],
+    [
+     7.17,
+     -23.62
+    ],
+    [
+     12.0,
+     -19.49
+    ],
+    [
+     16.82,
+     -15.36
+    ],
+    [
+     21.65,
+     -11.23
+    ],
+    [
+     26.46,
+     -7.09
+    ],
+    [
+     30.63,
+     -3.47
+    ],
+    [
+     31.7,
+     -2.54
+    ],
+    [
+     34.44,
+     -0.14
+    ],
+    [
+     39.24,
+     4.02
+    ],
+    [
+     45.63,
+     9.57
+    ],
+    [
+     52.01,
+     15.14
+    ],
+    [
+     58.37,
+     20.72
+    ],
+    [
+     64.7,
+     26.35
+    ],
+    [
+     65.97,
+     27.47
+    ],
+    [
+     67.31,
+     25.93
+    ],
+    [
+     66.05,
+     24.8
+    ],
+    [
+     59.72,
+     19.17
+    ],
+    [
+     53.35,
+     13.6
+    ],
+    [
+     46.97,
+     8.03
+    ],
+    [
+     40.58,
+     2.48
+    ],
+    [
+     35.79,
+     -1.69
+    ],
+    [
+     33.05,
+     -4.08
+    ],
+    [
+     31.98,
+     -5.01
+    ],
+    [
+     27.81,
+     -8.64
+    ],
+    [
+     22.99,
+     -12.78
+    ],
+    [
+     18.16,
+     -16.9
+    ],
+    [
+     13.35,
+     -21.04
+    ],
+    [
+     8.52,
+     -25.16
+    ],
+    [
+     3.69,
+     -29.29
+    ],
+    [
+     -1.13,
+     -33.42
+    ],
+    [
+     -5.95,
+     -37.56
+    ],
+    [
+     -9.16,
+     -40.32
+    ]
+   ],
+   "status": "related",
+   "holes": [
+    [
+     [
+      30.63,
+      -3.47
+     ],
+     [
+      31.7,
+      -2.54
+     ],
+     [
+      33.05,
+      -4.08
+     ],
+     [
+      31.98,
+      -5.01
+     ]
+    ]
+   ],
+   "label": "Nový chodník dle ÚP (související stavba, orientačně)",
+   "note": "Související stavba dle ÚP: nový chodník na jižní straně silnice, orientační poloha (není součástí studie)"
+  },
+  {
+   "id": "a-cross-s-signal-2",
+   "kind": "surface",
+   "material": "paving-tactile-red",
+   "polygon": [
+    [
+     30.87,
+     -3.26
+    ],
+    [
+     31.47,
+     -2.73
+    ],
+    [
+     32.82,
+     -4.28
+    ],
+    [
+     32.22,
+     -4.81
+    ]
+   ],
+   "offset": 0.14,
+   "note": "Signální pás přechodu až k vnější hraně navazujícího chodníku"
+  },
+  {
+   "id": "a-cross-s-smooth-l2",
+   "kind": "surface",
+   "material": "paving-sidewalk-smooth",
+   "polygon": [
+    [
+     30.63,
+     -3.47
+    ],
+    [
+     30.87,
+     -3.26
+    ],
+    [
+     32.22,
+     -4.81
+    ],
+    [
+     31.98,
+     -5.01
+    ]
+   ],
+   "offset": 0.14
+  },
+  {
+   "id": "a-cross-s-smooth-r2",
+   "kind": "surface",
+   "material": "paving-sidewalk-smooth",
+   "polygon": [
+    [
+     31.47,
+     -2.73
+    ],
+    [
+     31.7,
+     -2.54
+    ],
+    [
+     33.05,
+     -4.08
+    ],
+    [
+     32.82,
+     -4.28
+    ]
+   ],
+   "offset": 0.14
+  },
+  {
+   "id": "a-road-study",
+   "kind": "surface",
+   "material": "asphalt",
+   "polygon": [
+    [
+     -13.55,
+     -35.92
+    ],
+    [
+     -12.44,
+     -34.94
+    ],
+    [
+     -11.34,
+     -33.95
+    ],
+    [
+     -10.23,
+     -32.96
+    ],
+    [
+     -9.14,
+     -31.96
+    ],
+    [
+     -8.05,
+     -30.96
+    ],
+    [
+     -6.96,
+     -29.95
+    ],
+    [
+     -5.88,
+     -28.93
+    ],
+    [
+     -4.81,
+     -27.91
+    ],
+    [
+     -3.73,
+     -26.9
+    ],
+    [
+     -2.65,
+     -25.88
+    ],
+    [
+     -1.56,
+     -24.87
+    ],
+    [
+     -0.47,
+     -23.87
+    ],
+    [
+     0.63,
+     -22.87
+    ],
+    [
+     1.73,
+     -21.89
+    ],
+    [
+     2.85,
+     -20.91
+    ],
+    [
+     3.98,
+     -19.95
+    ],
+    [
+     5.11,
+     -18.99
+    ],
+    [
+     6.24,
+     -18.04
+    ],
+    [
+     7.39,
+     -17.1
+    ],
+    [
+     8.54,
+     -16.17
+    ],
+    [
+     9.7,
+     -15.24
+    ],
+    [
+     10.85,
+     -14.31
+    ],
+    [
+     12.01,
+     -13.39
+    ],
+    [
+     13.18,
+     -12.46
+    ],
+    [
+     14.34,
+     -11.55
+    ],
+    [
+     15.5,
+     -10.62
+    ],
+    [
+     16.65,
+     -9.69
+    ],
+    [
+     17.8,
+     -8.75
+    ],
+    [
+     18.94,
+     -7.81
+    ],
+    [
+     20.08,
+     -6.86
+    ],
+    [
+     21.21,
+     -5.89
+    ],
+    [
+     22.33,
+     -4.93
+    ],
+    [
+     23.45,
+     -3.96
+    ],
+    [
+     24.56,
+     -2.98
+    ],
+    [
+     25.68,
+     -2.0
+    ],
+    [
+     26.79,
+     -1.02
+    ],
+    [
+     27.9,
+     -0.04
+    ],
+    [
+     29.01,
+     0.93
+    ],
+    [
+     30.13,
+     1.91
+    ],
+    [
+     31.25,
+     2.88
+    ],
+    [
+     32.37,
+     3.85
+    ],
+    [
+     33.5,
+     4.81
+    ],
+    [
+     34.63,
+     5.77
+    ],
+    [
+     35.75,
+     6.73
+    ],
+    [
+     36.88,
+     7.7
+    ],
+    [
+     38.0,
+     8.66
+    ],
+    [
+     39.12,
+     9.64
+    ],
+    [
+     40.23,
+     10.62
+    ],
+    [
+     41.33,
+     11.61
+    ],
+    [
+     42.44,
+     12.59
+    ],
+    [
+     43.55,
+     13.57
+    ],
+    [
+     44.67,
+     14.55
+    ],
+    [
+     45.78,
+     15.52
+    ],
+    [
+     46.9,
+     16.5
+    ],
+    [
+     47.99,
+     17.49
+    ],
+    [
+     49.08,
+     18.5
+    ],
+    [
+     50.17,
+     19.51
+    ],
+    [
+     51.25,
+     20.52
+    ],
+    [
+     52.34,
+     21.53
+    ],
+    [
+     53.44,
+     22.52
+    ],
+    [
+     54.54,
+     23.51
+    ],
+    [
+     55.65,
+     24.5
+    ],
+    [
+     56.76,
+     25.48
+    ],
+    [
+     57.87,
+     26.46
+    ],
+    [
+     58.98,
+     27.44
+    ],
+    [
+     60.07,
+     28.44
+    ],
+    [
+     61.17,
+     29.44
+    ],
+    [
+     62.25,
+     30.46
+    ],
+    [
+     63.01,
+     31.19
+    ],
+    [
+     64.3,
+     29.7
+    ],
+    [
+     63.51,
+     29.01
+    ],
+    [
+     62.39,
+     28.04
+    ],
+    [
+     61.27,
+     27.06
+    ],
+    [
+     60.15,
+     26.09
+    ],
+    [
+     59.04,
+     25.12
+    ],
+    [
+     57.92,
+     24.14
+    ],
+    [
+     56.8,
+     23.17
+    ],
+    [
+     55.68,
+     22.2
+    ],
+    [
+     54.57,
+     21.23
+    ],
+    [
+     53.45,
+     20.25
+    ],
+    [
+     52.33,
+     19.28
+    ],
+    [
+     51.22,
+     18.31
+    ],
+    [
+     50.1,
+     17.33
+    ],
+    [
+     48.98,
+     16.36
+    ],
+    [
+     47.86,
+     15.39
+    ],
+    [
+     46.75,
+     14.41
+    ],
+    [
+     45.63,
+     13.44
+    ],
+    [
+     44.51,
+     12.47
+    ],
+    [
+     43.39,
+     11.5
+    ],
+    [
+     42.28,
+     10.52
+    ],
+    [
+     41.16,
+     9.55
+    ],
+    [
+     40.04,
+     8.58
+    ],
+    [
+     38.92,
+     7.6
+    ],
+    [
+     37.81,
+     6.63
+    ],
+    [
+     36.69,
+     5.66
+    ],
+    [
+     35.57,
+     4.68
+    ],
+    [
+     34.45,
+     3.71
+    ],
+    [
+     33.34,
+     2.74
+    ],
+    [
+     32.22,
+     1.76
+    ],
+    [
+     31.1,
+     0.79
+    ],
+    [
+     29.99,
+     -0.18
+    ],
+    [
+     28.87,
+     -1.15
+    ],
+    [
+     27.75,
+     -2.13
+    ],
+    [
+     26.63,
+     -3.1
+    ],
+    [
+     25.52,
+     -4.07
+    ],
+    [
+     24.4,
+     -5.05
+    ],
+    [
+     23.28,
+     -6.02
+    ],
+    [
+     22.16,
+     -6.99
+    ],
+    [
+     21.04,
+     -7.96
+    ],
+    [
+     19.93,
+     -8.94
+    ],
+    [
+     18.81,
+     -9.91
+    ],
+    [
+     17.69,
+     -10.88
+    ],
+    [
+     16.57,
+     -11.85
+    ],
+    [
+     15.46,
+     -12.83
+    ],
+    [
+     14.34,
+     -13.8
+    ],
+    [
+     13.22,
+     -14.77
+    ],
+    [
+     12.1,
+     -15.75
+    ],
+    [
+     10.99,
+     -16.72
+    ],
+    [
+     9.87,
+     -17.69
+    ],
+    [
+     8.75,
+     -18.66
+    ],
+    [
+     7.63,
+     -19.64
+    ],
+    [
+     6.51,
+     -20.61
+    ],
+    [
+     5.4,
+     -21.58
+    ],
+    [
+     4.28,
+     -22.55
+    ],
+    [
+     3.16,
+     -23.53
+    ],
+    [
+     2.04,
+     -24.5
+    ],
+    [
+     0.93,
+     -25.47
+    ],
+    [
+     -0.19,
+     -26.45
+    ],
+    [
+     -1.32,
+     -27.41
+    ],
+    [
+     -2.44,
+     -28.37
+    ],
+    [
+     -3.57,
+     -29.34
+    ],
+    [
+     -4.69,
+     -30.3
+    ],
+    [
+     -5.82,
+     -31.26
+    ],
+    [
+     -6.95,
+     -32.22
+    ],
+    [
+     -8.08,
+     -33.18
+    ],
+    [
+     -9.2,
+     -34.15
+    ],
+    [
+     -10.33,
+     -35.11
+    ],
+    [
+     -11.46,
+     -36.07
+    ],
+    [
+     -12.59,
+     -37.03
+    ]
+   ],
+   "offset": 0.012,
+   "thickness": 0.2,
+   "note": "Jižní okraj vozovky podle výkresu studie: asfalt současného stavu je obkreslený z ortofota pod korunami stromů a je tu o 0,4–1,0 m užší. Od nové obruby má vozovka ≈ 6,1 m jako ve studii."
+  },
+  {
+   "id": "a-curb-park",
+   "kind": "curb",
+   "line": [
+    [
+     -4.35,
+     -23.29
+    ],
+    [
+     -3.66,
+     -22.69
+    ],
+    [
+     -3.19,
+     -22.22
+    ],
+    [
+     -2.79,
+     -21.7
+    ],
+    [
+     -2.46,
+     -21.13
+    ],
+    [
+     -2.2,
+     -20.52
+    ],
+    [
+     -2.03,
+     -19.89
+    ],
+    [
+     -1.94,
+     -19.24
+    ],
+    [
+     -1.94,
+     -18.58
+    ],
+    [
+     -2.02,
+     -17.92
+    ],
+    [
+     -2.19,
+     -17.29
+    ],
+    [
+     -2.44,
+     -16.68
+    ],
+    [
+     -2.77,
+     -16.1
+    ],
+    [
+     -3.17,
+     -15.58
+    ],
+    [
+     -15.69,
+     -1.2
+    ],
+    [
+     -7.66,
+     5.79
+    ],
+    [
+     4.72,
+     -8.43
+    ]
+   ],
+   "width": 0.15,
+   "height": 0.12,
+   "base": 0.02,
+   "note": "Betonový obrubník 150 mm kolem parkoviště, oblouk R 5,00 u vjezdu"
+  },
+  {
+   "id": "a-curb-aisle-stalls",
+   "kind": "curb",
+   "line": [
+    [
+     -11.07,
+     2.83
+    ],
+    [
+     1.31,
+     -11.4
+    ]
+   ],
+   "width": 0.1,
+   "height": 0.01,
+   "note": "Obrubník 100 mm zapuštěný (ulička / stání)"
+  },
+  {
+   "id": "a-curb-st1-w",
+   "kind": "curb",
+   "line": [
+    [
+     1.31,
+     -11.4
+    ],
+    [
+     2.04,
+     -10.76
+    ]
+   ],
+   "width": 0.15,
+   "height": 0.13
+  },
+  {
+   "id": "a-curb-st1-access",
+   "kind": "curb",
+   "line": [
+    [
+     2.04,
+     -10.76
+    ],
+    [
+     4.72,
+     -8.43
+    ]
+   ],
+   "width": 0.15,
+   "height": 0.02,
+   "note": "Snížený obrubník – přístup ze stání č. 1"
+  },
+  {
+   "id": "a-curb-sidewalk-n",
+   "kind": "curb",
+   "line": [
+    [
+     4.78,
+     -8.49
+    ],
+    [
+     23.27,
+     7.61
+    ]
+   ],
+   "width": 0.05,
+   "height": 0.12,
+   "base": 0.03,
+   "note": "Obrubník 50 mm chodník / zeleň"
+  },
+  {
+   "id": "a-curb-island",
+   "kind": "curb",
+   "line": [
+    [
+     1.31,
+     -11.4
+    ],
+    [
+     2.82,
+     -13.13
+    ],
+    [
+     2.83,
+     -13.12
+    ],
+    [
+     3.01,
+     -13.31
+    ],
+    [
+     3.22,
+     -13.47
+    ],
+    [
+     3.45,
+     -13.6
+    ],
+    [
+     3.69,
+     -13.7
+    ],
+    [
+     3.94,
+     -13.77
+    ],
+    [
+     4.2,
+     -13.8
+    ],
+    [
+     4.46,
+     -13.8
+    ],
+    [
+     4.72,
+     -13.77
+    ],
+    [
+     4.97,
+     -13.7
+    ],
+    [
+     5.22,
+     -13.6
+    ],
+    [
+     5.44,
+     -13.47
+    ],
+    [
+     5.65,
+     -13.32
+    ],
+    [
+     6.04,
+     -12.97
+    ]
+   ],
+   "width": 0.15,
+   "height": 0.13,
+   "note": "Obrubník ostrůvku, roh R 2,00"
+  },
+  {
+   "id": "a-curb-entrance",
+   "kind": "curb",
+   "line": [
+    [
+     -3.1,
+     -22.23
+    ],
+    [
+     -2.74,
+     -21.91
+    ],
+    [
+     -2.11,
+     -21.34
+    ],
+    [
+     -1.49,
+     -20.77
+    ],
+    [
+     -0.88,
+     -20.18
+    ],
+    [
+     -0.28,
+     -19.58
+    ],
+    [
+     0.32,
+     -18.97
+    ],
+    [
+     0.89,
+     -18.34
+    ],
+    [
+     1.48,
+     -17.72
+    ],
+    [
+     2.06,
+     -17.1
+    ],
+    [
+     2.65,
+     -16.49
+    ],
+    [
+     3.23,
+     -15.87
+    ],
+    [
+     3.81,
+     -15.24
+    ],
+    [
+     4.4,
+     -14.63
+    ],
+    [
+     4.98,
+     -14.01
+    ],
+    [
+     5.42,
+     -13.55
+    ]
+   ],
+   "width": 0.15,
+   "height": 0.02,
+   "note": "Snížený obrubník – vjezd na parkoviště (sklon 1:20)"
+  },
+  {
+   "id": "a-curb-kr-back",
+   "kind": "curb",
+   "line": [
+    [
+     6.04,
+     -12.97
+    ],
+    [
+     6.11,
+     -12.83
+    ],
+    [
+     6.18,
+     -12.6
+    ],
+    [
+     6.2,
+     -12.42
+    ],
+    [
+     6.2,
+     -12.25
+    ],
+    [
+     6.17,
+     -12.11
+    ],
+    [
+     6.13,
+     -11.97
+    ],
+    [
+     6.09,
+     -11.84
+    ],
+    [
+     6.05,
+     -11.71
+    ],
+    [
+     6.01,
+     -11.57
+    ],
+    [
+     5.97,
+     -11.44
+    ],
+    [
+     5.93,
+     -11.3
+    ],
+    [
+     5.89,
+     -11.17
+    ],
+    [
+     5.85,
+     -11.04
+    ],
+    [
+     5.8,
+     -10.91
+    ],
+    [
+     5.77,
+     -10.77
+    ],
+    [
+     5.72,
+     -10.64
+    ],
+    [
+     5.73,
+     -10.47
+    ],
+    [
+     5.76,
+     -10.3
+    ],
+    [
+     5.91,
+     -10.09
+    ],
+    [
+     15.81,
+     -1.5
+    ],
+    [
+     15.94,
+     -1.49
+    ],
+    [
+     16.1,
+     -1.53
+    ],
+    [
+     16.27,
+     -1.6
+    ],
+    [
+     16.48,
+     -1.69
+    ],
+    [
+     16.69,
+     -1.79
+    ],
+    [
+     16.9,
+     -1.89
+    ],
+    [
+     17.12,
+     -1.99
+    ],
+    [
+     17.32,
+     -2.09
+    ],
+    [
+     17.54,
+     -2.18
+    ],
+    [
+     17.77,
+     -2.26
+    ],
+    [
+     17.96,
+     -2.29
+    ],
+    [
+     18.17,
+     -2.31
+    ],
+    [
+     18.36,
+     -2.24
+    ],
+    [
+     23.62,
+     2.34
+    ]
+   ],
+   "width": 0.15,
+   "height": 0.13,
+   "note": "Obrubník 150 mm mezi chodníkem a zálivy K+R a podél chodníku k přechodu"
+  },
+  {
+   "id": "a-curb-kr-road",
+   "kind": "curb",
+   "line": [
+    [
+     6.04,
+     -12.97
+    ],
+    [
+     18.36,
+     -2.24
+    ]
+   ],
+   "width": 0.1,
+   "height": 0.02,
+   "note": "Obrubník 100 mm zálivů K+R (v úrovni vozovky)"
+  },
+  {
+   "id": "a-curb-crossing-n",
+   "kind": "curb",
+   "line": [
+    [
+     23.62,
+     2.34
+    ],
+    [
+     29.8,
+     7.72
+    ]
+   ],
+   "width": 0.15,
+   "height": 0.02,
+   "note": "Snížená obruba přechodu a zásobovacího vjezdu"
+  },
+  {
+   "id": "a-curb-east-1",
+   "kind": "curb",
+   "line": [
+    [
+     29.8,
+     7.72
+    ],
+    [
+     38.89,
+     15.64
+    ]
+   ],
+   "width": 0.15,
+   "height": 0.13
+  },
+  {
+   "id": "a-curb-oldsjezd",
+   "kind": "curb",
+   "line": [
+    [
+     38.89,
+     15.64
+    ],
+    [
+     42.3,
+     18.61
+    ]
+   ],
+   "width": 0.15,
+   "height": 0.02,
+   "note": "Snížená obruba u stávajícího sjezdu"
+  },
+  {
+   "id": "a-curb-east-2",
+   "kind": "curb",
+   "line": [
+    [
+     42.3,
+     18.61
+    ],
+    [
+     46.26,
+     22.06
+    ],
+    [
+     46.35,
+     22.16
+    ],
+    [
+     46.41,
+     22.28
+    ],
+    [
+     46.43,
+     22.4
+    ],
+    [
+     46.42,
+     22.53
+    ],
+    [
+     46.38,
+     22.66
+    ],
+    [
+     46.31,
+     22.77
+    ]
+   ],
+   "width": 0.15,
+   "height": 0.13,
+   "note": "Konec nové obruby, R 0,50 na stávající hranu vozovky"
+  },
+  {
+   "id": "a-curb-crossing-s",
+   "kind": "curb",
+   "line": [
+    [
+     28.15,
+     -1.78
+    ],
+    [
+     30.38,
+     0.17
+    ]
+   ],
+   "width": 0.15,
+   "height": 0.02,
+   "note": "Snížená obruba jižního nástupiště"
+  },
+  {
+   "id": "a-railing-road",
+   "kind": "railing",
+   "type": "school",
+   "height": 1.1,
+   "color": "galvanized",
+   "line": [
+    [
+     17.98,
+     -2.0
+    ],
+    [
+     24.1,
+     3.33
+    ]
+   ],
+   "note": "Zábradlí proti vybíhání dětí do silnice podél obruby od zálivů K+R k přechodu (dle výkresu architektonického řešení)"
+  },
+  {
+   "id": "a-railing-crossing",
+   "kind": "railing",
+   "type": "school",
+   "height": 1.1,
+   "color": "galvanized",
+   "offset": 0.145,
+   "line": [
+    [
+     23.41,
+     4.72
+    ],
+    [
+     24.98,
+     6.08
+    ]
+   ],
+   "note": "Zábradlí 2,0 m před nástupištěm přechodu – děti od vchodu nevyběhnou přímo do vozovky (dle výkresu architektonického řešení)"
+  },
+  {
+   "id": "a-gate-supply",
+   "kind": "gate",
+   "type": "swing-double",
+   "electric": true,
+   "open": 0,
+   "height": 1.2,
+   "swing_side": 1,
+   "color": "galvanized",
+   "offset": 0.04,
+   "line": [
+    [
+     26.31,
+     5.26
+    ],
+    [
+     29.33,
+     7.89
+    ]
+   ],
+   "note": "Elektricky ovládaná dvoukřídlá brána 4,00 m pro zásobování, zároveň zábradlí proti vybíhání dětí"
+  },
+  {
+   "id": "a-zebra",
+   "kind": "marking",
+   "type": "zebra",
+   "width": 3.0,
+   "stripe": 0.5,
+   "line": [
+    [
+     25.48,
+     3.54
+    ],
+    [
+     29.09,
+     -0.61
+    ]
+   ],
+   "note": "Přechod pro chodce V 7a, šířka 3,00 m"
+  },
+  {
+   "id": "a-v4-n-1",
+   "kind": "marking",
+   "type": "line-solid",
+   "width": 0.125,
+   "color": "white",
+   "line": [
+    [
+     -15.71,
+     -33.44
+    ],
+    [
+     -8.95,
+     -27.66
+    ],
+    [
+     -3.48,
+     -22.99
+    ],
+    [
+     -2.52,
+     -22.16
+    ],
+    [
+     -1.27,
+     -21.01
+    ],
+    [
+     -0.66,
+     -20.43
+    ],
+    [
+     -0.06,
+     -19.82
+    ],
+    [
+     0.53,
+     -19.21
+    ],
+    [
+     1.11,
+     -18.59
+    ],
+    [
+     1.69,
+     -17.97
+    ],
+    [
+     2.27,
+     -17.35
+    ],
+    [
+     2.86,
+     -16.73
+    ],
+    [
+     3.44,
+     -16.11
+    ],
+    [
+     4.02,
+     -15.49
+    ],
+    [
+     4.61,
+     -14.87
+    ],
+    [
+     5.19,
+     -14.25
+    ],
+    [
+     5.78,
+     -13.64
+    ],
+    [
+     6.4,
+     -13.07
+    ],
+    [
+     24.12,
+     2.36
+    ]
+   ],
+   "note": "Vodicí čára V 4 (dle výkresů studie; dnes na silnici není)"
+  },
+  {
+   "id": "a-v4-n-2",
+   "kind": "marking",
+   "type": "line-solid",
+   "width": 0.125,
+   "color": "white",
+   "line": [
+    [
+     26.76,
+     4.65
+    ],
+    [
+     60.52,
+     34.05
+    ]
+   ],
+   "note": "Vodicí čára V 4 (dle výkresů studie; dnes na silnici není)"
+  },
+  {
+   "id": "a-v4-s-1",
+   "kind": "marking",
+   "type": "line-solid",
+   "width": 0.125,
+   "color": "white",
+   "line": [
+    [
+     -12.76,
+     -36.83
+    ],
+    [
+     -5.99,
+     -31.06
+    ],
+    [
+     -0.52,
+     -26.38
+    ],
+    [
+     27.74,
+     -1.79
+    ]
+   ],
+   "note": "Vodicí čára V 4 (dle výkresů studie; dnes na silnici není)"
+  },
+  {
+   "id": "a-v4-s-2",
+   "kind": "marking",
+   "type": "line-solid",
+   "width": 0.125,
+   "color": "white",
+   "line": [
+    [
+     30.37,
+     0.5
+    ],
+    [
+     64.13,
+     29.9
+    ]
+   ],
+   "note": "Vodicí čára V 4 (dle výkresů studie; dnes na silnici není)"
+  },
+  {
+   "id": "a-text-kr-9",
+   "kind": "marking",
+   "type": "text",
+   "text": "K+R",
+   "color": "white",
+   "pos": [
+    8.96,
+    -8.95
+   ],
+   "polygon": [
+    [
+     9.76,
+     -9.11
+    ],
+    [
+     8.91,
+     -8.13
+    ],
+    [
+     8.16,
+     -8.79
+    ],
+    [
+     9.01,
+     -9.77
+    ]
+   ],
+   "heading": 228.9,
+   "size": 1.0,
+   "text_width": 1.3,
+   "note": "Nápis K+R (čitelný pro vozidla od Dolní Řasnice)"
+  },
+  {
+   "id": "a-text-kr-8",
+   "kind": "marking",
+   "type": "text",
+   "text": "K+R",
+   "color": "white",
+   "pos": [
+    14.05,
+    -4.51
+   ],
+   "polygon": [
+    [
+     14.85,
+     -4.67
+    ],
+    [
+     14.0,
+     -3.69
+    ],
+    [
+     13.25,
+     -4.35
+    ],
+    [
+     14.1,
+     -5.33
+    ]
+   ],
+   "heading": 228.9,
+   "size": 1.0,
+   "text_width": 1.3,
+   "note": "Nápis K+R (čitelný pro vozidla od Dolní Řasnice)"
+  },
+  {
+   "id": "a-symbol-wheelchair",
+   "kind": "marking",
+   "type": "symbol",
+   "symbol": "wheelchair",
+   "color": "white",
+   "pos": [
+    2.04,
+    -8.54
+   ],
+   "polygon": [
+    [
+     1.33,
+     -8.49
+    ],
+    [
+     1.99,
+     -9.25
+    ],
+    [
+     2.75,
+     -8.59
+    ],
+    [
+     2.09,
+     -7.83
+    ]
+   ],
+   "heading": 48.9,
+   "size": 1.0,
+   "note": "Symbol vozíčkáře V 10f, stání č. 1"
+  },
+  {
+   "id": "a-text-stall-1",
+   "kind": "marking",
+   "type": "text",
+   "text": "1",
+   "color": "white",
+   "pos": [
+    0.79,
+    -9.59
+   ],
+   "polygon": [
+    [
+     0.49,
+     -9.62
+    ],
+    [
+     0.72,
+     -9.89
+    ],
+    [
+     1.09,
+     -9.56
+    ],
+    [
+     0.86,
+     -9.29
+    ]
+   ],
+   "heading": 48.9,
+   "size": 0.5,
+   "text_width": 0.35,
+   "note": "Číslo stání dle výkresu (ve skutečnosti nemusí být vyznačeno)"
+  },
+  {
+   "id": "a-text-stall-2",
+   "kind": "marking",
+   "type": "text",
+   "text": "2",
+   "color": "white",
+   "pos": [
+    -1.24,
+    -7.26
+   ],
+   "polygon": [
+    [
+     -1.54,
+     -7.29
+    ],
+    [
+     -1.31,
+     -7.56
+    ],
+    [
+     -0.94,
+     -7.23
+    ],
+    [
+     -1.17,
+     -6.96
+    ]
+   ],
+   "heading": 48.9,
+   "size": 0.5,
+   "text_width": 0.35,
+   "note": "Číslo stání dle výkresu (ve skutečnosti nemusí být vyznačeno)"
+  },
+  {
+   "id": "a-text-stall-3",
+   "kind": "marking",
+   "type": "text",
+   "text": "3",
+   "color": "white",
+   "pos": [
+    -2.88,
+    -5.38
+   ],
+   "polygon": [
+    [
+     -3.18,
+     -5.41
+    ],
+    [
+     -2.95,
+     -5.68
+    ],
+    [
+     -2.58,
+     -5.35
+    ],
+    [
+     -2.81,
+     -5.08
+    ]
+   ],
+   "heading": 48.9,
+   "size": 0.5,
+   "text_width": 0.35,
+   "note": "Číslo stání dle výkresu (ve skutečnosti nemusí být vyznačeno)"
+  },
+  {
+   "id": "a-text-stall-4",
+   "kind": "marking",
+   "type": "text",
+   "text": "4",
+   "color": "white",
+   "pos": [
+    -4.52,
+    -3.49
+   ],
+   "polygon": [
+    [
+     -4.82,
+     -3.52
+    ],
+    [
+     -4.59,
+     -3.79
+    ],
+    [
+     -4.22,
+     -3.46
+    ],
+    [
+     -4.45,
+     -3.19
+    ]
+   ],
+   "heading": 48.9,
+   "size": 0.5,
+   "text_width": 0.35,
+   "note": "Číslo stání dle výkresu (ve skutečnosti nemusí být vyznačeno)"
+  },
+  {
+   "id": "a-text-stall-5",
+   "kind": "marking",
+   "type": "text",
+   "text": "5",
+   "color": "white",
+   "pos": [
+    -6.16,
+    -1.61
+   ],
+   "polygon": [
+    [
+     -6.46,
+     -1.64
+    ],
+    [
+     -6.23,
+     -1.91
+    ],
+    [
+     -5.86,
+     -1.58
+    ],
+    [
+     -6.09,
+     -1.31
+    ]
+   ],
+   "heading": 48.9,
+   "size": 0.5,
+   "text_width": 0.35,
+   "note": "Číslo stání dle výkresu (ve skutečnosti nemusí být vyznačeno)"
+  },
+  {
+   "id": "a-text-stall-6",
+   "kind": "marking",
+   "type": "text",
+   "text": "6",
+   "color": "white",
+   "pos": [
+    -7.8,
+    0.27
+   ],
+   "polygon": [
+    [
+     -8.1,
+     0.24
+    ],
+    [
+     -7.87,
+     -0.03
+    ],
+    [
+     -7.5,
+     0.3
+    ],
+    [
+     -7.73,
+     0.57
+    ]
+   ],
+   "heading": 48.9,
+   "size": 0.5,
+   "text_width": 0.35,
+   "note": "Číslo stání dle výkresu (ve skutečnosti nemusí být vyznačeno)"
+  },
+  {
+   "id": "a-text-stall-7",
+   "kind": "marking",
+   "type": "text",
+   "text": "7",
+   "color": "white",
+   "pos": [
+    -9.59,
+    2.33
+   ],
+   "polygon": [
+    [
+     -9.89,
+     2.3
+    ],
+    [
+     -9.66,
+     2.03
+    ],
+    [
+     -9.29,
+     2.36
+    ],
+    [
+     -9.52,
+     2.63
+    ]
+   ],
+   "heading": 48.9,
+   "size": 0.5,
+   "text_width": 0.35,
+   "note": "Číslo stání dle výkresu (ve skutečnosti nemusí být vyznačeno)"
+  },
+  {
+   "id": "a-sign-ip12",
+   "kind": "sign",
+   "pos": [
+    4.39,
+    -7.37
+   ],
+   "heading": 228.9,
+   "codes": [
+    "IP12",
+    "O1"
+   ],
+   "note": "IP 12 Vyhrazené parkoviště se symbolem O 1 (vozíčkář) u stání č. 1"
+  },
+  {
+   "id": "a-sign-b1",
+   "kind": "sign",
+   "pos": [
+    3.55,
+    -12.53
+   ],
+   "heading": 138.9,
+   "codes": [
+    "B1"
+   ],
+   "note": "B 1 Zákaz vjezdu všech vozidel + E 13 „Mimo zásobování a zaměstnanců ZŠ Krásný Les“ na vjezdu na parkoviště",
+   "text": "MIMO ZÁSOBOVÁNÍ A ZAMĚSTNANCŮ ZŠ KRÁSNÝ LES"
+  },
+  {
+   "id": "a-sign-a6b",
+   "kind": "sign",
+   "pos": [
+    5.29,
+    -12.37
+   ],
+   "heading": 48.9,
+   "codes": [
+    "A6b"
+   ],
+   "note": "A 6b Zúžená vozovka z jedné strany; natočení líce převzato z výkresu dopravního značení (pro směr od Dolní Řasnice), smysl značky v tomto směru je nejistý"
+  },
+  {
+   "id": "a-sign-kr",
+   "kind": "sign",
+   "pos": [
+    17.99,
+    -1.98
+   ],
+   "heading": 48.9,
+   "codes": [
+    "IP13e"
+   ],
+   "note": "IP 13e Parkoviště K+R (ve výkresu modrá čtvercová značka s nápisem K+R bez kódu) + dodatková tabulka „2×“ (E 1 Počet)",
+   "text": "2×"
+  },
+  {
+   "id": "a-sign-ip6-n",
+   "kind": "sign",
+   "pos": [
+    26.01,
+    5.19
+   ],
+   "heading": 48.9,
+   "codes": [
+    "IP6"
+   ],
+   "note": "IP 6 Přechod pro chodce (pro směr od Dolní Řasnice)"
+  },
+  {
+   "id": "a-sign-ip6-s",
+   "kind": "sign",
+   "pos": [
+    28.38,
+    -2.37
+   ],
+   "heading": 228.9,
+   "codes": [
+    "IP6"
+   ],
+   "note": "IP 6 Přechod pro chodce (pro směr od Frýdlantu)"
+  },
+  {
+   "id": "a-lamp-crossing-w",
+   "kind": "equipment",
+   "type": "lamp",
+   "pos": [
+    28.29,
+    -3.29
+   ],
+   "heading": 48.9,
+   "note": "Osvětlení přechodu (dle výkresu; nutná úprava veřejného osvětlení vč. adaptačních zón)"
+  },
+  {
+   "id": "a-lamp-crossing-e",
+   "kind": "equipment",
+   "type": "lamp",
+   "pos": [
+    31.83,
+    -0.2
+   ],
+   "heading": 228.9,
+   "note": "Osvětlení přechodu (dle výkresu)"
+  },
+  {
+   "id": "a-tree-new-1",
+   "kind": "tree",
+   "species": "young",
+   "pos": [
+    -3.54,
+    3.99
+   ],
+   "height": 4.5,
+   "crown_r": 1.2,
+   "crown_base": 2.0,
+   "seed": 101,
+   "note": "Nová výsadba stromu (dle výkresu)"
+  },
+  {
+   "id": "a-tree-new-2",
+   "kind": "tree",
+   "species": "young",
+   "pos": [
+    -11.17,
+    -9.31
+   ],
+   "height": 4.5,
+   "crown_r": 1.2,
+   "crown_base": 2.0,
+   "seed": 102,
+   "note": "Nová výsadba stromu (dle výkresu)"
+  },
+  {
+   "id": "a-tree-new-3",
+   "kind": "tree",
+   "species": "young",
+   "pos": [
+    -0.23,
+    0.21
+   ],
+   "height": 4.5,
+   "crown_r": 1.2,
+   "crown_base": 2.0,
+   "seed": 103,
+   "note": "Nová výsadba stromu (dle výkresu)"
+  },
+  {
+   "id": "a-tree-new-4",
+   "kind": "tree",
+   "species": "young",
+   "pos": [
+    -6.65,
+    -14.5
+   ],
+   "height": 4.5,
+   "crown_r": 1.2,
+   "crown_base": 2.0,
+   "seed": 104,
+   "note": "Nová výsadba stromu (dle výkresu)"
+  },
+  {
+   "id": "a-tree-new-5",
+   "kind": "tree",
+   "species": "young",
+   "pos": [
+    8.8,
+    -1.04
+   ],
+   "height": 4.5,
+   "crown_r": 1.2,
+   "crown_base": 2.0,
+   "seed": 105,
+   "note": "Nová výsadba stromu (dle výkresu)"
+  },
+  {
+   "id": "a-tree-new-6",
+   "kind": "tree",
+   "species": "young",
+   "pos": [
+    12.58,
+    2.24
+   ],
+   "height": 4.5,
+   "crown_r": 1.2,
+   "crown_base": 2.0,
+   "seed": 106,
+   "note": "Nová výsadba stromu (dle výkresu)"
+  },
+  {
+   "id": "a-tree-new-7",
+   "kind": "tree",
+   "species": "young",
+   "pos": [
+    16.35,
+    5.52
+   ],
+   "height": 4.5,
+   "crown_r": 1.2,
+   "crown_base": 2.0,
+   "seed": 107,
+   "note": "Nová výsadba stromu (dle výkresu)"
+  },
+  {
+   "id": "a-tree-new-8",
+   "kind": "tree",
+   "species": "young",
+   "pos": [
+    20.11,
+    8.8
+   ],
+   "height": 4.5,
+   "crown_r": 1.2,
+   "crown_base": 2.0,
+   "seed": 108,
+   "note": "Nová výsadba stromu (dle výkresu)"
+  },
+  {
+   "id": "a-zone-sight-1",
+   "kind": "zone",
+   "type": "sight",
+   "polygon": [
+    [
+     -14.67,
+     -37.22
+    ],
+    [
+     -9.73,
+     -33.0
+    ],
+    [
+     1.44,
+     -24.2
+    ],
+    [
+     3.12,
+     -22.74
+    ],
+    [
+     3.2,
+     -22.8
+    ],
+    [
+     27.45,
+     -3.62
+    ],
+    [
+     30.97,
+     -0.64
+    ],
+    [
+     30.91,
+     -0.53
+    ],
+    [
+     31.85,
+     0.29
+    ],
+    [
+     61.61,
+     32.55
+    ],
+    [
+     61.05,
+     33.24
+    ],
+    [
+     41.4,
+     17.78
+    ],
+    [
+     37.83,
+     14.79
+    ],
+    [
+     37.72,
+     14.89
+    ],
+    [
+     25.91,
+     5.59
+    ],
+    [
+     23.4,
+     3.38
+    ],
+    [
+     21.73,
+     1.56
+    ],
+    [
+     21.55,
+     1.12
+    ],
+    [
+     20.44,
+     0.15
+    ],
+    [
+     19.02,
+     -1.39
+    ],
+    [
+     19.08,
+     -1.48
+    ],
+    [
+     18.46,
+     -2.03
+    ],
+    [
+     18.43,
+     -2.25
+    ],
+    [
+     11.45,
+     -8.35
+    ],
+    [
+     11.28,
+     -8.19
+    ],
+    [
+     4.75,
+     -13.01
+    ],
+    [
+     1.08,
+     -16.14
+    ],
+    [
+     0.83,
+     -15.95
+    ],
+    [
+     0.66,
+     -16.04
+    ],
+    [
+     0.74,
+     -16.17
+    ],
+    [
+     -1.1,
+     -17.76
+    ],
+    [
+     -1.75,
+     -18.56
+    ],
+    [
+     -1.76,
+     -18.81
+    ],
+    [
+     -2.51,
+     -19.47
+    ],
+    [
+     -6.22,
+     -24.1
+    ],
+    [
+     -9.83,
+     -28.34
+    ],
+    [
+     -9.82,
+     -28.5
+    ],
+    [
+     -10.99,
+     -29.74
+    ],
+    [
+     -14.27,
+     -33.75
+    ],
+    [
+     -16.21,
+     -35.44
+    ]
+   ],
+   "note": "Rozhledová pole dle výkresu dopravního značení: přechod 50 m a výjezd z parkoviště Dz 35 m pro Vn 50 km/h (sjednocení, mimo rám výkresu oříznuto)"
+  },
+  {
+   "id": "a-zone-swept-1",
+   "kind": "zone",
+   "type": "swept",
+   "polygon": [
+    [
+     -7.25,
+     5.32
+    ],
+    [
+     -7.98,
+     4.71
+    ],
+    [
+     -8.05,
+     4.76
+    ],
+    [
+     -10.21,
+     3.46
+    ],
+    [
+     -10.64,
+     3.09
+    ],
+    [
+     -10.71,
+     3.14
+    ],
+    [
+     -10.98,
+     2.99
+    ],
+    [
+     -12.49,
+     1.67
+    ],
+    [
+     -12.57,
+     1.41
+    ],
+    [
+     -12.88,
+     1.14
+    ],
+    [
+     -13.53,
+     -0.33
+    ],
+    [
+     -13.3,
+     -0.24
+    ],
+    [
+     -12.32,
+     0.56
+    ],
+    [
+     -12.23,
+     0.5
+    ],
+    [
+     -12.07,
+     0.64
+    ],
+    [
+     -11.56,
+     0.05
+    ],
+    [
+     -13.38,
+     -1.43
+    ],
+    [
+     -13.75,
+     -1.05
+    ],
+    [
+     -13.79,
+     -0.8
+    ],
+    [
+     -13.7,
+     -0.65
+    ],
+    [
+     -14.28,
+     -1.15
+    ],
+    [
+     -14.42,
+     -1.02
+    ],
+    [
+     -14.75,
+     -1.22
+    ],
+    [
+     -15.54,
+     -1.96
+    ],
+    [
+     -14.97,
+     -2.64
+    ],
+    [
+     -15.03,
+     -2.73
+    ],
+    [
+     -14.58,
+     -3.35
+    ],
+    [
+     -13.95,
+     -2.88
+    ],
+    [
+     -13.62,
+     -3.26
+    ],
+    [
+     -13.57,
+     -3.5
+    ],
+    [
+     -13.38,
+     -3.73
+    ],
+    [
+     -13.35,
+     -4.02
+    ],
+    [
+     -12.88,
+     -4.5
+    ],
+    [
+     -12.94,
+     -4.58
+    ],
+    [
+     -12.65,
+     -4.92
+    ],
+    [
+     -12.56,
+     -4.87
+    ],
+    [
+     -12.16,
+     -5.39
+    ],
+    [
+     -11.85,
+     -5.48
+    ],
+    [
+     -11.65,
+     -5.71
+    ],
+    [
+     -11.07,
+     -5.96
+    ],
+    [
+     -10.92,
+     -5.88
+    ],
+    [
+     -10.23,
+     -6.21
+    ],
+    [
+     -10.14,
+     -6.16
+    ],
+    [
+     -9.69,
+     -6.41
+    ],
+    [
+     -9.57,
+     -6.33
+    ],
+    [
+     -8.75,
+     -6.63
+    ],
+    [
+     -8.4,
+     -6.86
+    ],
+    [
+     -5.93,
+     -7.74
+    ],
+    [
+     -4.32,
+     -8.78
+    ],
+    [
+     -4.21,
+     -8.71
+    ],
+    [
+     -1.98,
+     -11.24
+    ],
+    [
+     -2.08,
+     -11.35
+    ],
+    [
+     -0.57,
+     -14.05
+    ],
+    [
+     -1.02,
+     -14.41
+    ],
+    [
+     -3.13,
+     -11.95
+    ],
+    [
+     -3.76,
+     -12.48
+    ],
+    [
+     -4.44,
+     -11.77
+    ],
+    [
+     -3.8,
+     -12.51
+    ],
+    [
+     -4.41,
+     -13.06
+    ],
+    [
+     -1.47,
+     -16.43
+    ],
+    [
+     -1.54,
+     -16.52
+    ],
+    [
+     -0.98,
+     -17.41
+    ],
+    [
+     -1.01,
+     -17.57
+    ],
+    [
+     -0.79,
+     -18.03
+    ],
+    [
+     -0.86,
+     -18.37
+    ],
+    [
+     -0.74,
+     -18.63
+    ],
+    [
+     -0.87,
+     -18.77
+    ],
+    [
+     -0.92,
+     -19.13
+    ],
+    [
+     -0.86,
+     -19.24
+    ],
+    [
+     -1.73,
+     -20.78
+    ],
+    [
+     -1.69,
+     -20.92
+    ],
+    [
+     -2.18,
+     -21.39
+    ],
+    [
+     -2.11,
+     -21.5
+    ],
+    [
+     -4.83,
+     -24.18
+    ],
+    [
+     -4.75,
+     -24.31
+    ],
+    [
+     -7.76,
+     -26.88
+    ],
+    [
+     -7.25,
+     -27.47
+    ],
+    [
+     -7.55,
+     -27.76
+    ],
+    [
+     -7.19,
+     -27.53
+    ],
+    [
+     -6.69,
+     -28.1
+    ],
+    [
+     -4.23,
+     -25.93
+    ],
+    [
+     -4.07,
+     -26.08
+    ],
+    [
+     -2.5,
+     -24.82
+    ],
+    [
+     -2.11,
+     -24.4
+    ],
+    [
+     -2.19,
+     -24.27
+    ],
+    [
+     -1.2,
+     -23.41
+    ],
+    [
+     1.85,
+     -20.08
+    ],
+    [
+     1.91,
+     -18.74
+    ],
+    [
+     1.56,
+     -17.72
+    ],
+    [
+     1.52,
+     -17.16
+    ],
+    [
+     1.26,
+     -16.83
+    ],
+    [
+     1.72,
+     -16.49
+    ],
+    [
+     2.08,
+     -16.74
+    ],
+    [
+     3.09,
+     -17.12
+    ],
+    [
+     4.46,
+     -17.22
+    ],
+    [
+     5.8,
+     -15.76
+    ],
+    [
+     6.86,
+     -14.88
+    ],
+    [
+     7.43,
+     -15.44
+    ],
+    [
+     6.97,
+     -14.78
+    ],
+    [
+     11.55,
+     -10.31
+    ],
+    [
+     12.38,
+     -9.59
+    ],
+    [
+     12.91,
+     -10.16
+    ],
+    [
+     13.3,
+     -9.83
+    ],
+    [
+     13.25,
+     -9.65
+    ],
+    [
+     13.7,
+     -9.26
+    ],
+    [
+     13.89,
+     -9.32
+    ],
+    [
+     15.34,
+     -8.05
+    ],
+    [
+     15.29,
+     -7.87
+    ],
+    [
+     15.72,
+     -7.49
+    ],
+    [
+     15.91,
+     -7.55
+    ],
+    [
+     16.39,
+     -7.13
+    ],
+    [
+     15.86,
+     -6.53
+    ],
+    [
+     13.34,
+     -8.69
+    ],
+    [
+     13.25,
+     -8.61
+    ],
+    [
+     13.13,
+     -8.74
+    ],
+    [
+     13.17,
+     -8.82
+    ],
+    [
+     11.76,
+     -10.07
+    ],
+    [
+     11.4,
+     -9.66
+    ],
+    [
+     12.31,
+     -8.73
+    ],
+    [
+     12.21,
+     -8.59
+    ],
+    [
+     6.46,
+     -14.04
+    ],
+    [
+     6.34,
+     -13.93
+    ],
+    [
+     5.62,
+     -14.27
+    ],
+    [
+     4.68,
+     -14.47
+    ],
+    [
+     3.71,
+     -14.22
+    ],
+    [
+     3.43,
+     -14.27
+    ],
+    [
+     3.13,
+     -13.91
+    ],
+    [
+     1.9,
+     -12.96
+    ],
+    [
+     0.16,
+     -11.08
+    ],
+    [
+     -0.07,
+     -10.95
+    ],
+    [
+     -4.45,
+     -5.95
+    ],
+    [
+     -5.72,
+     -5.23
+    ],
+    [
+     -7.5,
+     -4.84
+    ],
+    [
+     -7.68,
+     -4.63
+    ],
+    [
+     -7.87,
+     -4.8
+    ],
+    [
+     -8.75,
+     -4.72
+    ],
+    [
+     -8.94,
+     -4.86
+    ],
+    [
+     -9.85,
+     -4.17
+    ],
+    [
+     -10.38,
+     -3.53
+    ],
+    [
+     -10.51,
+     -3.25
+    ],
+    [
+     -10.08,
+     -2.91
+    ],
+    [
+     -8.59,
+     -3.68
+    ],
+    [
+     -8.4,
+     -3.61
+    ],
+    [
+     -7.64,
+     -4.26
+    ],
+    [
+     -6.8,
+     -2.74
+    ],
+    [
+     -7.03,
+     -2.16
+    ],
+    [
+     -7.7,
+     -1.22
+    ],
+    [
+     -8.4,
+     -0.55
+    ],
+    [
+     -9.41,
+     0.09
+    ],
+    [
+     -9.74,
+     0.48
+    ],
+    [
+     -9.08,
+     1.11
+    ],
+    [
+     -8.89,
+     1.02
+    ],
+    [
+     -9.02,
+     1.19
+    ],
+    [
+     -8.5,
+     1.67
+    ],
+    [
+     -8.38,
+     1.55
+    ],
+    [
+     -8.1,
+     1.82
+    ],
+    [
+     -8.23,
+     1.99
+    ],
+    [
+     -7.48,
+     2.75
+    ],
+    [
+     -7.57,
+     2.88
+    ],
+    [
+     -6.54,
+     3.89
+    ],
+    [
+     -6.46,
+     3.84
+    ],
+    [
+     -6.24,
+     4.0
+    ],
+    [
+     -6.2,
+     4.15
+    ],
+    [
+     -6.57,
+     4.67
+    ]
+   ],
+   "note": "Vlečné křivky osobního vozidla O1 (ČSN 2005) dle výkresu dopravního značení: výjezd ze stání a odbočení na silnici"
+  },
+  {
+   "id": "a-clear-works",
+   "kind": "clear",
+   "polygon": [
+    [
+     -4.38,
+     -23.31
+    ],
+    [
+     -4.66,
+     -22.99
+    ],
+    [
+     -3.94,
+     -22.36
+    ],
+    [
+     -3.52,
+     -21.94
+    ],
+    [
+     -3.15,
+     -21.46
+    ],
+    [
+     -2.85,
+     -20.94
+    ],
+    [
+     -2.61,
+     -20.38
+    ],
+    [
+     -2.46,
+     -19.8
+    ],
+    [
+     -2.38,
+     -19.21
+    ],
+    [
+     -2.37,
+     -18.6
+    ],
+    [
+     -2.45,
+     -18.01
+    ],
+    [
+     -2.6,
+     -17.42
+    ],
+    [
+     -2.83,
+     -16.87
+    ],
+    [
+     -3.13,
+     -16.34
+    ],
+    [
+     -3.5,
+     -15.87
+    ],
+    [
+     -16.31,
+     -1.16
+    ],
+    [
+     -7.63,
+     6.4
+    ],
+    [
+     4.95,
+     -8.05
+    ],
+    [
+     23.12,
+     7.78
+    ],
+    [
+     23.27,
+     7.61
+    ],
+    [
+     27.04,
+     10.89
+    ],
+    [
+     29.8,
+     7.72
+    ],
+    [
+     5.64,
+     -13.31
+    ],
+    [
+     5.42,
+     -13.55
+    ],
+    [
+     4.98,
+     -14.01
+    ],
+    [
+     4.4,
+     -14.63
+    ],
+    [
+     3.81,
+     -15.24
+    ],
+    [
+     3.23,
+     -15.87
+    ],
+    [
+     2.65,
+     -16.49
+    ],
+    [
+     2.06,
+     -17.1
+    ],
+    [
+     1.48,
+     -17.72
+    ],
+    [
+     0.89,
+     -18.34
+    ],
+    [
+     0.32,
+     -18.97
+    ],
+    [
+     -0.28,
+     -19.58
+    ],
+    [
+     -0.88,
+     -20.18
+    ],
+    [
+     -1.49,
+     -20.77
+    ],
+    [
+     -2.11,
+     -21.34
+    ],
+    [
+     -2.74,
+     -21.91
+    ],
+    [
+     -3.1,
+     -22.23
+    ],
+    [
+     -3.66,
+     -22.69
+    ]
+   ],
+   "regrass": true,
+   "note": "Stávající stromy, keře a živý plot v ploše parkoviště, chodníku a zálivů"
+  },
+  {
+   "id": "a-clear-rhododendron",
+   "kind": "clear",
+   "kinds": [
+    "shrub"
+   ],
+   "regrass": true,
+   "polygon": [
+    [
+     14.6,
+     -3.0
+    ],
+    [
+     14.25,
+     -1.7
+    ],
+    [
+     13.3,
+     -0.75
+    ],
+    [
+     12.0,
+     -0.4
+    ],
+    [
+     10.7,
+     -0.75
+    ],
+    [
+     9.75,
+     -1.7
+    ],
+    [
+     9.4,
+     -3.0
+    ],
+    [
+     9.75,
+     -4.3
+    ],
+    [
+     10.7,
+     -5.25
+    ],
+    [
+     12.0,
+     -5.6
+    ],
+    [
+     13.3,
+     -5.25
+    ],
+    [
+     14.25,
+     -4.3
+    ]
+   ],
+   "note": "Rododendron u silnice (přesazení / vykácení dle studie)"
+  },
+  {
+   "id": "a-clear-tree-rozhled",
+   "kind": "clear",
+   "kinds": [
+    "tree"
+   ],
+   "regrass": true,
+   "polygon": [
+    [
+     -0.29,
+     -18.07
+    ],
+    [
+     -0.55,
+     -16.76
+    ],
+    [
+     -1.28,
+     -15.66
+    ],
+    [
+     -2.39,
+     -14.92
+    ],
+    [
+     -3.69,
+     -14.67
+    ],
+    [
+     -4.99,
+     -14.92
+    ],
+    [
+     -6.09,
+     -15.66
+    ],
+    [
+     -6.83,
+     -16.76
+    ],
+    [
+     -7.09,
+     -18.07
+    ],
+    [
+     -6.83,
+     -19.37
+    ],
+    [
+     -6.09,
+     -20.47
+    ],
+    [
+     -4.99,
+     -21.21
+    ],
+    [
+     -3.69,
+     -21.47
+    ],
+    [
+     -2.39,
+     -21.21
+    ],
+    [
+     -1.28,
+     -20.47
+    ],
+    [
+     -0.55,
+     -19.37
+    ]
+   ],
+   "note": "Kácení stromu – překážka v rozhledovém poli výjezdu (dle výkresu architektonického řešení)"
+  },
+  {
+   "id": "a-clear-hedge",
+   "kind": "clear",
+   "kinds": [
+    "shrub"
+   ],
+   "regrass": true,
+   "polygon": [
+    [
+     4.21,
+     -7.19
+    ],
+    [
+     22.38,
+     8.63
+    ],
+    [
+     23.12,
+     7.78
+    ],
+    [
+     4.95,
+     -8.05
+    ]
+   ],
+   "note": "Keře podél původního oplocení – zasahují do nového chodníku"
+  },
+  {
+   "id": "a-clear-cross-s",
+   "kind": "clear",
+   "kinds": [
+    "tree",
+    "shrub"
+   ],
+   "regrass": false,
+   "polygon": [
+    [
+     28.15,
+     -1.78
+    ],
+    [
+     30.38,
+     0.17
+    ],
+    [
+     31.68,
+     0.06
+    ],
+    [
+     32.03,
+     0.37
+    ],
+    [
+     33.33,
+     -1.12
+    ],
+    [
+     29.02,
+     -4.87
+    ],
+    [
+     27.72,
+     -3.39
+    ],
+    [
+     28.07,
+     -3.08
+    ]
+   ],
+   "note": "Náletová zeleň v místě jižního nástupiště přechodu a osvětlení"
+  },
+  {
+   "id": "a-bin-school-2",
+   "kind": "equipment",
+   "type": "bin",
+   "pos": [
+    26.1,
+    11.03
+   ],
+   "heading": 319,
+   "color": "#8a8f93",
+   "note": "Koš přesunutý mimo zásobovací sjezd"
+  },
+  {
+   "id": "a-mailbox-sjezd",
+   "kind": "equipment",
+   "type": "mailbox",
+   "pos": [
+    42.1,
+    19.75
+   ],
+   "heading": 139,
+   "color": "#f2c200",
+   "note": "Schránka posunutá z plochy před ponechaným sjezdem k plotu (studie ji neřeší)"
+  },
+  {
+   "id": "a-car-stall-7",
+   "kind": "car",
+   "layer": "life",
+   "pos": [
+    -8.43,
+    3.33
+   ],
+   "heading": 48.9,
+   "type": "hatch",
+   "color": "#c9ccd0"
+  },
+  {
+   "id": "a-car-stall-6",
+   "kind": "car",
+   "layer": "life",
+   "pos": [
+    -6.64,
+    1.28
+   ],
+   "heading": 48.9,
+   "type": "estate",
+   "color": "#2f3a4a"
+  },
+  {
+   "id": "a-car-stall-4",
+   "kind": "car",
+   "layer": "life",
+   "pos": [
+    -3.36,
+    -2.49
+   ],
+   "heading": 228.9,
+   "type": "suv",
+   "color": "#8a1c1c"
+  },
+  {
+   "id": "a-car-stall-3",
+   "kind": "car",
+   "layer": "life",
+   "pos": [
+    -1.72,
+    -4.37
+   ],
+   "heading": 48.9,
+   "type": "hatch",
+   "color": "#e8e8e4"
+  },
+  {
+   "id": "a-car-stall-2",
+   "kind": "car",
+   "layer": "life",
+   "pos": [
+    -0.08,
+    -6.26
+   ],
+   "heading": 228.9,
+   "type": "sedan",
+   "color": "#4d5a63"
+  },
+  {
+   "id": "a-car-kr",
+   "kind": "car",
+   "layer": "life",
+   "pos": [
+    14.24,
+    -4.35
+   ],
+   "heading": 228.9,
+   "type": "estate",
+   "color": "#f0f0ec",
+   "note": "Rodič vysazuje dítě na K+R"
+  },
+  {
+   "id": "a-person-parent",
+   "kind": "person",
+   "layer": "life",
+   "age": "adult",
+   "pose": "stand",
+   "pos": [
+    12.56,
+    -3.7
+   ],
+   "heading": 138.9,
+   "color": "#3b5b8c"
+  },
+  {
+   "id": "a-person-child-kr",
+   "kind": "person",
+   "layer": "life",
+   "age": "child",
+   "pose": "walk",
+   "pos": [
+    13.39,
+    -2.56
+   ],
+   "heading": 48.9,
+   "color": "#e2463b",
+   "backpack": true,
+   "note": "Dítě s batohem jde od K+R k přechodu / vchodu"
+  },
+  {
+   "id": "a-person-child-zebra",
+   "kind": "person",
+   "layer": "life",
+   "age": "child",
+   "pose": "walk",
+   "pos": [
+    27.12,
+    1.82
+   ],
+   "heading": 318.9,
+   "color": "#f2b632",
+   "backpack": true
+  },
+  {
+   "id": "a-person-child-s",
+   "kind": "person",
+   "layer": "life",
+   "age": "child",
+   "pose": "stand",
+   "pos": [
+    30.02,
+    -1.83
+   ],
+   "heading": 318.9,
+   "color": "#2e8b57",
+   "backpack": true
+  },
+  {
+   "id": "a-person-child-walk",
+   "kind": "person",
+   "layer": "life",
+   "age": "child",
+   "pose": "walk",
+   "pos": [
+    19.72,
+    3.23
+   ],
+   "heading": 48.9,
+   "color": "#6a4fb3",
+   "backpack": true
+  },
+  {
+   "id": "a-label-parking",
+   "kind": "label",
+   "pos": [
+    -5.59,
+    -4.78
+   ],
+   "text": "Parkoviště zaměstnanců (7 stání)",
+   "z": 3.5
+  },
+  {
+   "id": "a-label-kr",
+   "kind": "label",
+   "pos": [
+    11.53,
+    -6.71
+   ],
+   "text": "K+R (2 stání)",
+   "z": 2.8
+  },
+  {
+   "id": "a-label-crossing",
+   "kind": "label",
+   "pos": [
+    27.32,
+    1.43
+   ],
+   "text": "Nový přechod",
+   "z": 3.0
+  },
+  {
+   "id": "a-label-gate",
+   "kind": "label",
+   "pos": [
+    26.81,
+    7.72
+   ],
+   "text": "Zábradlí + elektrická brána (zásobování)",
+   "z": 3.2
+  },
+  {
+   "id": "a-label-sidewalk",
+   "kind": "label",
+   "pos": [
+    17.32,
+    1.14
+   ],
+   "text": "Chodník 2,0 m",
+   "z": 2.2
+  },
+  {
+   "id": "a-label-entrance",
+   "kind": "label",
+   "pos": [
+    0.22,
+    -16.28
+   ],
+   "text": "Vjezd na parkoviště",
+   "z": 2.5
+  },
+  {
+   "id": "a-label-tree-cut",
+   "kind": "label",
+   "pos": [
+    -3.38,
+    -20.53
+   ],
+   "text": "Kácení stromu (rozhled)",
+   "z": 3.5
+  },
+  {
+   "id": "a-label-vyhybna",
+   "kind": "label",
+   "pos": [
+    12.78,
+    -16.85
+   ],
+   "text": "Místo pro případnou výhybnu (dle studie, orientačně)",
+   "z": 2.2
+  }
+ ]
+}

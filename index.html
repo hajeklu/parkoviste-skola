@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Parkoviště u ZŠ Krásný Les – 3D vizualizace</title>
+  <meta name="description" content="Neoficiální 3D vizualizace návrhů parkoviště u základní školy Krásný Les: současný stav, varianta ze studie a alternativní návrh k diskusi.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="cs_CZ">
+  <meta property="og:title" content="Parkoviště u ZŠ Krásný Les – 3D vizualizace">
+  <meta property="og:description" content="Neoficiální 3D vizualizace pro diskusi: současný stav, varianta A ze studie a alternativní varianta B. Varianty lze porovnat vedle sebe.">
+  <meta property="og:url" content="https://hajeklu.github.io/parkoviste-skola/">
+  <meta property="og:image" content="https://hajeklu.github.io/parkoviste-skola/assets/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ptačí pohled na základní školu Krásný Les a porovnání variant parkoviště A a B vedle sebe">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#1d2b36">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="app">
+    <div id="viewport">
+      <canvas id="c" aria-label="3D pohled na okolí školy"></canvas>
+      <div id="labels" aria-hidden="true"></div>
+    </div>
+    <aside id="panel" aria-label="Ovládání vizualizace"></aside>
+    <div id="walk-hint" class="hud" hidden>Chůze: W A S D / šipky · rozhlížení tažením myši · Shift rychleji · Esc konec</div>
+    <footer id="attrib"><span class="attrib-text">Neoficiální vizualizace pro diskusi. Podklady © ČÚZK (ortofoto, DMR 5G, DMP 1G, RÚIAN), CC BY 4.0.
+      <span class="attrib-extra">Varianta&nbsp;A převzata z&nbsp;architektonické studie (12/2026) orientačně.</span></span>
+      <button type="button" class="attrib-btn" data-open-about>O&nbsp;vizualizaci</button></footer>
+    <div id="loading" role="status" aria-live="polite">
+      <div class="load-card">
+        <div class="load-title">Parkoviště u ZŠ Krásný Les</div>
+        <div class="load-sub">3D vizualizace návrhů k diskusi</div>
+        <div class="bar" role="progressbar" aria-label="Průběh načítání" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
+        <div class="load-row"><span class="status">Načítám…</span><span class="pct">0 %</span></div>
+        <div class="load-note">Stahuje se 5–7&nbsp;MB (terén, ortofoto a&nbsp;model okolí).</div>
+      </div>
+    </div>
+    <noscript><div class="noscript">Vizualizace potřebuje zapnutý JavaScript a prohlížeč s podporou WebGL 2.</div></noscript>
+  </div>
+
+  <dialog id="about" aria-labelledby="about-title">
+    <div class="about-card">
+      <button type="button" class="icon-btn about-close" data-close aria-label="Zavřít">×</button>
+      <h2 id="about-title">O&nbsp;vizualizaci</h2>
+      <p>Tato stránka je <strong>neoficiální 3D vizualizace pro diskusi v&nbsp;obci Krásný Les</strong> o&nbsp;parkování
+        a&nbsp;bezpečném příchodu dětí k&nbsp;ZŠ a&nbsp;MŠ Krásný Les (č.&nbsp;p.&nbsp;258). Není to projektová dokumentace,
+        stanovisko obce ani podklad pro povolení.</p>
+      <h3>Co stránka ukazuje</h3>
+      <ul>
+        <li><strong>Současný stav</strong> – okolí školy podle ortofota, výškových dat a&nbsp;půdorysů budov ČÚZK.
+          Drobné prvky (ploty, značky, lavičky) jsou doplněné podle veřejně dostupných fotografií a&nbsp;jejich poloha je orientační.</li>
+        <li><strong>Varianta&nbsp;A</strong> je převzatá ze studie „Zpevněné plochy a&nbsp;parkoviště u&nbsp;základní školy Krásný Les“
+          (12/2026) <strong>orientačně</strong>. Výkresy studie jsou do modelu překreslené: nové plochy odpovídají výkresu
+          přibližně na ±0,1&nbsp;m, okolí (vozovka, stromy, budovy) na ±1–3&nbsp;m. Rozhoduje text a&nbsp;výkresy studie.</li>
+        <li><strong>Varianta&nbsp;B</strong> je <strong>alternativní návrh k&nbsp;diskusi, ne projekt</strong>. Čísla jsou orientační.
+          Vlastnictví a&nbsp;hranice pozemků, sítě, souhlas správce silnice a&nbsp;Policie ČR by ověřil až projektant.</li>
+      </ul>
+      <p>Čísla v&nbsp;tabulce (počty stání, plochy, vzdálenosti, cena) jsou odhady změřené nad modelem, ne výsledek projektu.
+        Zeleň, auta a&nbsp;lidé slouží jen pro představu o&nbsp;měřítku.</p>
+      <h3>Zdroje</h3>
+      <ul>
+        <li>ČÚZK: ortofoto, digitální model reliéfu DMR 5G, digitální model povrchu DMP 1G, RÚIAN (parcely a&nbsp;budovy),
+          licence <a href="https://creativecommons.org/licenses/by/4.0/deed.cs" target="_blank" rel="noopener">CC BY 4.0</a>.</li>
+        <li>Architektonická studie (12/2026) – podklad pro variantu A.</li>
+        <li>Vzhled budov a&nbsp;plotů: veřejná panoramata z&nbsp;roku 2022 (jen jako předloha, nejsou součástí stránky).</li>
+        <li>3D zobrazení: knihovna three.js (licence MIT).</li>
+      </ul>
+      <h3>Atribuce</h3>
+      <p class="about-attrib">Neoficiální vizualizace pro diskusi. Podklady © ČÚZK (ortofoto, DMR 5G, DMP 1G, RÚIAN), CC BY 4.0.
+        Varianta&nbsp;A převzata z&nbsp;architektonické studie (12/2026) orientačně.</p>
+      <h3>Kdo a&nbsp;kdy</h3>
+      <p>Stav k&nbsp;17.&nbsp;12.&nbsp;2026. Vizualizaci a&nbsp;variantu&nbsp;B připravil AI asistent Claude z&nbsp;veřejných dat; nejde o&nbsp;stanovisko obce.</p>
+      <p class="about-sign">— Claude (AI asistent)</p>
+      <div class="about-actions"><button type="button" class="btn" data-close>Zavřít</button></div>
+    </div>
+  </dialog>
+
+  <script type="module" src="js/main.js"></script>
+  <script>
+    // Když se nenačte knihovna three.js (např. blokovaný jsDelivr) nebo prohlížeč neumí moduly, ukaž srozumitelnou zprávu.
+    setTimeout(function () {
+      if (window.__appStarted) return;
+      var l = document.getElementById('loading');
+      if (!l) return;
+      l.className = 'error';
+      var s = l.querySelector('.status');
+      if (s) s.textContent = 'Nepodařilo se načíst knihovnu pro 3D zobrazení (cdn.jsdelivr.net). Zkontrolujte připojení nebo blokování obsahu a stránku obnovte.';
+    }, 25000);
+  </script>
+</body>
+</html>
