@@ -1,4 +1,4 @@
-// Načtení dat (base, site, variantA, variantB), sestavení vrstev přes js/builders/index.js
+// Načtení dat (base, site, varianty podle VARIANTS), sestavení vrstev přes js/builders/index.js
 // a přepínání variant bez znovunačtení (předpřipravené skupiny + maska terénu).
 import * as THREE from 'three';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
@@ -7,8 +7,7 @@ import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 import { CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import { applyRoofShadeFill } from './materials.js';
 
-const VARIANTS = ['A', 'B'];
-const STATES = ['0', 'A', 'B'];
+import { STATES, VARIANTS } from './variants.js';
 const DEFAULT_CLEAR_KINDS = ['tree', 'shrub', 'trees'];
 
 // ---------- geometrie ----------
@@ -207,13 +206,13 @@ export async function loadScene(app, { onProgress: report = () => {}, stub = fal
     await new Promise((r) => { const t = setTimeout(r, 30); requestAnimationFrame(() => { clearTimeout(t); setTimeout(r, 0); }); });
   };
   await onProgress(0.02, 'Načítám data…');
-  const [base, site, varA, varB] = await Promise.all([
+  const [base, site, ...variants] = await Promise.all([
     fetchJSON(dd + 'base.json', false).then((b) => b || fetchJSON('data/base.json', false)),
     fetchJSON(dd + 'site.json', false),
-    fetchJSON(dd + 'variantA.json', false),
-    fetchJSON(dd + 'variantB.json', false),
+    ...VARIANTS.map(v => fetchJSON(dd + 'variant' + v + '.json', false)),
   ]);
-  app.data = { base, site, A: varA, B: varB };
+  const varData = Object.fromEntries(VARIANTS.map((v, i) => [v, variants[i]]));
+  app.data = { base, site, ...varData };
   const issues = [];
 
   await onProgress(0.1, 'Načítám stavitele prvků…');
@@ -268,11 +267,10 @@ export async function loadScene(app, { onProgress: report = () => {}, stub = fal
   root.name = 'features';
   const lifeGroups = [];
   const siteFeatures = (site && Array.isArray(site.features)) ? site.features.filter((f) => f && f.kind !== 'clear') : [];
-  const varData = { A: varA, B: varB };
 
   // co která varianta skrývá ze současného stavu
   const hiddenIn = new Map();      // id → Set(variant)
-  const treesFiltered = { A: [], B: [] };
+  const treesFiltered = Object.fromEntries(VARIANTS.map(v => [v, []]));
   const partialTrees = new Map();  // id → Set(variant)
   for (const v of VARIANTS) {
     const d = varData[v];
@@ -341,7 +339,7 @@ export async function loadScene(app, { onProgress: report = () => {}, stub = fal
   let k = 0;
   for (const v of VARIANTS) {
     k++;
-    await onProgress(0.3 + 0.3 * k, `Stavím variantu ${v}…`);
+    await onProgress(0.3 + 0.6 * k / VARIANTS.length, `Stavím variantu ${v}…`);
     const g = new THREE.Group();
     g.name = 'variant-' + v;
     g.userData.showIn = [v];

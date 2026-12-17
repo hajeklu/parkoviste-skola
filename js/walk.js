@@ -140,7 +140,7 @@ export function createWalk({ camera, dom, getH, onChange, onExit, onClose }) {
   const api = {
     get active() { return state.active; },
     get eye() { return state.eye; },
-    // svět kolizí (js/camguard.js) a funkce vracející { v: '0'|'A'|'B'|'cmp', life: bool }
+    // svět kolizí (js/camguard.js) a funkce vracející { v: '0'|'A'|'B'|'C'|'AB'|'AC'|'BC', life: bool }
     setWorld(w, getState) { world = w; worldState = getState; },
     enter({ x, y, heading = 0, eye, fov }) {
       state.active = true;

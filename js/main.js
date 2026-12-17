@@ -8,6 +8,7 @@ import { createTerrain, getH } from './terrain.js';
 import { createGrass } from './grass.js';
 import { loadScene } from './loader.js';
 import { initUI, LabelLayer } from './ui.js';
+import { VARIANTS, PAIRS } from './variants.js';
 import { createCompare } from './compare.js';
 import { createWalk } from './walk.js';
 import { createCollisionWorld, createCamGuard, ORBIT_MIN_H } from './camguard.js';
@@ -182,9 +183,9 @@ const AREA_C = toWorld(12, 6, 0), AREA_R = 170;
 }
 
 // Kolize kamery s terénem a pevnými prvky (js/camguard.js): obaluje controls.update(), tělesa se doplní
-// po načtení dat. Stav pro viditelnost těles: varianta (v porovnání A i B) a vrstva aut a lidí.
+// po načtení dat. Stav pro viditelnost těles: varianta (v porovnání obě vybrané varianty) a vrstva aut a lidí.
 const collision = createCollisionWorld({ getH });
-const camState = () => ({ v: (compare && compare.active) ? 'cmp' : (app ? app.variant : '0'), life: !!(app && app.layers.life) });
+const camState = () => ({ v: (compare && compare.active) ? compare.pair : (app ? app.variant : '0'), life: !!(app && app.layers.life) });
 const guard = createCamGuard({ camera, controls, world: collision, getH, state: camState });
 
 let dirty = 3;
@@ -364,7 +365,7 @@ function syncURL() {
   put('v', app.variant && app.variant !== '0' ? app.variant : '');
   put('cam', app.camId && app.camId !== 'ptaci' ? app.camId : '');
   const cmpOn = !!(compare && compare.active);
-  put('cmp', cmpOn ? '1' : '');
+  put('cmp', cmpOn ? (compare.pair === 'AB' ? '1' : compare.pair) : '');
   if (!cmpOn) q.delete('split');
   const qs = q.toString();
   const url = location.pathname + (qs ? '?' + qs : '') + location.hash;
@@ -485,7 +486,7 @@ walk.setWorld(collision, camState);
 // Přechod varianty (značení zebra): dítě stojí 0,6 m za jeho koncem na straně školy a dívá se přes
 // vozovku, mírně doleva (k Dolní Řasnici), odkud jedou auta v bližším pruhu; zebra je v dolní části záběru.
 function crossingPreset(p, v) {
-  const d = v === 'A' || v === 'B' ? app.data && app.data[v] : null;
+  const d = VARIANTS.includes(v) ? app.data && app.data[v] : null;
   const z = d && (d.features || []).find((f) => f && f.kind === 'marking' && f.type === 'zebra' && Array.isArray(f.line) && f.line.length >= 2);
   if (!z) return null;
   const a = z.line[0], b = z.line[z.line.length - 1];
@@ -504,7 +505,7 @@ function crossingPreset(p, v) {
 // Parkoviště varianty: šikmý pohled od jihozápadu (nad otevřeným dvorem sousedního
 // pozemku) podél silnice na těžiště stání; od silnice ho zakrývá stromořadí.
 function parkingPreset(p, v) {
-  const d = v === 'A' || v === 'B' ? app.data && app.data[v] : null;
+  const d = VARIANTS.includes(v) ? app.data && app.data[v] : null;
   if (!d) return null;
   const re = /park|stall|stani|stání/i;
   let sx = 0, sy = 0, n = 0;
@@ -519,7 +520,7 @@ function parkingPreset(p, v) {
 }
 
 const isXY = (a) => Array.isArray(a) && a.length >= 2 && a.slice(0, 3).every((q) => Number.isFinite(q));
-// V porovnání A/B je kamera společná: bere se byVariant.cmp, jinak neutrální předvolba současného stavu,
+// V porovnání je kamera společná: bere se byVariant.cmp, jinak neutrální předvolba současného stavu,
 // která ukazuje obě místa.
 const camVariant = () => ((compare && compare.active) ? 'cmp' : app.variant);
 
@@ -528,14 +529,29 @@ function resolvePreset(id, v = camVariant()) {
   const p = PRESETS[id];
   if (!p || p.walk) return p || null;
   if (v === 'cmp') {
+    // Každé parkoviště patří na svou stranu dělicí čáry. Na B a C je proto
+    // nejlepší pohled podél silnice od Frýdlantu, na A a C z louky.
+    if (compare?.pair.includes('C') && ['ptaci', 'parkoviste', 'plan'].includes(id)) {
+      const along = compare.pair === 'BC';
+      const [s, off] = along ? [33, -3] : [17, 1];
+      const plan = id === 'plan';
+      const pos = plan ? R(s - (along ? .05 : 0), off - (along ? 0 : .05), 114)
+        : along ? R(-40, -26, 55) : R(-3, -67, 61);
+      const portrait = viewAspect() < 0.8;
+      const fov = portrait ? (along ? 62 : 71) : (plan ? 40 : 46);
+      return { ...p, pos, target: R(s, off, 0), fov,
+        fit: !portrait, src: 'core-compare' };
+    }
     if (p.byVariant && p.byVariant.cmp) return { ...p, ...p.byVariant.cmp, src: 'core-compare' };
     v = '0';
   }
   const d = v === '0' ? app.data && app.data.site : app.data && app.data[v];
-  const mc = d && d.meta && d.meta.cameras && d.meta.cameras[id];
+  const def = d?.meta?.cameras?.[id];
+  const portrait = def?.portrait && viewAspect() < .8;
+  const mc = portrait ? def.portrait : def;
   if (mc && isXY(mc.pos) && isXY(mc.target)) {
     return {
-      ...p, src: 'data',
+      ...p, src: 'data', fit: portrait ? false : p.fit,
       pos: [mc.pos[0], mc.pos[1], Number.isFinite(mc.pos[2]) ? mc.pos[2] : p.pos[2]],
       target: [mc.target[0], mc.target[1], Number.isFinite(mc.target[2]) ? mc.target[2] : 0],
       fov: Number.isFinite(mc.fov) ? mc.fov : p.fov,
@@ -548,7 +564,10 @@ function resolvePreset(id, v = camVariant()) {
   return { ...p, src: 'preset' };
 }
 app.resolvePreset = resolvePreset;
-const camKey = (pp) => JSON.stringify([pp.pos, pp.target, pp.fov]);
+const camKey = (pp) => {
+  const fitted = fitAspect(pp);
+  return JSON.stringify([fitted.pos, fitted.target, fitted.fov]);
+};
 let lastCamKey = '';
 
 app.setCamera = (id, opts = {}) => {
@@ -930,8 +949,9 @@ function finish(fromWatchdog = false) {
   const ui = app.ui;
   try {
     const v0 = P.get('v');
-    app.setVariant(v0 === 'A' || v0 === 'B' ? v0 : '0');
-    if (P.get('cmp') === '1') app.setCompare(true, parseFloat(P.get('split')) || undefined);
+    app.setVariant(VARIANTS.includes(v0) ? v0 : '0');
+    const pair = P.get('cmp') === '1' ? 'AB' : P.get('cmp');
+    if (PAIRS.includes(pair)) app.setCompare(true, parseFloat(P.get('split')) || undefined, pair);
     const startCam = PRESETS[P.get('cam')] ? P.get('cam') : 'ptaci';
     app.setCamera(startCam, { instant: true });
     restoreAfterReload();

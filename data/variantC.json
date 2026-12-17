@@ -1,0 +1,2850 @@
+{
+ "meta": {
+  "title": "Varianta C – parkoviště naproti škole",
+  "summary": "Na louce naproti škole je sedm stání pro zaměstnance, z toho jedno vyhrazené. Lípa vpravo od školy i zahrada školky zůstávají beze změny. Ze dvou stání K+R děti vystoupí přímo na chodník u školy. Zaměstnanci jdou po samostatné cestě k osvětlenému přechodu. Podmínkou je dohoda s vlastníkem parcely 238/1 a schválení sjezdu i přechodu.",
+  "stats": {
+   "Stání pro zaměstnance": "7 (6 běžných a 1 vyhrazené ZTP)",
+   "Stání K+R": "2 u školy, každé 7,6 × 2,45 m, návrh na 2 minuty",
+   "Vzdálenost parkoviště od sportovního hřiště": "≈ 45 m (k parcele 235/3)",
+   "Vzdálenost parkoviště od dětského hřiště": "≈ 34 m (pískoviště MŠ)",
+   "Nové zpevněné plochy": "≈ 590 m² včetně předláždění (parkoviště ≈ 285 m²)",
+   "Kácení stromů": "0 stromů. Lípa zůstává, oba rododendrony se přesadí.",
+   "Nová výsadba": "5 stromů u parkoviště a živé ploty u chodníku a školy",
+   "Přechod pro chodce": "Osvětlený, šířka 3 m, délka asi 6 m, osa 2 m od vstupu",
+   "Zásobování": "Stávající bránou vpravo do dvora, když děti nepřicházejí ani nejsou na zahradě",
+   "Zábor zahrady školy": "≈ 130 m² před školou, z toho ≈ 95 m² zpevněno. Parkoviště leží celé mimo zahradu.",
+   "Dotčené pozemky": "235/2, 2180/1 a 238/1. Na louce 238/1 je ≈ 430 m² zpevněných ploch.",
+   "Orientační cena": "Zatím bez odhadu. Záleží na ceně pozemku, terénních úpravách, sjezdu a odvodnění."
+  },
+  "notes": [
+   "Stejně jako ve studii A se vejde sedm aut. Parkování zabere méně školní zahrady než u A i B, potřebuje ale největší zpevněnou plochu ze všech tří návrhů. Zahrada u pískoviště zůstává za dnešním plotem.",
+   "Podmínkou je dohoda o využití části louky 238/1. Vlastníka nemáme ověřeného. Obec by před objednáním projektu měla prověřit také územní plán, ochranu zemědělské půdy a možnost nového sjezdu.",
+   "Nevýhodou je každodenní přecházení zaměstnanců. Parkoviště by se otevřelo až s hotovým přechodem, osvětlením a chodníkem. Bez dohody o pozemku nebo bez přechodu doporučujeme dál prověřovat B.",
+   "Při příjezdu od Dolní Řasnice řidič nejdřív mine přechod a pak zastaví u školy. Dítě vystoupí pravými dveřmi na dvoumetrový chodník. Z opačného směru záliv přímo přístupný není. Před rozhodnutím je třeba ráno spočítat příjezdy z obou směrů a dobu stání.",
+   "Na K+R připadá 15,2 m v plné hloubce a dva náběhy po 1,4 m. Prostor vzniká posunem branky a využitím části vstupní cesty. Projektant musí prověřit vjezd i odjezd s obsazeným sousedním místem a rozhled přes stojící auta.",
+   "Zaměstnanci mají u čel vozů chodník široký 2,2 m. Vyhrazené místo 3,6 × 5,3 m s bočním pruhem 1,2 m je proti pěší cestě. Běžná místa měří 2,65 × 5,3 m. Ulička má 6,3 m. Na přístupové trase je nutné zaměřit převýšení a vyřešit sklony, obruby i vstup do školy.",
+   "Nový sjezd leží naproti stávajícímu zásobovacímu vjezdu. S KSS LK a dopravní policií je třeba posoudit jejich souběh, průjezdnost, přechod a návrh třicítky v době provozu školy. Dodávky mají do dvora jezdit mimo ranní špičku a pobyt dětí na zahradě.",
+   "Oranžová plocha ve vrstvě rozhledů ukazuje otočení auta dlouhého 4,7 m při obsazených stáních. Řidič v rohu jednou couvá a potřebuje volnou celou šířku uličky. Žlutá pole znázorňují rozhled do 50 m. Manévry i viditelnost přes stromy musí prověřit dopravní projektant.",
+   "Lípa vpravo od školy se nekácí. Na této straně zůstávají dnešní vjezd, trávník i vývěska. Druh jednotlivých stromů není v datech spolehlivě určen. U modřínu a mezi dvěma stromy u přechodu musí arborista před výkopy vymezit prostor pro kořeny. Při kolizi se upraví návrh.",
+   "Před školou se přesadí oba rododendrony a odstraní dva menší keře. Vytyčit je třeba plyn u chodníku, kabely u silnice i nadzemní vedení nad příjezdem. Novou výsadbu umístit mimo vedení.",
+   "Prověřit vsak na louce a zachycení vody před silnicí. Pro sníh je vyznačený pás na slepém konci uličky. Zpevněná plocha zahrnuje i obnovu dnešního předprostoru, plocha potřebná na louce bude kvůli zeleni a svahům větší.",
+   "Vzdálenosti měříme od nejbližšího okraje stání nebo uličky, bez sjezdu a zálivu K+R. K parcele sportovního hřiště je to ≈ 45 m, k pískovišti MŠ ≈ 34 m a k dětskému hřišti za školou ≈ 47 m."
+  ],
+  "cameras": {
+   "ptaci": {
+    "pos": [
+     58.081,
+     -60.102,
+     61
+    ],
+    "target": [
+     27.35,
+     7.26,
+     0
+    ],
+    "fov": 46,
+    "portrait": {
+     "pos": [
+      63.793,
+      -39.236,
+      89
+     ],
+     "target": [
+      33.649,
+      6.111,
+      0
+     ],
+     "fov": 60
+    }
+   },
+   "plan": {
+    "pos": [
+     25.415,
+     9.486,
+     112
+    ],
+    "target": [
+     25.382,
+     9.524,
+     0
+    ],
+    "fov": 39,
+    "portrait": {
+     "pos": [
+      26.169,
+      10.142,
+      120
+     ],
+     "target": [
+      26.137,
+      10.18,
+      0
+     ],
+     "fov": 55
+    }
+   },
+   "parkoviste": {
+    "pos": [
+     74.69,
+     -15.189,
+     23
+    ],
+    "target": [
+     43.211,
+     -4.127,
+     0
+    ],
+    "fov": 48,
+    "portrait": {
+     "pos": [
+      72.391,
+      -27.787,
+      55
+     ],
+     "target": [
+      40.308,
+      -0.026,
+      0
+     ],
+     "fov": 59
+    }
+   },
+   "vchod": {
+    "pos": [
+     35.422,
+     1.557,
+     1.65
+    ],
+    "target": [
+     22.305,
+     12.149,
+     1.5
+    ],
+    "fov": 65
+   }
+  }
+ },
+ "remove": [
+  "fence-school-road-west",
+  "wall-school-road-west",
+  "fence-school-road-east",
+  "gate-school-entrance",
+  "fence-school-path-west-south",
+  "fence-school-path-west-north",
+  "wall-school-path-west-south",
+  "wall-school-path-west-north",
+  "fence-school-path-east",
+  "wall-school-path-east",
+  "bin-school-1",
+  "bin-school-2",
+  "shrub-road-1",
+  "shrub-road-2",
+  "shrub-road-3",
+  "shrub-rhododendron",
+  "sign-a12-rasnice",
+  "path-school-entrance"
+ ],
+ "features": [
+  {
+   "id": "c-plot-zapad-ponechany",
+   "kind": "fence",
+   "type": "mesh",
+   "height": 1.15,
+   "posts": 2.7,
+   "color": "#3f5e3a",
+   "post_color": "#c8453c",
+   "offset": 0.4,
+   "line": [
+    [
+     -5.2,
+     -20.6
+    ],
+    [
+     13.42,
+     -4.457
+    ]
+   ],
+   "note": "Stávající pletivo na kamenné podezdívce západně od nového chodníku zůstává (fence-school-road-west se ruší jako celek, proto je překreslen)."
+  },
+  {
+   "id": "c-zidka-zapad-ponechana",
+   "kind": "wall",
+   "height": 0.4,
+   "width": 0.35,
+   "material": "stone",
+   "color": "#6e6359",
+   "line": [
+    [
+     -5.2,
+     -20.6
+    ],
+    [
+     13.42,
+     -4.457
+    ]
+   ]
+  },
+  {
+   "id": "c-plot-zapad-novy",
+   "kind": "fence",
+   "type": "panel",
+   "height": 1.5,
+   "posts": 2.5,
+   "color": "#3f5e3a",
+   "line": [
+    [
+     13.385,
+     -4.416
+    ],
+    [
+     9.678,
+     -0.152
+    ],
+    [
+     21.489,
+     10.115
+    ]
+   ],
+   "note": "Nový plot ze svařovaných panelů 1,5 m na patkách, 1,7 m od plynovodní přípojky; na západním rohu ji kříží, sloupky mimo osu potrubí."
+  },
+  {
+   "id": "c-zivy-plot-zapad",
+   "kind": "shrub",
+   "species": "hedge",
+   "height": 1.3,
+   "polygon": [
+    [
+     9.73,
+     0.092
+    ],
+    [
+     21.202,
+     10.064
+    ],
+    [
+     20.743,
+     10.593
+    ],
+    [
+     9.271,
+     0.621
+    ]
+   ],
+   "note": "Živý plot (habr / ptačí zob) za novým plotem – zeleň mezi chodníkem a okny školy, náhrada za keře u silnice."
+  },
+  {
+   "id": "c-rododendron-maly",
+   "kind": "shrub",
+   "species": "rhododendron",
+   "pos": [
+    13.537,
+    6.383
+   ],
+   "height": 2.2,
+   "r": 1.4,
+   "flower": "#b0304f",
+   "note": "Menší rododendron přesazený z místa chodníku do předzahrádky."
+  },
+  {
+   "id": "c-rododendron-velky",
+   "kind": "shrub",
+   "species": "rhododendron",
+   "pos": [
+    3.989,
+    3.648
+   ],
+   "height": 3.0,
+   "r": 2.2,
+   "flower": "#d4589a",
+   "note": "Velký rododendron přesazený (jaro / podzim, s balem) k západnímu štítu, ≥ 6 m od stanice ČHMÚ. Místo určí škola."
+  },
+  {
+   "id": "c-clear-rododendron",
+   "kind": "clear",
+   "kinds": [
+    "shrub"
+   ],
+   "regrass": true,
+   "polygon": [
+    [
+     11.724,
+     -5.859
+    ],
+    [
+     13.385,
+     -4.416
+    ],
+    [
+     10.596,
+     -1.209
+    ],
+    [
+     8.936,
+     -2.652
+    ]
+   ],
+   "note": "Místo po přesazeném rododendronu za ponechaným plotem."
+  },
+  {
+   "id": "c-plot-cesta-zapad",
+   "kind": "fence",
+   "type": "mesh",
+   "height": 1.1,
+   "posts": 2.7,
+   "color": "#3f5e3a",
+   "post_color": "#c8453c",
+   "offset": 0.4,
+   "line": [
+    [
+     21.578,
+     10.192
+    ],
+    [
+     18.5,
+     13.9
+    ]
+   ],
+   "note": "Plot podél vstupní cesty za brankou zůstává (zkrácený)."
+  },
+  {
+   "id": "c-zidka-cesta-zapad",
+   "kind": "wall",
+   "height": 0.4,
+   "width": 0.3,
+   "material": "concrete",
+   "color": "#a39a92",
+   "line": [
+    [
+     21.578,
+     10.192
+    ],
+    [
+     18.5,
+     13.9
+    ]
+   ]
+  },
+  {
+   "id": "c-plot-cesta-vychod",
+   "kind": "fence",
+   "type": "mesh",
+   "height": 1.1,
+   "posts": 2.7,
+   "color": "#3f5e3a",
+   "post_color": "#c8453c",
+   "offset": 0.4,
+   "line": [
+    [
+     22.4,
+     16.8
+    ],
+    [
+     25.39,
+     13.506
+    ]
+   ],
+   "note": "Plot podél vstupní cesty za brankou zůstává (zkrácený)."
+  },
+  {
+   "id": "c-zidka-cesta-vychod",
+   "kind": "wall",
+   "height": 0.4,
+   "width": 0.3,
+   "material": "concrete",
+   "color": "#a39a92",
+   "line": [
+    [
+     22.4,
+     16.8
+    ],
+    [
+     25.39,
+     13.506
+    ]
+   ]
+  },
+  {
+   "id": "c-popelnice-1",
+   "kind": "equipment",
+   "type": "bin",
+   "pos": [
+    21.374,
+    11.009
+   ],
+   "heading": 49.0,
+   "color": "#8a8f93",
+   "note": "Popelnice přesunuté z předprostoru za branku, k zídce vstupní cesty."
+  },
+  {
+   "id": "c-popelnice-2",
+   "kind": "equipment",
+   "type": "bin",
+   "pos": [
+    20.85,
+    11.613
+   ],
+   "heading": 49.0,
+   "color": "#8a8f93"
+  },
+  {
+   "id": "c-v12c-zapad",
+   "kind": "marking",
+   "type": "line-solid",
+   "color": "yellow",
+   "width": 0.125,
+   "line": [
+    [
+     1.965,
+     -15.363
+    ],
+    [
+     13.663,
+     -5.194
+    ]
+   ],
+   "note": "V 12c zákaz zastavení za zálivem K+R (auta nestojí v jízdním pruhu u plotu)."
+  },
+  {
+   "id": "c-zn-a12-rasnice",
+   "kind": "sign",
+   "pos": [
+    57.36,
+    33.48
+   ],
+   "heading": 46,
+   "codes": [
+    "A12a",
+    "B20a (30)"
+   ],
+   "text": "6 – 17 hod",
+   "note": "Stávající A 12a + B 20a 30 od Dolní Řasnice; dodatková tabulka prodloužená do 17 h (konec družiny)."
+  },
+  {
+   "id": "c-zn-b20a-frydlant",
+   "kind": "sign",
+   "pos": [
+    -10.938,
+    -36.491
+   ],
+   "heading": 229.0,
+   "codes": [
+    "B20a-30"
+   ],
+   "text": "6 – 17 hod",
+   "note": "Nově: B 20a 30 km/h + E 13 i od Frýdlantu (dnes jen A 12a + B 28)."
+  },
+  {
+   "id": "c-puvodni-cesta",
+   "kind": "surface",
+   "material": "asphalt",
+   "offset": 0.05,
+   "polygon": [
+    [
+     18.74,
+     13.38
+    ],
+    [
+     22.61,
+     16.7
+    ],
+    [
+     25.376,
+     13.494
+    ],
+    [
+     21.489,
+     10.115
+    ]
+   ],
+   "ramp": {
+    "from": [
+     23.414,
+     11.788
+    ],
+    "to": [
+     22.233,
+     13.147
+    ],
+    "offset_from": 0.14,
+    "offset_to": 0.05
+   }
+  },
+  {
+   "id": "c-kr-zaliv",
+   "kind": "surface",
+   "material": "paving-anthracite-smooth",
+   "offset": 0.022,
+   "polygon": [
+    [
+     13.811,
+     -4.907
+    ],
+    [
+     13.26,
+     -2.139
+    ],
+    [
+     24.732,
+     7.833
+    ],
+    [
+     27.396,
+     6.902
+    ]
+   ]
+  },
+  {
+   "id": "c-chodnik-kr",
+   "kind": "surface",
+   "material": "paving-sidewalk-grey",
+   "offset": 0.14,
+   "polygon": [
+    [
+     13.811,
+     -4.907
+    ],
+    [
+     13.26,
+     -2.139
+    ],
+    [
+     24.732,
+     7.833
+    ],
+    [
+     27.396,
+     6.902
+    ],
+    [
+     24.476,
+     10.261
+    ],
+    [
+     10.892,
+     -1.548
+    ]
+   ]
+  },
+  {
+   "id": "c-travnik-plyn",
+   "kind": "surface",
+   "material": "grass",
+   "offset": 0.03,
+   "polygon": [
+    [
+     10.892,
+     -1.548
+    ],
+    [
+     22.703,
+     8.719
+    ],
+    [
+     21.489,
+     10.115
+    ],
+    [
+     9.678,
+     -0.152
+    ]
+   ]
+  },
+  {
+   "id": "c-kr-zapad",
+   "kind": "curb",
+   "width": 0.15,
+   "height": [
+    0.02,
+    0.12
+   ],
+   "line": [
+    [
+     13.811,
+     -4.907
+    ],
+    [
+     13.26,
+     -2.139
+    ]
+   ]
+  },
+  {
+   "id": "c-kr-hrana",
+   "kind": "curb",
+   "width": 0.15,
+   "height": 0.12,
+   "line": [
+    [
+     13.26,
+     -2.139
+    ],
+    [
+     24.732,
+     7.833
+    ],
+    [
+     27.396,
+     6.902
+    ]
+   ]
+  },
+  {
+   "id": "c-kr-stani-1",
+   "kind": "marking",
+   "type": "stall-lines",
+   "color": "white",
+   "offset": 0.04,
+   "polygon": [
+    [
+     14.868,
+     -3.988
+    ],
+    [
+     20.603,
+     0.998
+    ],
+    [
+     18.996,
+     2.847
+    ],
+    [
+     13.26,
+     -2.139
+    ]
+   ],
+   "width": 0.1
+  },
+  {
+   "id": "c-kr-napis-1",
+   "kind": "marking",
+   "type": "text",
+   "color": "white",
+   "offset": 0.04,
+   "pos": [
+    16.929,
+    -0.567
+   ],
+   "text": "K+R",
+   "heading": 229,
+   "size": 1.1,
+   "text_width": 1.45
+  },
+  {
+   "id": "c-kr-stani-2",
+   "kind": "marking",
+   "type": "stall-lines",
+   "color": "white",
+   "offset": 0.04,
+   "polygon": [
+    [
+     20.603,
+     0.998
+    ],
+    [
+     26.339,
+     5.984
+    ],
+    [
+     24.732,
+     7.833
+    ],
+    [
+     18.996,
+     2.847
+    ]
+   ],
+   "width": 0.1
+  },
+  {
+   "id": "c-kr-napis-2",
+   "kind": "marking",
+   "type": "text",
+   "color": "white",
+   "offset": 0.04,
+   "pos": [
+    22.664,
+    4.419
+   ],
+   "text": "K+R",
+   "heading": 229,
+   "size": 1.1,
+   "text_width": 1.45
+  },
+  {
+   "id": "c-zn-kr",
+   "kind": "sign",
+   "pos": [
+    21.294,
+    9.349
+   ],
+   "heading": 49,
+   "codes": [
+    "K+R"
+   ],
+   "text": "Po–Pá 6–17 h|max. 2 min"
+  },
+  {
+   "id": "c-auto-kr",
+   "kind": "car",
+   "layer": "life",
+   "type": "estate",
+   "pos": [
+    16.436,
+    -0.915
+   ],
+   "heading": 229,
+   "color": "#376557"
+  },
+  {
+   "id": "c-osoba-rodic",
+   "kind": "person",
+   "layer": "life",
+   "pos": [
+    15.853,
+    0.976
+   ],
+   "heading": 49,
+   "age": "adult",
+   "pose": "walk",
+   "color": "#3c5788",
+   "offset": 0.14
+  },
+  {
+   "id": "c-osoba-skolak",
+   "kind": "person",
+   "layer": "life",
+   "pos": [
+    17.251,
+    2.721
+   ],
+   "heading": 49,
+   "age": "child",
+   "pose": "walk",
+   "color": "#ce4d33",
+   "offset": 0.14
+  },
+  {
+   "id": "c-lb-kr",
+   "kind": "label",
+   "pos": [
+    18.825,
+    0.91
+   ],
+   "z": 3.5,
+   "text": "2× K+R u chodníku"
+  },
+  {
+   "id": "c-predprostor",
+   "kind": "surface",
+   "material": "paving-sidewalk-smooth",
+   "offset": 0.14,
+   "polygon": [
+    [
+     22.703,
+     8.719
+    ],
+    [
+     24.476,
+     10.261
+    ],
+    [
+     27.396,
+     6.902
+    ],
+    [
+     27.924,
+     7.362
+    ],
+    [
+     26.546,
+     8.947
+    ],
+    [
+     28.811,
+     10.915
+    ],
+    [
+     30.188,
+     9.33
+    ],
+    [
+     32.83,
+     11.626
+    ],
+    [
+     30.468,
+     14.343
+    ],
+    [
+     29.307,
+     14.46
+    ],
+    [
+     28.703,
+     13.935
+    ],
+    [
+     27.489,
+     15.331
+    ],
+    [
+     21.489,
+     10.115
+    ]
+   ]
+  },
+  {
+   "id": "c-branka",
+   "kind": "gate",
+   "type": "swing-double",
+   "height": 1.45,
+   "open": 0.9,
+   "swing_side": 1,
+   "color": "#375746",
+   "line": [
+    [
+     22.131,
+     10.673
+    ],
+    [
+     23.489,
+     11.854
+    ]
+   ],
+   "note": "Pěší branka se samozavíračem mimo osu přechodu."
+  },
+  {
+   "id": "c-plot-zapad",
+   "kind": "fence",
+   "type": "panel",
+   "height": 1.45,
+   "posts": 2.4,
+   "color": "#375746",
+   "line": [
+    [
+     21.489,
+     10.115
+    ],
+    [
+     22.131,
+     10.673
+    ]
+   ]
+  },
+  {
+   "id": "c-plot-vychod",
+   "kind": "fence",
+   "type": "panel",
+   "height": 1.45,
+   "posts": 2.4,
+   "color": "#375746",
+   "line": [
+    [
+     23.489,
+     11.854
+    ],
+    [
+     29.074,
+     16.709
+    ],
+    [
+     30.977,
+     14.52
+    ],
+    [
+     32.912,
+     12.294
+    ],
+    [
+     38.122,
+     16.756
+    ]
+   ]
+  },
+  {
+   "id": "c-zabradli",
+   "kind": "railing",
+   "type": "school",
+   "height": 1.05,
+   "color": "galvanized",
+   "line": [
+    [
+     24.568,
+     8.022
+    ],
+    [
+     24.734,
+     8.166
+    ],
+    [
+     26.486,
+     7.569
+    ],
+    [
+     26.976,
+     7.995
+    ]
+   ]
+  },
+  {
+   "id": "c-ob-predprostor-z",
+   "kind": "curb",
+   "width": 0.15,
+   "height": [
+    0.12,
+    0.02
+   ],
+   "line": [
+    [
+     27.396,
+     6.902
+    ],
+    [
+     27.924,
+     7.362
+    ]
+   ]
+  },
+  {
+   "id": "c-ob-predprostor-v",
+   "kind": "curb",
+   "width": 0.15,
+   "height": [
+    0.02,
+    0.12,
+    0.12
+   ],
+   "line": [
+    [
+     30.188,
+     9.33
+    ],
+    [
+     31.018,
+     10.051
+    ],
+    [
+     32.83,
+     11.626
+    ]
+   ]
+  },
+  {
+   "id": "c-lavicka",
+   "kind": "equipment",
+   "type": "bench",
+   "pos": [
+    30.676,
+    13.265
+   ],
+   "heading": 229
+  },
+  {
+   "id": "c-stojan",
+   "kind": "equipment",
+   "type": "bike-rack",
+   "pos": [
+    26.831,
+    14.03
+   ],
+   "size": [
+    2.5,
+    0.6,
+    0.8
+   ],
+   "heading": 139
+  },
+  {
+   "id": "c-osoba-vchod",
+   "kind": "person",
+   "layer": "life",
+   "pos": [
+    23.756,
+    10.099
+   ],
+   "heading": 319,
+   "age": "child",
+   "pose": "walk",
+   "color": "#e3a331",
+   "offset": 0.14
+  },
+  {
+   "id": "c-lb-branka",
+   "kind": "label",
+   "pos": [
+    22.81,
+    11.263
+   ],
+   "z": 2.25,
+   "text": "Branka pro pěší",
+   "layer": "detail"
+  },
+  {
+   "id": "c-lb-dvur",
+   "kind": "label",
+   "pos": [
+    39.553,
+    18.067
+   ],
+   "z": 2.2,
+   "text": "Brána pro zásobování",
+   "layer": "detail"
+  },
+  {
+   "id": "c-lb-stromy",
+   "kind": "label",
+   "pos": [
+    44.823,
+    40.204
+   ],
+   "z": 5.5,
+   "text": "Lípa zůstává"
+  },
+  {
+   "id": "c-prechod",
+   "kind": "marking",
+   "type": "zebra",
+   "color": "white",
+   "offset": 0.04,
+   "width": 3,
+   "stripe": 0.5,
+   "heading": 319,
+   "line": [
+    [
+     29.056,
+     8.346
+    ],
+    [
+     33.025,
+     3.78
+    ]
+   ],
+   "polygon": [
+    [
+     31.893,
+     2.796
+    ],
+    [
+     34.157,
+     4.764
+    ],
+    [
+     30.188,
+     9.33
+    ],
+    [
+     27.924,
+     7.362
+    ]
+   ]
+  },
+  {
+   "id": "c-najezd-sever",
+   "kind": "surface",
+   "material": "paving-sidewalk-grey",
+   "offset": 0.14,
+   "polygon": [
+    [
+     27.924,
+     7.362
+    ],
+    [
+     30.188,
+     9.33
+    ],
+    [
+     28.811,
+     10.915
+    ],
+    [
+     26.546,
+     8.947
+    ]
+   ],
+   "ramp": {
+    "from": [
+     28.794,
+     8.648
+    ],
+    "to": [
+     27.679,
+     9.931
+    ],
+    "offset_from": 0.03,
+    "offset_to": 0.14
+   }
+  },
+  {
+   "id": "c-snizena-sever",
+   "kind": "curb",
+   "width": 0.15,
+   "height": 0.02,
+   "line": [
+    [
+     27.924,
+     7.362
+    ],
+    [
+     30.188,
+     9.33
+    ]
+   ]
+  },
+  {
+   "id": "c-varovny-sever",
+   "kind": "surface",
+   "material": "paving-tactile-red",
+   "offset": 0.153,
+   "polygon": [
+    [
+     27.924,
+     7.362
+    ],
+    [
+     30.188,
+     9.33
+    ],
+    [
+     29.926,
+     9.632
+    ],
+    [
+     27.662,
+     7.664
+    ]
+   ],
+   "thickness": 0.04,
+   "ramp": {
+    "from": [
+     28.794,
+     8.648
+    ],
+    "to": [
+     27.679,
+     9.931
+    ],
+    "offset_from": 0.043,
+    "offset_to": 0.153
+   }
+  },
+  {
+   "id": "c-signalni-sever",
+   "kind": "surface",
+   "material": "paving-tactile-red",
+   "offset": 0.153,
+   "polygon": [
+    [
+     28.492,
+     8.385
+    ],
+    [
+     29.096,
+     8.91
+    ],
+    [
+     27.98,
+     10.193
+    ],
+    [
+     27.377,
+     9.668
+    ]
+   ],
+   "thickness": 0.04,
+   "ramp": {
+    "from": [
+     28.794,
+     8.648
+    ],
+    "to": [
+     27.679,
+     9.931
+    ],
+    "offset_from": 0.043,
+    "offset_to": 0.153
+   }
+  },
+  {
+   "id": "c-najezd-jih",
+   "kind": "surface",
+   "material": "paving-sidewalk-grey",
+   "offset": 0.14,
+   "polygon": [
+    [
+     31.893,
+     2.796
+    ],
+    [
+     34.157,
+     4.764
+    ],
+    [
+     35.535,
+     3.179
+    ],
+    [
+     33.271,
+     1.211
+    ]
+   ],
+   "ramp": {
+    "from": [
+     33.288,
+     3.478
+    ],
+    "to": [
+     34.403,
+     2.195
+    ],
+    "offset_from": 0.03,
+    "offset_to": 0.14
+   }
+  },
+  {
+   "id": "c-snizena-jih",
+   "kind": "curb",
+   "width": 0.15,
+   "height": 0.02,
+   "line": [
+    [
+     31.893,
+     2.796
+    ],
+    [
+     34.157,
+     4.764
+    ]
+   ]
+  },
+  {
+   "id": "c-varovny-jih",
+   "kind": "surface",
+   "material": "paving-tactile-red",
+   "offset": 0.153,
+   "polygon": [
+    [
+     31.893,
+     2.796
+    ],
+    [
+     34.157,
+     4.764
+    ],
+    [
+     34.42,
+     4.462
+    ],
+    [
+     32.156,
+     2.494
+    ]
+   ],
+   "thickness": 0.04,
+   "ramp": {
+    "from": [
+     33.288,
+     3.478
+    ],
+    "to": [
+     34.403,
+     2.195
+    ],
+    "offset_from": 0.043,
+    "offset_to": 0.153
+   }
+  },
+  {
+   "id": "c-signalni-jih",
+   "kind": "surface",
+   "material": "paving-tactile-red",
+   "offset": 0.153,
+   "polygon": [
+    [
+     32.986,
+     3.215
+    ],
+    [
+     33.59,
+     3.74
+    ],
+    [
+     34.705,
+     2.457
+    ],
+    [
+     34.101,
+     1.932
+    ]
+   ],
+   "thickness": 0.04,
+   "ramp": {
+    "from": [
+     33.288,
+     3.478
+    ],
+    "to": [
+     34.403,
+     2.195
+    ],
+    "offset_from": 0.043,
+    "offset_to": 0.153
+   }
+  },
+  {
+   "id": "c-roh-zapad",
+   "kind": "surface",
+   "material": "paving-sidewalk-grey",
+   "offset": 0.14,
+   "polygon": [
+    [
+     31.893,
+     2.796
+    ],
+    [
+     31.682,
+     2.612
+    ],
+    [
+     31.324,
+     1.545
+    ],
+    [
+     33.271,
+     1.211
+    ]
+   ],
+   "ramp": {
+    "from": [
+     33.288,
+     3.478
+    ],
+    "to": [
+     34.403,
+     2.195
+    ],
+    "offset_from": 0.03,
+    "offset_to": 0.14
+   }
+  },
+  {
+   "id": "c-ob-roh-zapad",
+   "kind": "curb",
+   "width": 0.15,
+   "height": 0.02,
+   "line": [
+    [
+     31.893,
+     2.796
+    ],
+    [
+     31.682,
+     2.612
+    ],
+    [
+     31.324,
+     1.545
+    ]
+   ]
+  },
+  {
+   "id": "c-roh-vychod",
+   "kind": "surface",
+   "material": "paving-sidewalk-grey",
+   "offset": 0.14,
+   "polygon": [
+    [
+     34.157,
+     4.764
+    ],
+    [
+     34.369,
+     4.947
+    ],
+    [
+     34.984,
+     4.727
+    ],
+    [
+     35.535,
+     3.179
+    ]
+   ],
+   "ramp": {
+    "from": [
+     33.288,
+     3.478
+    ],
+    "to": [
+     34.403,
+     2.195
+    ],
+    "offset_from": 0.03,
+    "offset_to": 0.14
+   }
+  },
+  {
+   "id": "c-ob-roh-vychod",
+   "kind": "curb",
+   "width": 0.15,
+   "height": 0.02,
+   "line": [
+    [
+     34.157,
+     4.764
+    ],
+    [
+     34.369,
+     4.947
+    ],
+    [
+     34.984,
+     4.727
+    ]
+   ]
+  },
+  {
+   "id": "c-zn-ip6-s",
+   "kind": "sign",
+   "pos": [
+    30.158,
+    10.31
+   ],
+   "heading": 49,
+   "codes": [
+    "IP6"
+   ],
+   "fluo": true
+  },
+  {
+   "id": "c-zn-ip6-j",
+   "kind": "sign",
+   "pos": [
+    31.771,
+    1.854
+   ],
+   "heading": 229,
+   "codes": [
+    "IP6"
+   ],
+   "fluo": true
+  },
+  {
+   "id": "c-lampa-sever",
+   "kind": "equipment",
+   "type": "lamp",
+   "pos": [
+    31.007,
+    11.208
+   ],
+   "heading": 139
+  },
+  {
+   "id": "c-lampa-jih",
+   "kind": "equipment",
+   "type": "lamp",
+   "pos": [
+    32.969,
+    0.948
+   ],
+   "heading": 319
+  },
+  {
+   "id": "c-osoba-prechod",
+   "kind": "person",
+   "layer": "life",
+   "pos": [
+    30.891,
+    5.701
+   ],
+   "heading": 319,
+   "age": "adult",
+   "pose": "walk",
+   "color": "#835070",
+   "offset": 0.015
+  },
+  {
+   "id": "c-lb-prechod",
+   "kind": "label",
+   "pos": [
+    31.09,
+    6.006
+   ],
+   "z": 1.95,
+   "text": "Osvětlený přechod"
+  },
+  {
+   "id": "c-spojka",
+   "kind": "surface",
+   "material": "paving-sidewalk-smooth",
+   "offset": 0.14,
+   "polygon": [
+    [
+     33.271,
+     1.211
+    ],
+    [
+     35.535,
+     3.179
+    ],
+    [
+     35.583,
+     1.829
+    ],
+    [
+     39.716,
+     -2.926
+    ],
+    [
+     38.055,
+     -4.369
+    ],
+    [
+     33.922,
+     0.385
+    ]
+   ],
+   "ramp": {
+    "from": [
+     34.403,
+     2.195
+    ],
+    "to": [
+     39.225,
+     -3.352
+    ],
+    "offset_from": 0.14,
+    "offset_to": 0.05
+   }
+  },
+  {
+   "id": "c-chodnik-park",
+   "kind": "surface",
+   "material": "paving-sidewalk-smooth",
+   "offset": 0.05,
+   "polygon": [
+    [
+     33.574,
+     -11.18
+    ],
+    [
+     48.291,
+     1.614
+    ],
+    [
+     46.848,
+     3.274
+    ],
+    [
+     32.131,
+     -9.519
+    ]
+   ]
+  },
+  {
+   "id": "c-lb-spojka",
+   "kind": "label",
+   "pos": [
+    36.688,
+    -1.119
+   ],
+   "z": 1.5,
+   "text": "Pěší cesta mimo vjezd",
+   "layer": "detail"
+  },
+  {
+   "id": "c-osoba-pesky",
+   "kind": "person",
+   "layer": "life",
+   "pos": [
+    36.286,
+    -0.276
+   ],
+   "heading": 319,
+   "age": "adult",
+   "pose": "walk",
+   "color": "#347891",
+   "offset": 0.09
+  },
+  {
+   "id": "c-osoba-od-auta",
+   "kind": "person",
+   "layer": "life",
+   "pos": [
+    35.871,
+    -7.725
+   ],
+   "heading": 49,
+   "age": "adult",
+   "pose": "walk",
+   "color": "#9c3c39",
+   "offset": 0.05
+  },
+  {
+   "id": "c-park-ulicka",
+   "kind": "surface",
+   "material": "asphalt-new",
+   "offset": 0.025,
+   "polygon": [
+    [
+     39.6,
+     -21.312
+    ],
+    [
+     61.599,
+     -2.188
+    ],
+    [
+     57.466,
+     2.567
+    ],
+    [
+     51.768,
+     -2.386
+    ],
+    [
+     35.466,
+     -16.557
+    ]
+   ]
+  },
+  {
+   "id": "c-sjezd",
+   "kind": "surface",
+   "material": "paving-drive-anthracite",
+   "offset": 0.025,
+   "polygon": [
+    [
+     40.523,
+     9.635
+    ],
+    [
+     48.051,
+     16.218
+    ],
+    [
+     48.609,
+     12.755
+    ],
+    [
+     57.466,
+     2.567
+    ],
+    [
+     51.768,
+     -2.386
+    ],
+    [
+     50.94,
+     0.471
+    ],
+    [
+     43.855,
+     8.622
+    ]
+   ]
+  },
+  {
+   "id": "c-sjezd-z",
+   "kind": "curb",
+   "width": 0.15,
+   "height": [
+    0.02,
+    0.1,
+    0.1,
+    0.04
+   ],
+   "line": [
+    [
+     40.523,
+     9.635
+    ],
+    [
+     43.855,
+     8.622
+    ],
+    [
+     50.94,
+     0.471
+    ],
+    [
+     51.768,
+     -2.386
+    ]
+   ]
+  },
+  {
+   "id": "c-sjezd-v",
+   "kind": "curb",
+   "width": 0.15,
+   "height": [
+    0.02,
+    0.1,
+    0.1
+   ],
+   "line": [
+    [
+     48.051,
+     16.218
+    ],
+    [
+     48.609,
+     12.755
+    ],
+    [
+     61.599,
+     -2.188
+    ]
+   ]
+  },
+  {
+   "id": "c-ulicka",
+   "kind": "curb",
+   "width": 0.15,
+   "height": 0.08,
+   "line": [
+    [
+     61.599,
+     -2.188
+    ],
+    [
+     39.6,
+     -21.312
+    ],
+    [
+     35.466,
+     -16.557
+    ],
+    [
+     37.051,
+     -15.18
+    ],
+    [
+     33.574,
+     -11.18
+    ]
+   ]
+  },
+  {
+   "id": "c-konec-rady",
+   "kind": "curb",
+   "width": 0.15,
+   "height": 0.08,
+   "line": [
+    [
+     48.291,
+     1.614
+    ],
+    [
+     51.768,
+     -2.386
+    ]
+   ]
+  },
+  {
+   "id": "c-osa-sjezdu",
+   "kind": "marking",
+   "type": "line-dashed",
+   "color": "white",
+   "offset": 0.04,
+   "line": [
+    [
+     45.051,
+     12.047
+    ],
+    [
+     52.596,
+     3.368
+    ]
+   ],
+   "dash": 1.5,
+   "gap": 1,
+   "width": 0.12
+  },
+  {
+   "id": "c-zn-park",
+   "kind": "sign",
+   "pos": [
+    45.154,
+    5.909
+   ],
+   "heading": 319,
+   "codes": [
+    "IP12"
+   ],
+   "ip12_text": "ZŠ a MŠ",
+   "text": "Po–Pá 6–17 h"
+  },
+  {
+   "id": "c-lb-vjezd",
+   "kind": "label",
+   "pos": [
+    48.003,
+    8.651
+   ],
+   "z": 1.5,
+   "text": "Vjezd na parkoviště",
+   "layer": "detail"
+  },
+  {
+   "id": "c-lb-parkoviste",
+   "kind": "label",
+   "pos": [
+    46.875,
+    -11.543
+   ],
+   "z": 1.5,
+   "text": "Parkoviště 6 + 1 ZTP"
+  },
+  {
+   "id": "c-park-stani-1",
+   "kind": "surface",
+   "material": "paving-perm-grey",
+   "offset": 0.03,
+   "polygon": [
+    [
+     37.051,
+     -15.18
+    ],
+    [
+     39.051,
+     -13.441
+    ],
+    [
+     35.574,
+     -9.441
+    ],
+    [
+     33.574,
+     -11.18
+    ]
+   ]
+  },
+  {
+   "id": "c-stani-1",
+   "kind": "marking",
+   "type": "stall-lines",
+   "color": "white",
+   "offset": 0.04,
+   "polygon": [
+    [
+     37.051,
+     -15.18
+    ],
+    [
+     39.051,
+     -13.441
+    ],
+    [
+     35.574,
+     -9.441
+    ],
+    [
+     33.574,
+     -11.18
+    ]
+   ],
+   "width": 0.1
+  },
+  {
+   "id": "c-doraz-1",
+   "kind": "curb",
+   "width": 0.16,
+   "height": 0.135,
+   "line": [
+    [
+     34.522,
+     -11.469
+    ],
+    [
+     35.729,
+     -10.419
+    ]
+   ]
+  },
+  {
+   "id": "c-auto-1",
+   "kind": "car",
+   "layer": "life",
+   "type": "estate",
+   "pos": [
+    36.346,
+    -12.348
+   ],
+   "heading": 319,
+   "color": "#7b8290"
+  },
+  {
+   "id": "c-park-stani-2",
+   "kind": "surface",
+   "material": "paving-perm-grey",
+   "offset": 0.03,
+   "polygon": [
+    [
+     39.051,
+     -13.441
+    ],
+    [
+     41.051,
+     -11.702
+    ],
+    [
+     37.574,
+     -7.702
+    ],
+    [
+     35.574,
+     -9.441
+    ]
+   ]
+  },
+  {
+   "id": "c-stani-2",
+   "kind": "marking",
+   "type": "stall-lines",
+   "color": "white",
+   "offset": 0.04,
+   "polygon": [
+    [
+     39.051,
+     -13.441
+    ],
+    [
+     41.051,
+     -11.702
+    ],
+    [
+     37.574,
+     -7.702
+    ],
+    [
+     35.574,
+     -9.441
+    ]
+   ],
+   "width": 0.1
+  },
+  {
+   "id": "c-doraz-2",
+   "kind": "curb",
+   "width": 0.16,
+   "height": 0.135,
+   "line": [
+    [
+     36.522,
+     -9.731
+    ],
+    [
+     37.729,
+     -8.681
+    ]
+   ]
+  },
+  {
+   "id": "c-auto-2",
+   "kind": "car",
+   "layer": "life",
+   "type": "hatch",
+   "pos": [
+    38.346,
+    -10.609
+   ],
+   "heading": 319,
+   "color": "#96382f"
+  },
+  {
+   "id": "c-park-stani-3",
+   "kind": "surface",
+   "material": "paving-perm-grey",
+   "offset": 0.03,
+   "polygon": [
+    [
+     41.051,
+     -11.702
+    ],
+    [
+     43.051,
+     -9.964
+    ],
+    [
+     39.574,
+     -5.964
+    ],
+    [
+     37.574,
+     -7.702
+    ]
+   ]
+  },
+  {
+   "id": "c-stani-3",
+   "kind": "marking",
+   "type": "stall-lines",
+   "color": "white",
+   "offset": 0.04,
+   "polygon": [
+    [
+     41.051,
+     -11.702
+    ],
+    [
+     43.051,
+     -9.964
+    ],
+    [
+     39.574,
+     -5.964
+    ],
+    [
+     37.574,
+     -7.702
+    ]
+   ],
+   "width": 0.1
+  },
+  {
+   "id": "c-doraz-3",
+   "kind": "curb",
+   "width": 0.16,
+   "height": 0.135,
+   "line": [
+    [
+     38.521,
+     -7.992
+    ],
+    [
+     39.729,
+     -6.942
+    ]
+   ]
+  },
+  {
+   "id": "c-auto-3",
+   "kind": "car",
+   "layer": "life",
+   "type": "suv",
+   "pos": [
+    40.346,
+    -8.871
+   ],
+   "heading": 319,
+   "color": "#294966"
+  },
+  {
+   "id": "c-park-stani-4",
+   "kind": "surface",
+   "material": "paving-anthracite-smooth",
+   "offset": 0.03,
+   "polygon": [
+    [
+     43.051,
+     -9.964
+    ],
+    [
+     45.768,
+     -7.602
+    ],
+    [
+     42.291,
+     -3.602
+    ],
+    [
+     39.574,
+     -5.964
+    ]
+   ]
+  },
+  {
+   "id": "c-stani-4",
+   "kind": "marking",
+   "type": "stall-lines",
+   "color": "white",
+   "offset": 0.04,
+   "polygon": [
+    [
+     43.051,
+     -9.964
+    ],
+    [
+     45.768,
+     -7.602
+    ],
+    [
+     42.291,
+     -3.602
+    ],
+    [
+     39.574,
+     -5.964
+    ]
+   ],
+   "width": 0.1
+  },
+  {
+   "id": "c-doraz-4",
+   "kind": "curb",
+   "width": 0.16,
+   "height": 0.135,
+   "line": [
+    [
+     41.333,
+     -5.548
+    ],
+    [
+     42.54,
+     -4.499
+    ]
+   ]
+  },
+  {
+   "id": "c-park-stani-5",
+   "kind": "surface",
+   "material": "paving-perm-grey",
+   "offset": 0.03,
+   "polygon": [
+    [
+     45.768,
+     -7.602
+    ],
+    [
+     47.768,
+     -5.864
+    ],
+    [
+     44.291,
+     -1.864
+    ],
+    [
+     42.291,
+     -3.602
+    ]
+   ]
+  },
+  {
+   "id": "c-stani-5",
+   "kind": "marking",
+   "type": "stall-lines",
+   "color": "white",
+   "offset": 0.04,
+   "polygon": [
+    [
+     45.768,
+     -7.602
+    ],
+    [
+     47.768,
+     -5.864
+    ],
+    [
+     44.291,
+     -1.864
+    ],
+    [
+     42.291,
+     -3.602
+    ]
+   ],
+   "width": 0.1
+  },
+  {
+   "id": "c-doraz-5",
+   "kind": "curb",
+   "width": 0.16,
+   "height": 0.135,
+   "line": [
+    [
+     43.238,
+     -3.892
+    ],
+    [
+     44.446,
+     -2.842
+    ]
+   ]
+  },
+  {
+   "id": "c-auto-5",
+   "kind": "car",
+   "layer": "life",
+   "type": "sedan",
+   "pos": [
+    45.062,
+    -4.771
+   ],
+   "heading": 319,
+   "color": "#dddeda"
+  },
+  {
+   "id": "c-park-stani-6",
+   "kind": "surface",
+   "material": "paving-perm-grey",
+   "offset": 0.03,
+   "polygon": [
+    [
+     47.768,
+     -5.864
+    ],
+    [
+     49.768,
+     -4.125
+    ],
+    [
+     46.291,
+     -0.125
+    ],
+    [
+     44.291,
+     -1.864
+    ]
+   ]
+  },
+  {
+   "id": "c-stani-6",
+   "kind": "marking",
+   "type": "stall-lines",
+   "color": "white",
+   "offset": 0.04,
+   "polygon": [
+    [
+     47.768,
+     -5.864
+    ],
+    [
+     49.768,
+     -4.125
+    ],
+    [
+     46.291,
+     -0.125
+    ],
+    [
+     44.291,
+     -1.864
+    ]
+   ],
+   "width": 0.1
+  },
+  {
+   "id": "c-doraz-6",
+   "kind": "curb",
+   "width": 0.16,
+   "height": 0.135,
+   "line": [
+    [
+     45.238,
+     -2.153
+    ],
+    [
+     46.446,
+     -1.103
+    ]
+   ]
+  },
+  {
+   "id": "c-park-stani-7",
+   "kind": "surface",
+   "material": "paving-perm-grey",
+   "offset": 0.03,
+   "polygon": [
+    [
+     49.768,
+     -4.125
+    ],
+    [
+     51.768,
+     -2.386
+    ],
+    [
+     48.291,
+     1.614
+    ],
+    [
+     46.291,
+     -0.125
+    ]
+   ]
+  },
+  {
+   "id": "c-stani-7",
+   "kind": "marking",
+   "type": "stall-lines",
+   "color": "white",
+   "offset": 0.04,
+   "polygon": [
+    [
+     49.768,
+     -4.125
+    ],
+    [
+     51.768,
+     -2.386
+    ],
+    [
+     48.291,
+     1.614
+    ],
+    [
+     46.291,
+     -0.125
+    ]
+   ],
+   "width": 0.1
+  },
+  {
+   "id": "c-doraz-7",
+   "kind": "curb",
+   "width": 0.16,
+   "height": 0.135,
+   "line": [
+    [
+     47.238,
+     -0.415
+    ],
+    [
+     48.446,
+     0.635
+    ]
+   ]
+  },
+  {
+   "id": "c-auto-7",
+   "kind": "car",
+   "layer": "life",
+   "type": "hatch",
+   "pos": [
+    49.062,
+    -1.293
+   ],
+   "heading": 319,
+   "color": "#3f5361"
+  },
+  {
+   "id": "c-ztp",
+   "kind": "marking",
+   "type": "symbol",
+   "color": "white",
+   "offset": 0.04,
+   "symbol": "wheelchair",
+   "pos": [
+    43.477,
+    -6.811
+   ],
+   "size": 1.45,
+   "heading": 319
+  },
+  {
+   "id": "c-zn-ztp",
+   "kind": "sign",
+   "pos": [
+    40.354,
+    -1.907
+   ],
+   "heading": 139,
+   "codes": [
+    "IP12",
+    "O1"
+   ]
+  },
+  {
+   "id": "c-ztp-okraj",
+   "kind": "marking",
+   "type": "line-solid",
+   "color": "white",
+   "offset": 0.04,
+   "line": [
+    [
+     40.48,
+     -5.177
+    ],
+    [
+     43.957,
+     -9.177
+    ]
+   ],
+   "width": 0.1
+  },
+  {
+   "id": "c-ztp-sraf-0",
+   "kind": "marking",
+   "type": "line-solid",
+   "color": "white",
+   "offset": 0.04,
+   "line": [
+    [
+     42.991,
+     -9.818
+    ],
+    [
+     43.198,
+     -8.379
+    ]
+   ],
+   "width": 0.09
+  },
+  {
+   "id": "c-ztp-sraf-1",
+   "kind": "marking",
+   "type": "line-solid",
+   "color": "white",
+   "offset": 0.04,
+   "line": [
+    [
+     42.335,
+     -9.063
+    ],
+    [
+     42.541,
+     -7.625
+    ]
+   ],
+   "width": 0.09
+  },
+  {
+   "id": "c-ztp-sraf-2",
+   "kind": "marking",
+   "type": "line-solid",
+   "color": "white",
+   "offset": 0.04,
+   "line": [
+    [
+     41.678,
+     -8.308
+    ],
+    [
+     41.885,
+     -6.87
+    ]
+   ],
+   "width": 0.09
+  },
+  {
+   "id": "c-ztp-sraf-3",
+   "kind": "marking",
+   "type": "line-solid",
+   "color": "white",
+   "offset": 0.04,
+   "line": [
+    [
+     41.022,
+     -7.554
+    ],
+    [
+     41.229,
+     -6.115
+    ]
+   ],
+   "width": 0.09
+  },
+  {
+   "id": "c-ztp-sraf-4",
+   "kind": "marking",
+   "type": "line-solid",
+   "color": "white",
+   "offset": 0.04,
+   "line": [
+    [
+     40.366,
+     -6.799
+    ],
+    [
+     40.573,
+     -5.36
+    ]
+   ],
+   "width": 0.09
+  },
+  {
+   "id": "c-strom-0",
+   "kind": "tree",
+   "species": "young",
+   "height": 4.4,
+   "crown_r": 1.55,
+   "crown_base": 2.1,
+   "pos": [
+    32.97,
+    -14.752
+   ],
+   "seed": 86
+  },
+  {
+   "id": "c-strom-1",
+   "kind": "tree",
+   "species": "young",
+   "height": 4.4,
+   "crown_r": 1.55,
+   "crown_base": 2.1,
+   "pos": [
+    42.946,
+    -22.113
+   ],
+   "seed": 87
+  },
+  {
+   "id": "c-strom-2",
+   "kind": "tree",
+   "species": "young",
+   "height": 4.4,
+   "crown_r": 1.55,
+   "crown_base": 2.1,
+   "pos": [
+    50.493,
+    -15.552
+   ],
+   "seed": 88
+  },
+  {
+   "id": "c-strom-3",
+   "kind": "tree",
+   "species": "young",
+   "height": 4.4,
+   "crown_r": 1.55,
+   "crown_base": 2.1,
+   "pos": [
+    58.04,
+    -8.992
+   ],
+   "seed": 89
+  },
+  {
+   "id": "c-strom-4",
+   "kind": "tree",
+   "species": "young",
+   "height": 4.4,
+   "crown_r": 1.55,
+   "crown_base": 2.1,
+   "pos": [
+    60.076,
+    3.908
+   ],
+   "seed": 90
+  },
+  {
+   "id": "c-lem-0",
+   "kind": "shrub",
+   "species": "hedge",
+   "height": 0.65,
+   "polygon": [
+    [
+     31.846,
+     -9.039
+    ],
+    [
+     37.091,
+     -4.479
+    ],
+    [
+     36.566,
+     -3.875
+    ],
+    [
+     31.321,
+     -8.435
+    ]
+   ]
+  },
+  {
+   "id": "c-lem-1",
+   "kind": "shrub",
+   "species": "hedge",
+   "height": 0.65,
+   "polygon": [
+    [
+     40.11,
+     -1.855
+    ],
+    [
+     46.11,
+     3.361
+    ],
+    [
+     45.585,
+     3.965
+    ],
+    [
+     39.585,
+     -1.251
+    ]
+   ]
+  },
+  {
+   "id": "c-snih",
+   "kind": "zone",
+   "type": "snow",
+   "polygon": [
+    [
+     36.893,
+     -23.533
+    ],
+    [
+     39.383,
+     -21.368
+    ],
+    [
+     35.447,
+     -16.839
+    ],
+    [
+     32.956,
+     -19.004
+    ]
+   ]
+  },
+  {
+   "id": "c-rozhled-rasnice-sever",
+   "kind": "zone",
+   "type": "sight",
+   "polygon": [
+    [
+     29.86,
+     9.707
+    ],
+    [
+     31.271,
+     8.085
+    ],
+    [
+     69.006,
+     40.887
+    ]
+   ]
+  },
+  {
+   "id": "c-rozhled-rasnice-jih",
+   "kind": "zone",
+   "type": "sight",
+   "polygon": [
+    [
+     34.485,
+     4.386
+    ],
+    [
+     31.271,
+     8.085
+    ],
+    [
+     69.006,
+     40.887
+    ]
+   ]
+  },
+  {
+   "id": "c-rozhled-vyjezd-rasnice",
+   "kind": "zone",
+   "type": "sight",
+   "polygon": [
+    [
+     46.918,
+     11.881
+    ],
+    [
+     42.063,
+     17.466
+    ],
+    [
+     79.799,
+     50.269
+    ]
+   ]
+  },
+  {
+   "id": "c-rozhled-frydlant-sever",
+   "kind": "zone",
+   "type": "sight",
+   "polygon": [
+    [
+     27.596,
+     7.739
+    ],
+    [
+     31.165,
+     3.633
+    ],
+    [
+     -6.57,
+     -29.17
+    ]
+   ]
+  },
+  {
+   "id": "c-rozhled-frydlant-jih",
+   "kind": "zone",
+   "type": "sight",
+   "polygon": [
+    [
+     32.221,
+     2.418
+    ],
+    [
+     31.165,
+     3.633
+    ],
+    [
+     -6.57,
+     -29.17
+    ]
+   ]
+  },
+  {
+   "id": "c-rozhled-vyjezd-frydlant",
+   "kind": "zone",
+   "type": "sight",
+   "polygon": [
+    [
+     46.918,
+     11.881
+    ],
+    [
+     44.222,
+     14.983
+    ],
+    [
+     6.486,
+     -17.82
+    ]
+   ]
+  },
+  {
+   "id": "c-otoceni",
+   "kind": "zone",
+   "type": "swept",
+   "polygon": [
+    [
+     51.955,
+     -4.84
+    ],
+    [
+     52.219,
+     -4.076
+    ],
+    [
+     52.632,
+     -3.249
+    ],
+    [
+     53.085,
+     -2.579
+    ],
+    [
+     53.65312804878049,
+     -1.9328719512195134
+    ],
+    [
+     53.042,
+     -1.172
+    ],
+    [
+     52.521,
+     -0.273
+    ],
+    [
+     52.148,
+     0.697
+    ],
+    [
+     51.931,
+     1.713
+    ],
+    [
+     53.327,
+     2.927
+    ],
+    [
+     55.00903426782246,
+     1.0076596236917612
+    ],
+    [
+     54.58852181273612,
+     1.7816554238831996
+    ],
+    [
+     53.691,
+     2.863
+    ],
+    [
+     55.087,
+     4.076
+    ],
+    [
+     55.866,
+     3.331
+    ],
+    [
+     56.43707990807158,
+     2.539124855491347
+    ],
+    [
+     58.171,
+     0.529
+    ],
+    [
+     58.228,
+     -0.277
+    ],
+    [
+     58.195544240697885,
+     -0.9935343599786363
+    ],
+    [
+     58.802,
+     -1.011
+    ],
+    [
+     59.481,
+     -1.109
+    ],
+    [
+     59.449,
+     -2.959
+    ],
+    [
+     58.668,
+     -3.038
+    ],
+    [
+     57.66275458447991,
+     -3.0171492350027527
+    ],
+    [
+     57.315,
+     -3.697
+    ],
+    [
+     56.933,
+     -4.275
+    ],
+    [
+     56.414,
+     -4.895
+    ],
+    [
+     55.823,
+     -5.447
+    ],
+    [
+     55.266,
+     -5.859
+    ],
+    [
+     54.669,
+     -6.212
+    ],
+    [
+     54.039,
+     -6.5
+    ],
+    [
+     53.27,
+     -6.75
+    ],
+    [
+     53.158,
+     -6.778
+    ],
+    [
+     51.805,
+     -5.517
+    ]
+   ],
+   "note": "Otočení s jedním couváním v prázdné uličce. Osobní vůz 4,7 × 1,85 m, poloměr dráhy zadní nápravy 4,6 m."
+  }
+ ]
+}

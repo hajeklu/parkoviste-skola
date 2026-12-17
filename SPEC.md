@@ -30,7 +30,9 @@ data/base.json      parcely, budovy RÚIAN (hotovo, tools/prepare_base.py)
 data/terrain.json   LOD terénu (hotovo)
 data/site.json      současný stav (site)
 data/variantA.json  varianta A podle studie (variantA)
-data/variantB.json  varianta B, alternativní návrh k diskusi (design)
+data/variantB.json  varianta B, parkoviště u východního sjezdu
+data/variantC.json  varianta C, parkoviště na louce naproti škole
+js/variants.js      pořadí stavů, dvojice k porovnání a krátké názvy
 assets/             ortofoto a DEM (hotovo); případné další generované textury
 tools/              python skripty (prepare_base.py, georef.py, shot.py …)
 _work/              pracovní podklady, NEPUBLIKUJE SE (je v .gitignore): výkresy, PDF rendery, screenshoty
@@ -53,7 +55,7 @@ navrhnout vlastníkovi souboru, ne přepsat cizí soubor.
   sedělo s upečenými stíny v ortofotu. Na blízko přidat procedurální detail (tráva, šum), aby ortofoto
   nepůsobilo rozmazaně z pohledu chodce.
 
-## Datový formát prvků (site.json, variantA.json, variantB.json)
+## Datový formát prvků (site.json, variantA.json, variantB.json, variantC.json)
 
 ```json
 { "meta": { "title": "…", "summary": "…", "stats": { "…": "…" }, "notes": ["…"] },
@@ -135,8 +137,8 @@ Plochy (`surface`) musí sledovat terén: rozdělit na síť ~0,5 m a výšku br
 
 ## Aplikace (jádro)
 
-- Přepínač: **Současný stav | Varianta A – studie | Varianta B – alternativní návrh k diskusi**; volitelně režim **Porovnání A/B**
-  (rozdělená obrazovka se šoupátkem).
+- Přepínač: **Dnes | A – studie | B – u školy | C – naproti**. Dvojice **A/B, A/C a B/C** lze porovnat
+  na rozdělené obrazovce se šoupátkem.
 - Kamery (předvolby): ptačí pohled, shora (plán), řidič od Frýdlantu, řidič od Dolní Řasnice, z přechodu,
   od vchodu do školy, ze sportovního hřiště směrem k parkovišti, chodec (WASD/šipky, výška oka 1,2 m dítě / 1,7 m dospělý).
 - Přepínače vrstev: popisky, hranice parcel (z base.json), rozhledy, vlečné křivky a sítě (`zone`), auta a lidé.
@@ -144,8 +146,8 @@ Plochy (`surface`) musí sledovat terén: rozdělit na síť ~0,5 m a výšku br
 - Kvalita: `high` (stíny 4096, AO, antialias) / `low` (mobil). Automaticky podle zařízení, ruční přepnutí.
 - Patička: „Neoficiální vizualizace pro diskusi. Podklady © ČÚZK (ortofoto, DMR 5G, DMP 1G, RÚIAN), CC BY 4.0.
   Varianta A převzata z architektonické studie (12/2026) orientačně.“
-- **Automatizace (pro screenshoty):** URL parametry `?v=0|A|B&cam=<id>&ui=0&q=high|low`;
-  `window.__app = { ready, setVariant(v), setCamera(id), look(pos[3], target[3], fov), setLayer(name,on) }`;
+- **Automatizace (pro screenshoty):** URL parametry `?v=0|A|B|C&cam=<id>&ui=0&q=high|low`;
+  `window.__app = { ready, setVariant(v), setCompare(on, split, pair), setCamera(id), look(pos[3], target[3], fov), setLayer(name,on) }`;
   `window.__ready = true` až po načtení všech dat a ~10 vykreslených snímcích. Chyby do `console.error`.
 - **Kamera a kolize (`js/camguard.js`, jádro).** Kamera se nedostane pod terén, do budov ani skrz pevné prvky:
   - Terén: `getH()` je přesně vykreslená síť (ověřeno raycastem proti všem LOD, rozdíl pod 1e-9 m), výška nad zemí se měří z ní.
@@ -154,7 +156,7 @@ Plochy (`surface`) musí sledovat terén: rozdělit na síť ~0,5 m a výšku br
     a lidé (jen se zapnutou vrstvou „Auta a lidé“), kmeny stromů včetně hromadných `trees` (u modřínu i pásmo pahýlů pod
     korunou), kůly nové výsadby, sloupy s ramenem svítidla VO, značky (sloupek se štíty) a vybavení podle `type` (branka
     včetně sítě za sloupky). Koruny stromů a keře se neřeší, kamera jimi projde. Každé těleso ví, ve kterém stavu je vidět
-    (`remove`, `clear`, prvky variant); v porovnání A/B platí tělesa obou variant.
+    (`remove`, `clear`, prvky variant); v porovnání platí tělesa obou vybraných variant.
   - Orbit: kamera je nejníž 1,2 m nad terénem a nejblíž 0,45 m od tělesa. Zoom (kolečko, pinch) se po přímce zastaví; otáčení
     u země kameru zvedne po kouli kolem cíle (vzdálenost se nemění); o tělesa kamera klouže. Posun vede cíl i kameru po terénu,
     cíl zůstává na povrchu (výška cíle z předvolby plynule klesá k nule). Sklon nejvýš 88° od svislice; předvolba z očí smí
@@ -176,6 +178,8 @@ Plochy (`surface`) musí sledovat terén: rozdělit na síť ~0,5 m a výšku br
     `lift`, `liftBlocked`, `zoomStop`, `slide`, `pushOut`, `wedge`, `hold`, `flightSlide`), `__app.collision` (`sweep`, `pushOut`, `distance`,
     `solids`). Chodec dostává svět přes `walk.setWorld(collision, stav)` (dřív `setBlockers` s půdorysy budov).
   - Nový druh pevného prvku (`kind`, typ `equipment`) potřebuje tvar v `js/camguard.js` (tabulka `EQUIP`), jinak jím kamera projde.
+
+Porovnání přijímá `cmp=AB`, `cmp=AC` a `cmp=BC`. Hodnota `cmp=1` je původní odkaz na A/B. Předvolba kamery v datech `meta.cameras[id]` může kromě `pos`, `target` a `fov` obsahovat i odpovídající objekt `portrait` pro úzké obrazovky. Dvojice A/C a B/C používají společné pohledy zvolené podle vzájemné polohy obou parkovišť. Popisek s `layer: "detail"` se na telefonu z výšky skryje.
 
 ## Ověřování
 

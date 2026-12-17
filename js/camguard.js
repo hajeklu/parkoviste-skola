@@ -7,7 +7,7 @@
 //   + střecha s přesahem podle js/builders/building.js), zídky, ploty, zábradlí, zavřené brány,
 //   auta a lidé (vrstva „Auta a lidé“), kmeny stromů, sloupy a vybavení. Koruny stromů a keře se
 //   neřeší: kamera jimi smí projít (ne kmenem).
-// Tělesa jsou v mřížce po 8 m; každé ví, ve kterých stavech (současný stav, A, B) je vidět.
+// Tělesa jsou v mřížce po 8 m; každé ví, ve kterých stavech (současný stav, A, B, C) je vidět.
 //
 // Orbit (OrbitControls): obal controls.update() po každém kroku (i z obsluhy událostí):
 // - posun: cíl i kamera „jedou“ po terénu (cíl zůstává na povrchu, výška cíle nad zemí z předvolby
@@ -18,6 +18,7 @@
 //   se pak jen zmenšuje (rohatka), stejně jako minimální výška nad zemí.
 // Chůze: kruh o poloměru 0,32 m klouže po tělesech, která sahají do výšky 0,3 m až výška očí.
 import * as THREE from 'three';
+import { STATES, VARIANTS, PAIRS } from './variants.js';
 
 export const ORBIT_MIN_H = 1.2;      // m nad terénem
 export const ORBIT_RADIUS = 0.45;    // m od tělesa
@@ -25,7 +26,10 @@ export const WALK_RADIUS = 0.32;     // m
 const MAX_POLAR = THREE.MathUtils.degToRad(88);
 const CELL = 8;
 const ROOF_T = 0.3;                  // tloušťka krytiny + hřebenáč nad rovinou střechy
-const STATE_BIT = { '0': 1, A: 2, B: 4 };
+
+const STATE_BIT = Object.fromEntries(STATES.map((v, i) => [v, 1 << i]));
+const ALL_STATES = (1 << STATES.length) - 1;
+const PAIR_MASK = Object.fromEntries(PAIRS.map(k => [k, STATE_BIT[k[0]] | STATE_BIT[k[1]]]));
 
 // ---------- geometrie ----------
 function pip(x, y, poly) {
@@ -91,7 +95,7 @@ export function createCollisionWorld({ getH }) {
   const S = { tests: 0 };
 
   function add(pl, opts) {
-    const s = { pl: new Float64Array(pl), vis: opts.vis ?? 7, life: !!opts.life, walk: opts.walk !== false, kind: opts.kind, id: opts.id,
+    const s = { pl: new Float64Array(pl), vis: opts.vis ?? ALL_STATES, life: !!opts.life, walk: opts.walk !== false, kind: opts.kind, id: opts.id,
       x0: Infinity, z0: Infinity, x1: -Infinity, z1: -Infinity, y0: opts.y0, y1: opts.y1, mark: 0 };
     for (const [x, y] of opts.poly) {
       s.x0 = Math.min(s.x0, x); s.x1 = Math.max(s.x1, x);
@@ -388,12 +392,12 @@ export function createCollisionWorld({ getH }) {
       solids.length = 0;
       const site = (data && data.site && Array.isArray(data.site.features)) ? data.site.features : [];
       const clears = {};
-      for (const v of ['A', 'B']) {
+      for (const v of VARIANTS) {
         const d = data && data[v];
         clears[v] = ((d && d.features) || []).filter((f) => f && f.kind === 'clear' && Array.isArray(f.polygon) && f.polygon.length >= 3);
       }
       const visOf = (f) => {
-        let vis = 7;
+        let vis = ALL_STATES;
         const h = f.id && hiddenIn && hiddenIn.get(f.id);
         if (h) for (const s of h) vis &= ~STATE_BIT[s];
         return vis;
@@ -406,7 +410,7 @@ export function createCollisionWorld({ getH }) {
             if (!Array.isArray(it) || it[4] === 3) continue;            // keře bez kmene
             if (Math.abs(it[0]) > 650 || Math.abs(it[1]) > 650) continue;
             let vis = vis0;
-            for (const v of ['A', 'B']) {
+            for (const v of VARIANTS) {
               if (clears[v].some((c) => (c.kinds || ['tree', 'shrub', 'trees']).includes('trees') && pip(it[0], it[1], c.polygon))) vis &= ~STATE_BIT[v];
             }
             if (!vis) continue;
@@ -418,14 +422,14 @@ export function createCollisionWorld({ getH }) {
         const vis = visOf(f);
         if (vis) addFeature(f, vis);
       }
-      for (const v of ['A', 'B']) {
+      for (const v of VARIANTS) {
         const d = data && data[v];
         for (const f of (d && d.features) || []) addFeature(f, STATE_BIT[v]);
       }
       rebuildGrid();
       return solids.length;
     },
-    mask(state) { return state === 'cmp' ? (STATE_BIT.A | STATE_BIT.B) : (STATE_BIT[state] || 1); },
+    mask(state) { return state === 'cmp' ? PAIR_MASK.AB : (PAIR_MASK[state] || STATE_BIT[state] || 1); },
     // První zásah úsečky p0 → p1 (Vector3) do těles nafouknutých o r. { t, n } / { t: 0, inside } / null
     sweep(p0, p1, r, mask, lifeOn, sides = false, yLo = -Infinity, yHi = Infinity) {
       const dx = p1.x - p0.x, dy = p1.y - p0.y, dz = p1.z - p0.z;

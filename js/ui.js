@@ -1,10 +1,9 @@
 // Uživatelské rozhraní: panel variant, srovnávací tabulka, porovnání, kamery, vrstvy, kvalita, načítání,
 // okno „O vizualizaci“. Plus vlastní vrstva popisků (CSS2DObject) se zákrytem budovami a omezením hustoty.
 import * as THREE from 'three';
+import { STATES, PAIRS, SHORT } from './variants.js';
 
-const VAR_NAMES = { '0': 'Současný stav', A: 'Varianta A – studie (12/2026)', B: 'Varianta B – alternativní návrh k diskusi' };
-const VAR_SHORT = { '0': 'Současný stav', A: 'A – studie', B: 'B – alternativa' };
-const VAR_ROW = { '0': 'Dnes', A: 'A', B: 'B' };
+const VAR_NAMES = { '0': 'Současný stav', A: 'Varianta A – studie (12/2026)', B: 'Varianta B – u školy', C: 'Varianta C – naproti škole' };
 const LAYER_NAMES = {
   labels: 'Popisky',
   parcels: 'Hranice parcel',
@@ -21,6 +20,7 @@ const STAT_KEYS = [
 const DEFAULT_META = {
   '0': { title: 'Současný stav', summary: 'Stávající uspořádání před školou: silnice III/2911, oplocení školy, vchod a zahrada.' },
   A: { title: 'Varianta A – studie', summary: 'Data varianty zatím nejsou k dispozici.' },
+  C: { title: 'Varianta C – naproti škole', summary: 'Data varianty zatím nejsou k dispozici.' },
   B: { title: 'Varianta B – alternativní návrh', summary: 'Data varianty zatím nejsou k dispozici.' },
 };
 
@@ -32,7 +32,7 @@ export function typo(s) {
   let t = s
     .replace(/([≈±~]) /g, '$1' + NB)
     // „varianta A“: písmeno varianty patří k předchozímu slovu, ne k následujícímu
-    .replace(/(variant\p{L}*) ([AB])(?![\p{L}\d])/giu, '$1' + NB + '$2')
+    .replace(/(variant\p{L}*) ([ABC])(?![\p{L}\d])/giu, '$1' + NB + '$2')
     .replace(/(\d) (?=(?:m²|m³|m|cm|mm|km\/h|km|mil\.|tis\.|Kč|min|hod|h|%|°|ks|t)(?![\p{L}\d]))/gu, '$1' + NB)
     .replace(/(mil\.|tis\.) Kč/g, '$1' + NB + 'Kč');
   // dvakrát kvůli dvojicím jako „a v“ nebo „č. p.“ (shoda spotřebuje mezeru před další zkratkou)
@@ -120,20 +120,23 @@ export function initUI(app, { show = true } = {}) {
 
   const segBtns = {};
   const seg = h('div', { class: 'seg variants', role: 'tablist', 'aria-label': 'Varianta' });
-  for (const v of ['0', 'A', 'B']) {
-    const b = h('button', { role: 'tab', class: 'v-' + v, 'data-v': v, title: VAR_NAMES[v], onclick: () => { app.setCompare(false); app.setVariant(v); } },
-      h('span', { class: 'dot' }), VAR_SHORT[v]);
+  for (const v of STATES) {
+    const b = h('button', { role: 'tab', class: 'v-' + v, 'data-v': v, title: VAR_NAMES[v], 'aria-label': VAR_NAMES[v], onclick: () => { app.setCompare(false); app.setVariant(v); } },
+      h('span', { class: 'dot' }), h('span', {}, v === '0' ? SHORT[v] : v,
+        v === '0' ? null : h('span', { class: 'qualifier', text: SHORT[v].slice(1) })));
     segBtns[v] = b;
     seg.append(b);
   }
-  const cmpBtn = h('button', {
-    class: 'btn cmp',
+  const cmpButtons = PAIRS.map(pair => h('button', {
+    class: 'btn cmp', 'data-pair': pair,
     onclick: () => {
-      const on = !(app.compare && app.compare.active);
+      const on = !app.compare.active || app.compare.pair !== pair;
       if (on && narrow()) setCollapsed(true);
-      app.setCompare(on);
+      app.setCompare(on, undefined, pair);
     },
-  }, h('span', { class: 'cmp-ico' }), h('span', { class: 'cmp-txt', text: 'Porovnat A a B vedle sebe' }));
+  }, h('span', { class: 'cmp-ico pair-' + pair }), pair.split('').join('/')));
+  const cmpBar = h('div', { class: 'cmp-bar', role: 'group', 'aria-label': 'Porovnání vedle sebe' },
+    h('span', { text: 'Porovnat' }), cmpButtons);
 
   const info = h('section', { class: 'info', 'aria-live': 'polite' });
   const issuesBox = h('div', { class: 'issues', hidden: true });
@@ -198,7 +201,7 @@ export function initUI(app, { show = true } = {}) {
   const aboutBtn = h('button', { class: 'link-btn about-btn', onclick: openAbout }, 'O vizualizaci, zdroje a přesnost');
 
   const body = h('div', { class: 'panel-body' },
-    seg, cmpBtn, issuesBox, info,
+    seg, cmpBar, issuesBox, info,
     h('section', { class: 'block' }, h('h3', { text: 'Pohled' }), cams, walkBox),
     statsBox, notesBox,
     h('section', { class: 'block' }, h('h3', { text: 'Zobrazit' }), layers),
@@ -257,20 +260,18 @@ export function initUI(app, { show = true } = {}) {
   // ---- obsah informací ----
   const dot = (v) => h('span', { class: 'dot d-' + v, 'aria-hidden': 'true' });
 
-  // Normální režim: pro každý ukazatel tři řádky (Dnes / A / B), aktivní varianta zvýrazněná.
-  function table3(cur) {
-    const m = { '0': metaOf(app, '0'), A: metaOf(app, 'A'), B: metaOf(app, 'B') };
-    const keys = statKeys(m['0'].stats, m.A.stats, m.B.stats);
+  function tableAll(cur) {
+    const m = Object.fromEntries(STATES.map(v => [v, metaOf(app, v)]));
+    const keys = statKeys(...STATES.map(v => m[v].stats));
     if (!keys.length) return [h('p', { class: 'hint', text: 'Čísla variant zatím nejsou k dispozici.' })];
-    const legend = h('div', { class: 'legend' },
-      h('span', {}, dot('0'), 'Dnes = současný stav'), h('span', {}, dot('A'), 'A = studie'), h('span', {}, dot('B'), 'B = alternativní návrh'));
-    const tbl = h('table', { class: 'cmp3', 'aria-label': 'Srovnání současného stavu, varianty A a varianty B' });
+    const legend = h('div', { class: 'legend' }, STATES.map(v => h('span', {}, dot(v), SHORT[v])));
+    const tbl = h('table', { class: 'cmp-all', 'aria-label': 'Srovnání současného stavu a variant A, B a C' });
     for (const k of keys) {
       const tb = h('tbody', {}, h('tr', { class: 'key' }, h('th', { colspan: '2', scope: 'colgroup', text: k })));
-      for (const v of ['0', 'A', 'B']) {
+      for (const v of STATES) {
         const val = statVal(m[v], k);
         tb.append(h('tr', { class: 'r v-' + v + (v === cur ? ' cur' : '') + (isEmptyVal(val) ? ' empty' : '') },
-          h('th', { scope: 'row', class: 'who' }, dot(v), VAR_ROW[v]),
+          h('th', { scope: 'row', class: 'who' }, dot(v), v === '0' ? 'Dnes' : v),
           h('td', { text: val })));
       }
       tbl.append(tb);
@@ -278,13 +279,13 @@ export function initUI(app, { show = true } = {}) {
     return [legend, tbl];
   }
 
-  // Porovnání: A a B vedle sebe, současný stav jako poznámka pod klíčem (jen když něco říká).
-  function table2() {
-    const m0 = metaOf(app, '0'), a = metaOf(app, 'A'), b = metaOf(app, 'B');
+  // Vybraná dvojice se stejným pořadím jako obě poloviny scény.
+  function table2([left, right]) {
+    const m0 = metaOf(app, '0'), a = metaOf(app, left), b = metaOf(app, right);
     const keys = statKeys(m0.stats, a.stats, b.stats);
     if (!keys.length) return h('p', { class: 'hint', text: 'Čísla variant zatím nejsou k dispozici.' });
     const tbl = h('table', { class: 'cmp2' },
-      h('thead', {}, h('tr', {}, h('th', { class: 'ca', scope: 'col' }, dot('A'), 'A – studie'), h('th', { class: 'cb', scope: 'col' }, dot('B'), 'B – alternativa'))));
+      h('thead', {}, h('tr', {}, h('th', { class: 'ca', scope: 'col' }, dot(left), SHORT[left]), h('th', { class: 'cb', scope: 'col' }, dot(right), SHORT[right]))));
     for (const k of keys) {
       const tb = h('tbody', {}, h('tr', { class: 'key' }, h('th', { colspan: '2', scope: 'colgroup', text: k })));
       tb.append(h('tr', { class: 'vals' }, h('td', { class: 'ca', text: statVal(a, k) }), h('td', { class: 'cb', text: statVal(b, k) })));
@@ -301,18 +302,21 @@ export function initUI(app, { show = true } = {}) {
     notesBody.textContent = '';
     const cmp = app.compare && app.compare.active;
     if (cmp) {
-      const a = metaOf(app, 'A'), b = metaOf(app, 'B');
-      info.append(h('h2', { class: 'v-cmp', text: 'Porovnání variant A a B' }));
-      info.append(h('p', { class: 'hint cmp-hint', text: 'Vlevo varianta A, vpravo varianta B, kamera je společná. Dělicí čáru můžete posouvat.' }));
+      const pair = app.compare.pair;
+      const [left, right] = pair;
+      const a = metaOf(app, left), b = metaOf(app, right);
+      const name = left + ' a ' + right;
+      info.append(h('h2', { class: 'v-cmp', text: 'Porovnání variant ' + name }));
+      info.append(h('p', { class: 'hint cmp-hint', text: `Vlevo je varianta ${left}, vpravo ${right}. Dělicí čáru můžete posouvat. Dalším kliknutím na ${left}/${right} porovnání ukončíte.` }));
       info.append(h('div', { class: 'cmp-sum' },
         h('div', { class: 'ca' }, h('strong', { text: a.title }), h('p', { text: a.summary })),
         h('div', { class: 'cb' }, h('strong', { text: b.title }), h('p', { text: b.summary }))));
-      statsSum.firstChild.textContent = 'Srovnání A a B v číslech';
-      statsBody.append(table2());
-      notesSum.firstChild.textContent = `Poznámky k variantám A a B (${a.notes.length + b.notes.length})`;
-      notesBody.append(h('div', { class: 'cmp-notes' },
-        h('div', { class: 'ca' }, h('strong', { text: 'A – studie' }), a.notes.length ? h('ul', { class: 'notes' }, a.notes.map((n) => h('li', { text: n }))) : h('p', { class: 'hint', text: 'Bez poznámek.' })),
-        h('div', { class: 'cb' }, h('strong', { text: 'B – alternativní návrh' }), b.notes.length ? h('ul', { class: 'notes' }, b.notes.map((n) => h('li', { text: n }))) : h('p', { class: 'hint', text: 'Bez poznámek.' }))));
+      statsSum.firstChild.textContent = 'Srovnání ' + name + ' v číslech';
+      statsBody.append(table2(pair));
+      notesSum.firstChild.textContent = `Poznámky k variantám ${name} (${a.notes.length + b.notes.length})`;
+      const column = (v, m, cls) => h('div', { class: cls }, h('strong', { text: SHORT[v] }),
+        m.notes.length ? h('ul', { class: 'notes' }, m.notes.map(n => h('li', { text: n }))) : h('p', { class: 'hint', text: 'Bez poznámek.' }));
+      notesBody.append(h('div', { class: 'cmp-notes' }, column(left, a, 'ca'), column(right, b, 'cb')));
       notesBox.hidden = !(a.notes.length || b.notes.length);
       return;
     }
@@ -321,7 +325,7 @@ export function initUI(app, { show = true } = {}) {
     info.append(h('h2', { class: 'v-' + v, text: m.title }));
     if (m.summary) info.append(h('p', { class: 'summary', text: m.summary }));
     statsSum.firstChild.textContent = 'Srovnání variant v číslech';
-    statsBody.append(...table3(v));
+    statsBody.append(...tableAll(v));
     notesSum.firstChild.textContent = (v === '0' ? 'Poznámky k modelu současného stavu' : 'Poznámky k variantě ' + v) + ` (${m.notes.length})`;
     if (m.notes.length) notesBody.append(h('ul', { class: 'notes' }, m.notes.map((n) => h('li', { text: n }))));
     notesBox.hidden = !m.notes.length;
@@ -334,8 +338,15 @@ export function initUI(app, { show = true } = {}) {
       b.classList.toggle('on', on);
       b.setAttribute('aria-selected', on ? 'true' : 'false');
     }
-    cmpBtn.classList.toggle('on', !!cmp);
-    cmpBtn.querySelector('.cmp-txt').textContent = cmp ? 'Ukončit porovnání' : 'Porovnat A a B vedle sebe';
+    for (const b of cmpButtons) {
+      const pair = b.dataset.pair;
+      const on = cmp && app.compare.pair === pair;
+      b.classList.toggle('on', !!on);
+      b.setAttribute('aria-pressed', String(!!on));
+      b.title = on ? 'Ukončit porovnání' : `Porovnat varianty ${pair[0]} a ${pair[1]} vedle sebe`;
+      b.setAttribute('aria-label', b.title);
+    }
+    panel.dataset.pair = cmp ? app.compare.pair : '';
     root.classList.toggle('comparing', !!cmp);
     for (const [k, inp] of Object.entries(layerInputs)) inp.checked = !!app.layers[k];
     for (const [q, b] of Object.entries(qBtns)) {
@@ -381,7 +392,7 @@ export function initUI(app, { show = true } = {}) {
     zoneLegend.textContent = '';
     zoneLegend.hidden = !app.layers.zones;
     if (!app.layers.zones) return;
-    const states = cmp ? ['A', 'B'] : [app.variant];
+    const states = cmp ? app.compare.pair : [app.variant];
     const types = new Map();
     for (const v of states) {
       for (const f of zonesOf(app, v)) {
@@ -398,7 +409,7 @@ export function initUI(app, { show = true } = {}) {
     }
     if (!list.some((t) => t.type === 'sight' || t.type === 'swept')) {
       zoneLegend.append(h('p', { class: 'hint', text: states.includes('0')
-        ? 'Současný stav má jen plynovodní přípojku; rozhledy a vlečné křivky jsou ve variantách A a B.'
+        ? 'Současný stav má jen plynovodní přípojku; rozhledy a vlečné křivky jsou ve variantách A, B a C.'
         : 'Tato varianta rozhledová pole nemá.' }));
     }
   }
@@ -467,10 +478,10 @@ export function initUI(app, { show = true } = {}) {
 // popisků současného stavu, přednost mají popisky aktivní varianty.
 const KEY_SITE = /ZŠ Krásný Les|Sportovní hřiště|Dětské hřiště|Frýdlant|Řasnice/;
 // parcely, kterých se návrhy týkají (tabulka „Dotčené pozemky“): jejich čísla neustupují ostatním
-const KEY_PARCELS = new Set(['st. 285', '235/2', '235/3', '2180/1']);
-// popisky variant, o kterých se mezi A a B rozhoduje (přechod, K+R, zásobování, vjezd): mají přednost před
+const KEY_PARCELS = new Set(['st. 285', '235/2', '235/3', '2180/1', '238/1']);
+// popisky variant, o kterých se mezi návrhy rozhoduje (přechod, K+R, zásobování, vjezd): mají přednost před
 // ostatními popisky varianty, aby je na telefonu nevytlačily drobnosti; vedlejší (vánoční strom, přesazená zeleň) ustoupí
-const KEY_VARIANT = /přechod|K\+R|zásobování|\bvjezd\b/i;
+const KEY_VARIANT = /přechod|lípa|K\+R|zásobování|\bvjezd\b/i;
 const MINOR_VARIANT = /vánoční|přesazen|rododendron/i;
 const PARK_PRIO = -0.5;          // popisek parkoviště varianty (v porovnání smí přes dělicí čáru, zalomí se)
 const OCC_INTERVAL = 240;        // ms mezi přepočty zákrytu při pohybu kamery
@@ -586,7 +597,7 @@ export class LabelLayer {
     }
     this._occT = -1e9;
   }
-  // varianta, do které popisek patří (podle skupiny variant-A / variant-B), jinak null
+  // varianta, do které popisek patří (podle skupiny variant-A / variant-B / variant-C), jinak null
   _variantOf(o) {
     if (o.userData._var !== undefined) return o.userData._var;
     let v = null;
@@ -679,11 +690,11 @@ export class LabelLayer {
       let side = null;
       if (!inFront || dist > maxD || x < -200 || x > w + 200 || y < -100 || y > h + 100) show = false;
       else if (cmp) {
-        side = x < cmp.splitX ? 'A' : 'B';
+        side = x < cmp.splitX ? cmp.pair[0] : cmp.pair[1];
         show = cmp.visible(o, side);
         if (!show && Math.abs(x - cmp.splitX) <= SPLIT_TOL) {
           const own = this._variantOf(o);
-          if ((own === 'A' || own === 'B') && own !== side && this._prio(o) <= PARK_PRIO && cmp.visible(o, own)) { side = own; show = true; }
+          if (own && cmp.pair.includes(own) && own !== side && this._prio(o) <= PARK_PRIO && cmp.visible(o, own)) { side = own; show = true; }
         }
       } else {
         show = true;
@@ -696,6 +707,11 @@ export class LabelLayer {
         checks++;
       }
       const prio = this._prio(o);
+      // V dálkovém pohledu na telefonu ponecháme místo i samotnému modelu.
+      if (bird && Math.min(w, h) <= 500 && o.userData.labelLayer === 'detail') {
+        el.style.display = 'none';
+        continue;
+      }
       // popisek současného stavu těsně u kamery (např. hřiště, na kterém kamera stojí) by se promítl na cizí objekt
       if (prio > 0.5 && dist < 7) { if (el.style.display !== 'none') el.style.display = 'none'; continue; }
       const occ = !!o.userData._occ;
@@ -726,7 +742,7 @@ export class LabelLayer {
       // po 8 px, ať se při tažení čáry neměří každý snímek); _lw/_lh zůstávají rozměry na jeden řádek
       let wrapW = 0;
       if (c.side && basePrio <= PARK_PRIO) {
-        const half = c.side === 'A' ? cmp.splitX : w - cmp.splitX;
+        const half = c.side === cmp.pair[0] ? cmp.splitX : w - cmp.splitX;
         if (ew + 2 * pad > half - 8) wrapW = Math.floor((half - 8 - 2 * pad) / 8) * 8;
         if (wrapW && wrapW < WRAP_MIN) { el.style.display = 'none'; continue; }
       }
@@ -754,8 +770,8 @@ export class LabelLayer {
       // nebo těsně u čáry).
       if (c.side) {
         const sx = cmp.splitX;
-        if (c.side === 'A' && r.r > sx - 4) dx = sx - 4 - r.r;
-        else if (c.side === 'B' && r.l < sx + 4) dx = sx + 4 - r.l;
+        if (c.side === cmp.pair[0] && r.r > sx - 4) dx = sx - 4 - r.r;
+        else if (c.side === cmp.pair[1] && r.l < sx + 4) dx = sx + 4 - r.l;
         if (Math.abs(dx) > 40 && basePrio > PARK_PRIO) { el.style.display = 'none'; continue; }
       }
       // useknutý okrajem obrazovky: nečitelný. Popisky varianty (hlavní obsah) se při kotvě na obrazovce
@@ -765,7 +781,7 @@ export class LabelLayer {
         if (basePrio > 0.5 || x < 0 || x > w || y < 0 || y > h || r.r - r.l > w || r.b - r.t > h) { el.style.display = 'none'; continue; }
         if (r.l + dx < 0) dx = -r.l; else if (r.r + dx > w) dx = w - r.r;
         if (r.t < 0) dy = -r.t; else if (r.b > h) dy = h - r.b;
-        if (c.side && (c.side === 'A' ? r.r + dx > cmp.splitX : r.l + dx < cmp.splitX)) { el.style.display = 'none'; continue; }
+        if (c.side && (c.side === cmp.pair[0] ? r.r + dx > cmp.splitX : r.l + dx < cmp.splitX)) { el.style.display = 'none'; continue; }
       }
       r.l += dx; r.r += dx; r.t += dy; r.b += dy;
       // pod panelem (desktop vlevo, mobil dole) by popisek nebyl vidět; překryv s už umístěným popiskem:

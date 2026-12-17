@@ -10,6 +10,7 @@
   --c0: #66737f;
   --cA: #c46a12;
   --cB: #1f8a5c;
+  --cC: #6450b5;
   --radius: 14px;
   --shadow: 0 10px 30px rgba(10, 20, 30, 0.18), 0 2px 6px rgba(10, 20, 30, 0.1);
   --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
@@ -55,6 +56,7 @@ button { font: inherit; color: inherit; }
 /* popisky aktivní varianty mají barevný proužek; zakryté budovou jsou ztlumené (opacity nastavuje ui.js) */
 #labels .lv { box-shadow: inset 3px 0 0 var(--lv, #fff), 0 1px 4px rgba(0, 0, 0, 0.25); padding-left: 9px !important; }
 #labels .lv-A { --lv: #f08a24; }
+#labels .lv-C { --lv: #b6a4ff; }
 #labels .lv-B { --lv: #35c27f; }
 #labels .occ { box-shadow: none; text-shadow: none !important; }
 /* porovnání na úzké obrazovce: popisek varianty širší než jeho polovina se zalomí (max-width nastavuje ui.js;
@@ -141,11 +143,16 @@ button { font: inherit; color: inherit; }
 .seg > button:hover { background: rgba(255, 255, 255, 0.55); }
 .seg > button.on { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
 .seg.small > button { padding: 5px 8px; font-size: 12.5px; }
-.variants { margin-bottom: 10px; }
+.variants { margin-bottom: 10px; container-type: inline-size; }
+.variants > button { padding-inline: 3px; flex: auto; gap: 4px; font-size: 12.5px; }
+@container (max-width: 290px) {
+  .variants > button { flex: 1; }
+  .variants .qualifier { display: none; }
+}
 .variants .dot, .split-tag .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
 .v-0 .dot { background: var(--c0); }
-.v-A .dot, .split-tag.left .dot { background: var(--cA); }
-.v-B .dot, .split-tag.right .dot { background: var(--cB); }
+.v-A .dot { background: var(--cA); }
+.v-B .dot { background: var(--cB); }
 
 .btn {
   width: 100%;
@@ -160,7 +167,13 @@ button { font: inherit; color: inherit; }
 }
 .btn:hover { background: #fff; }
 .btn.cmp.on { background: var(--ink); color: #fff; border-color: var(--ink); }
-.cmp-ico { width: 16px; height: 12px; border-radius: 2px; background: linear-gradient(90deg, var(--cA) 0 50%, var(--cB) 50% 100%); }
+#panel[data-pair="AB"], .pair-AB { --left: var(--cA); --right: var(--cB); }
+#panel[data-pair="AC"], .pair-AC { --left: var(--cA); --right: var(--cC); }
+#panel[data-pair="BC"], .pair-BC { --left: var(--cB); --right: var(--cC); }
+.cmp-bar { display: flex; align-items: center; gap: 6px; color: var(--ink-2); font-size: 12.5px; font-weight: 600; }
+.cmp-bar > span { margin-right: 4px; }
+.cmp-bar .btn { flex: 1; padding-inline: 4px; gap: 5px; color: var(--ink); }
+.cmp-ico { width: 16px; height: 12px; border-radius: 2px; background: linear-gradient(90deg, var(--left) 0 50%, var(--right) 50% 100%); }
 
 .issues { margin-top: 10px; padding: 8px 10px; border-radius: 9px; background: #fff4e0; color: #7a4a00; font-size: 12.5px; }
 
@@ -169,13 +182,15 @@ button { font: inherit; color: inherit; }
 .info h2 { font-size: 15px; margin: 0 0 4px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
 .info h2::before { content: ""; width: 4px; height: 16px; border-radius: 2px; background: var(--c0); flex: none; }
 .info h2.v-A::before { background: var(--cA); }
+.info h2.v-C::before { background: var(--cC); }
 .info h2.v-B::before { background: var(--cB); }
-.info h2.v-cmp::before { background: linear-gradient(180deg, var(--cA) 0 50%, var(--cB) 50% 100%); }
+.info h2.v-cmp::before { background: linear-gradient(180deg, var(--left) 0 50%, var(--right) 50% 100%); }
 .info .summary { margin: 0 0 4px; color: var(--ink-2); }
 .dot.d-0 { background: var(--c0); }
 .dot.d-A { background: var(--cA); }
+.v-C .dot, .dot.d-C { background: var(--cC); }
 .dot.d-B { background: var(--cB); }
-.cmp3 .dot, .cmp2 .dot, .legend .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 0; flex: none; }
+.cmp-all .dot, .cmp2 .dot, .legend .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 0; flex: none; }
 
 /* sbalitelné sekce */
 .det { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 8px; }
@@ -194,42 +209,43 @@ button { font: inherit; color: inherit; }
 .det > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
 .det-body { padding-top: 4px; }
 
-/* srovnávací tabulka: pro každý ukazatel řádky Dnes / A / B */
-.cmp3, .cmp2 { width: 100%; border-collapse: collapse; font-size: 12.5px; line-height: 1.38; }
+/* srovnávací tabulka: pro každý ukazatel řádky Dnes / A / B / C */
+.cmp-all, .cmp2 { width: 100%; border-collapse: collapse; font-size: 12.5px; line-height: 1.38; }
 .det-body > .legend { font-size: 11.5px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 2px 12px; padding: 0 0 2px; }
 .det-body > .legend span { display: inline-flex; align-items: center; white-space: nowrap; }
-.cmp3 tr.key th, .cmp2 tr.key th {
+.cmp-all tr.key th, .cmp2 tr.key th {
   text-align: left; font-weight: 650; color: var(--ink); font-size: 12.5px;
   padding: 9px 0 3px; border-top: 1px solid var(--line);
 }
-.cmp3 tbody:first-of-type tr.key th { border-top: 0; }
-.cmp3 tr.r th.who {
+.cmp-all tbody:first-of-type tr.key th { border-top: 0; }
+.cmp-all tr.r th.who {
   text-align: left; font-weight: 600; color: var(--muted); white-space: nowrap;
   width: 58px; padding: 2px 6px 2px 0; vertical-align: top; font-size: 12px;
 }
-.cmp3 tr.r td { padding: 2px 0; color: var(--ink-2); vertical-align: top; overflow-wrap: anywhere; }
-.cmp3 tr.r.empty td { color: var(--muted); }
-.cmp3 tr.r.cur { background: rgba(31, 95, 139, 0.075); }
-.cmp3 tr.r.cur.v-A { background: rgba(196, 106, 18, 0.1); }
-.cmp3 tr.r.cur.v-B { background: rgba(31, 138, 92, 0.1); }
-.cmp3 tr.r.cur th.who, .cmp3 tr.r.cur td { color: var(--ink); font-weight: 650; }
-.cmp3 tr.r.cur th.who { padding-left: 4px; border-radius: 6px 0 0 6px; }
-.cmp3 tr.r.cur td { border-radius: 0 6px 6px 0; padding-right: 4px; }
+.cmp-all tr.r td { padding: 2px 0; color: var(--ink-2); vertical-align: top; overflow-wrap: anywhere; }
+.cmp-all tr.r.empty td { color: var(--muted); }
+.cmp-all tr.r.cur { background: rgba(31, 95, 139, 0.075); }
+.cmp-all tr.r.cur.v-A { background: rgba(196, 106, 18, 0.1); }
+.cmp-all tr.r.cur.v-C { background: rgba(100, 80, 181, 0.1); }
+.cmp-all tr.r.cur.v-B { background: rgba(31, 138, 92, 0.1); }
+.cmp-all tr.r.cur th.who, .cmp-all tr.r.cur td { color: var(--ink); font-weight: 650; }
+.cmp-all tr.r.cur th.who { padding-left: 4px; border-radius: 6px 0 0 6px; }
+.cmp-all tr.r.cur td { border-radius: 0 6px 6px 0; padding-right: 4px; }
 
-/* porovnání A a B vedle sebe */
+/* porovnání vybraných variant */
 .cmp2 thead th { text-align: left; font-size: 12px; font-weight: 700; padding: 0 6px 4px 0; width: 50%; }
-.cmp2 thead th.ca { color: var(--cA); }
-.cmp2 thead th.cb { color: var(--cB); }
+.cmp2 thead th.ca { color: var(--left); }
+.cmp2 thead th.cb { color: var(--right); }
 .cmp2 tr.vals td { width: 50%; vertical-align: top; padding: 2px 8px 2px 0; color: var(--ink); overflow-wrap: anywhere; }
-.cmp2 tr.vals td.ca { border-left: 3px solid var(--cA); padding-left: 7px; }
-.cmp2 tr.vals td.cb { border-left: 3px solid var(--cB); padding-left: 7px; }
+.cmp2 tr.vals td.ca { border-left: 3px solid var(--left); padding-left: 7px; }
+.cmp2 tr.vals td.cb { border-left: 3px solid var(--right); padding-left: 7px; }
 .cmp2 tr.now td { font-size: 11.5px; color: var(--muted); padding: 3px 0 0; }
 .cmp2 .now-l { font-weight: 650; }
 .notes { margin: 4px 0 0; padding-left: 18px; color: var(--ink-2); font-size: 12.5px; }
 .notes li { margin: 3px 0; }
 .cmp-sum, .cmp-notes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 12px; color: var(--ink-2); margin-top: 8px; }
-.cmp-sum > div, .cmp-notes > div { border-top: 3px solid var(--cA); padding-top: 6px; min-width: 0; }
-.cmp-sum > .cb, .cmp-notes > .cb { border-top-color: var(--cB); }
+.cmp-sum > div, .cmp-notes > div { border-top: 3px solid var(--left); padding-top: 6px; min-width: 0; }
+.cmp-sum > .cb, .cmp-notes > .cb { border-top-color: var(--right); }
 .cmp-sum p { margin: 3px 0 0; }
 .cmp-notes .notes { padding-left: 16px; font-size: 12px; }
 .cmp-hint { margin-top: 2px; }
@@ -430,7 +446,7 @@ body.touch #labels .lbl.parcel { font-size: 12px; }
   .hud { display: none; }
   .cmp-sum, .cmp-notes { grid-template-columns: 1fr; gap: 8px; }
   .cmp2 tr.vals td { padding-right: 4px; }
-  .cmp3, .cmp2 { font-size: 13px; }
+  .cmp-all, .cmp2 { font-size: 13px; }
   /* jen povinná atribuce ČÚZK; věta o studii je v dialogu O vizualizaci */
   .attrib-extra { display: none; }
   #attrib { font-size: 11px; line-height: 1.3; background: rgba(15, 22, 28, 0.6); }

@@ -1,6 +1,6 @@
 # Parkoviště u ZŠ a MŠ Krásný Les: 3D vizualizace variant
 
-Neoficiální 3D vizualizace pro diskusi v obci. Ukazuje tři stavy prostoru před školou (č. p. 258, pozemky st. 285 a 235/2):
+Neoficiální 3D vizualizace pro diskusi v obci. Ukazuje čtyři stavy prostoru před školou (č. p. 258, pozemky st. 285 a 235/2):
 
 - **Současný stav:** škola, ploty, silnice III/2911, stromy a okolní domy podle leteckých a výškových dat ČÚZK.
 - **Varianta A, studie (12/2026):**
@@ -17,9 +17,11 @@ Neoficiální 3D vizualizace pro diskusi v obci. Ukazuje tři stavy prostoru př
 
   Není to projekt. Rizika a co je potřeba ověřit (pozemky, souhlasy správce silnice a policie, sítě) jsou v poznámkách varianty.
 
-**Online:** https://hajeklu.github.io/parkoviste-skola/
+- **[Varianta C, parkoviště naproti škole](https://hajeklu.github.io/parkoviste-skola/?v=C)** zachovává lípu i všechny ostatní stromy. Sedm stání pro zaměstnance je na louce 238/1, dvě krátkodobá stání K+R u školy. Od čel zaparkovaných vozů vede samostatný chodník k osvětlenému přechodu. Oproti ostatním variantám návrh potřebuje více zpevněné plochy. Předpokládá dohodu o pozemku a prověření přechodu i nového sjezdu.
 
-Stránka umí přepínat varianty, porovnat A a B na rozdělené obrazovce, nabízí předem nastavené pohledy (ptačí, od Frýdlantu, od Dolní Řasnice, přechod, vchod, hřiště, parkoviště, chodec) a srovnávací tabulku čísel.
+[Otevřít vizualizaci](https://hajeklu.github.io/parkoviste-skola/) · [Porovnat A/C](https://hajeklu.github.io/parkoviste-skola/?v=C&cmp=AC) · [Porovnat B/C](https://hajeklu.github.io/parkoviste-skola/?v=C&cmp=BC)
+
+Stránka umí přepínat varianty, porovnat libovolnou dvojici návrhů na rozdělené obrazovce, nabízí předem nastavené pohledy (ptačí, od Frýdlantu, od Dolní Řasnice, přechod, vchod, hřiště, parkoviště, chodec) a srovnávací tabulku čísel.
 
 ## Spuštění lokálně
 
@@ -31,9 +33,9 @@ python3 -m http.server 8000
 
 Pak otevřete `http://localhost:8000/`. Parametry v URL:
 
-- `v=0|A|B`: zobrazená varianta;
+- `v=0|A|B|C`: zobrazená varianta;
 - `cam=ptaci|plan|frydlant|rasnice|prechod|vchod|hriste|parkoviste|chodec`: výchozí pohled;
-- `cmp=1`: porovnání A a B;
+- `cmp=AB|AC|BC` vybere dvojici pro porovnání. Původní `cmp=1` dál zobrazí A/B.
 - `q=low|high`: kvalita vykreslení;
 - `ui=0`: skryté ovládání.
 
@@ -44,12 +46,16 @@ Pak otevřete `http://localhost:8000/`. Parametry v URL:
   - `base.json`: parcely a budovy z RÚIAN v lokálních souřadnicích;
   - `terrain.json`: úrovně detailu terénu;
   - `site.json`: současný stav;
-  - `variantA.json`, `variantB.json`: varianty.
+  - `variantA.json`, `variantB.json` a `variantC.json` obsahují jednotlivé návrhy.
 - `assets/`: výškové modely terénu (float32) a ortofoto v několika úrovních detailu.
 - `tools/`: skripty, které data vygenerovaly (Python 3, spouštět s `-I`). Pracovní podklady a výkresy studie v repozitáři nejsou.
 - `SPEC.md`: datový formát prvků a rozhraní mezi moduly.
 
 Souřadnice: S-JTSK (EPSG:5514) posunuté do lokálního počátku E −680 750, N −955 580, výšky Bpv mínus 336 m.
+
+## Kontrola varianty C
+
+`python3 -I tools/varC_build.py` s knihovnou Shapely 2 znovu sestaví `data/variantC.json`. Skript přebírá vybrané společné prvky z B, počítá plochy a odstupy a kontroluje polohu stání vůči parcele, stromům a budovám. Oranžová plocha ve vrstvě rozhledů ukazuje modelové otočení osobního auta v zalomení uličky. Výpočty nenahrazují dopravní ani arboristický posudek.
 
 ## Zdroje a licence podkladů
 
@@ -57,6 +63,4 @@ Souřadnice: S-JTSK (EPSG:5514) posunuté do lokálního počátku E −680 750,
 - Varianta A je převzatá z architektonické studie (12/2026) orientačně, s přesností přibližně ±0,1 m u nových ploch a ±1–3 m u okolí. Rozhodující jsou výkresy studie.
 - Vlastnictví pozemků mimo st. 285 a 235/2 (LV 10001, obec) není ověřené.
 
-Vizualizaci a variantu B připravil Claude (AI asistent) z veřejných dat a ze zadání. Před jakýmkoli rozhodnutím je potřeba řešení ověřit s projektantem, správcem silnice (KSS LK) a dopravní policií.
-
-— Claude (AI asistent)
+Původní vizualizaci a variantu B připravil Claude z veřejných dat a ze zadání. Variantu C doplnil Codex (GPT-6). Před jakýmkoli rozhodnutím je potřeba řešení ověřit s projektantem, správcem silnice (KSS LK) a dopravní policií.

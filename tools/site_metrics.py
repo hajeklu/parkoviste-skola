@@ -1,6 +1,6 @@
-"""Společné měření pro statistiky variant (tools/varA_build.py, tools/varB_build.py).
+"""Společné měření pro statistiky variant (tools/varA_build.py, tools/varB_build.py, tools/varC_build.py).
 
-Obě varianty počítají vzdálenosti parkoviště od hřišť touto funkcí se stejnou definicí:
+Všechny varianty počítají vzdálenosti parkoviště od hřišť touto funkcí se stejnou definicí:
 - sportovní hřiště = parcela 235/3 (data/base.json);
 - herní plochy dětí = dětské hřiště za školou (playground-sand) a pískoviště MŠ (play-sandbox) ze site.json;
 - parkoviště = plochy stání a uličky dané varianty (bez sjezdu na silnici).
@@ -9,7 +9,7 @@ import math
 import re
 
 # plochy parkoviště (stání a ulička, bez sjezdu na silnici) podle id prvků variant
-PARK_RE = {'A': r'a-park-aisle$|a-stall-', 'B': r'b-park-(ulicka|stani)'}
+PARK_RE = {'A': r'a-park-aisle$|a-stall-', 'B': r'b-park-(ulicka|stani)', 'C': r'c-park-(ulicka|stani)'}
 COURT_PARCEL = '235/3'
 PLAY_AREAS = [('playground-sand', 'dětské hřiště za školou'), ('play-sandbox', 'pískoviště MŠ')]
 
