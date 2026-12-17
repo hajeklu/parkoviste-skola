@@ -10,6 +10,7 @@ import { loadScene } from './loader.js';
 import { initUI, LabelLayer } from './ui.js';
 import { VARIANTS, PAIRS } from './variants.js';
 import { createCompare } from './compare.js';
+import { createNavigation } from './navigation.js';
 import { createWalk } from './walk.js';
 import { createCollisionWorld, createCamGuard, ORBIT_MIN_H } from './camguard.js';
 
@@ -153,15 +154,15 @@ camera.position.copy(toWorld(-46, -88, 58));
 
 const controls = new OrbitControls(camera, canvas);
 controls.enableDamping = true;
-controls.dampingFactor = 0.085;
+controls.dampingFactor = 0.52;
 controls.screenSpacePanning = false;
 controls.zoomToCursor = true;
 controls.minDistance = 1.5;
 controls.maxDistance = 320;   // model je jen škola a blízké okolí (terén za ~0,4 km mizí v oparu)
 // ze spoda se dívat nedá (88° od svislice); předvolby z očí smí začít níž (js/camguard.js, rohatka)
 controls.maxPolarAngle = THREE.MathUtils.degToRad(88);
-controls.rotateSpeed = 0.6;
-controls.panSpeed = 0.9;
+controls.rotateSpeed = isTouch ? 0.43 : 0.5;
+controls.panSpeed = 1;
 controls.target.copy(toWorld(5, 6, 0));
 
 // Kamera zůstává u školy: střed otáčení se drží v kruhu AREA_R kolem areálu a kamera se při
@@ -194,7 +195,8 @@ const requestRender = (n = 2) => { dirty = Math.max(dirty, n); };
 controls.addEventListener('change', () => requestRender());
 // Uživatel pohnul kamerou: předvolba se pak při změně varianty sama nepřepíná.
 let camTouched = false;
-controls.addEventListener('start', () => { camTouched = true; });
+let navigation = null;
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 // ---------- postprocessing ----------
 let pixelRatio = 1;
@@ -265,6 +267,7 @@ function applyViewOffset() {
   const w = canvas.clientWidth || window.innerWidth;
   const h = canvas.clientHeight || window.innerHeight;
   const pr = panelRectNow();
+  app.toolsRect = navigation?.bounds();
   app.panelRect = pr ? { l: pr.l, t: pr.t, r: pr.r, b: pr.b } : null;
   const open = pr && !pr.el.classList.contains('collapsed');
   const side = open && pr.l < w * 0.15 && pr.t < h * 0.3 && pr.r < w * 0.6 && pr.b - pr.t > h * 0.4;
@@ -284,6 +287,7 @@ function setProjection(w, h) {
   const p = Math.round(viewOff.p), q = Math.round(viewOff.q);
   camera.aspect = (w + p) / (h + q);
   camera.zoom = h / (h + q);
+  navigation?.setCenter((w + p) / 2, (h - q) / 2);
   if (p || q) camera.setViewOffset(w + p, h + q, 0, q, w, h);
   else camera.clearViewOffset();
   camera.updateProjectionMatrix();
@@ -420,11 +424,23 @@ function presetWorld(p0) {
 
 const clearanceOf = (p) => p.y - ground(p.x, -p.z);
 
-function flyTo(dest, { instant = false, duration = 1.5 } = {}) {
+// Zachytit právě zobrazený snímek i během přeletu. Na první pohyb nemusí uživatel čekat.
+function interruptFlight() {
+  camTouched = true;
+  if (!flight) return;
+  flight = null;
+  controls.enabled = true;
+  guard.reset();
+}
+
+function flyTo(dest, { instant = false, duration, arcRatio = .15 } = {}) {
+  navigation?.stop();
+  guard.stopMotion();
   dest = { ...dest, pos: dest.pos.clone() };
   guard.resolve(dest.pos);
-  if (instant) {
+  if (instant || reducedMotion.matches) {
     flight = null;
+    controls.enabled = !walk.active;
     camera.position.copy(dest.pos);
     controls.target.copy(dest.target);
     camera.fov = dest.fov;
@@ -440,10 +456,10 @@ function flyTo(dest, { instant = false, duration = 1.5 } = {}) {
   const p0 = camera.position.clone();
   flight = {
     t: 0,
-    dur: Math.min(2.4, Math.max(0.9, duration * (0.6 + Math.min(dist, 400) / 400))),
+    dur: duration ?? Math.min(1.15, .45 + dist / 190),
     p0, t0: controls.target.clone(), f0: camera.fov,
     p1: dest.pos.clone(), t1: dest.target.clone(), f1: dest.fov,
-    arc: guard.flightArc(p0, dest.pos, Math.min(60, dist * 0.18), floor),
+    arc: guard.flightArc(p0, dest.pos, Math.min(60, dist * arcRatio), floor),
     floor, prev: p0.clone(),
   };
   controls.enabled = false;
@@ -575,6 +591,8 @@ app.setCamera = (id, opts = {}) => {
   app.camId = id;
   camTouched = false;
   if (p.walk) {
+    navigation?.stop();
+    guard.stopMotion();
     flight = null;
     controls.enabled = false;
     walk.enter({ x: p.pos[0], y: p.pos[1], heading: p.heading, eye: opts.eye || walk.eye || p.eye, fov: fitAspect(p).fov });
@@ -583,8 +601,13 @@ app.setCamera = (id, opts = {}) => {
     syncURL();
     return true;
   }
-  if (walk.active) walk.exit(true);
+  if (walk.active) {
+    // Při chůzi OrbitControls stojí. Začít přelet skutečným směrem pohledu chodce.
+    camera.getWorldDirection(controls.target).multiplyScalar(5).add(camera.position);
+    walk.exit(true);
+  }
   controls.enabled = true;
+  navigation?.preset(id);
   app.ui && app.ui.onWalk(false);
   const pp = resolvePreset(id);
   app.camPreset = pp;
@@ -677,7 +700,11 @@ function frame() {
   if (updateFlight(dt)) moving = true;
   if (stepViewOffset(dt)) moving = true;
   if (walk.active) { if (walk.update(dt)) moving = true; }
-  else if (!flight && controls.enabled) { if (controls.update(dt)) moving = true; }
+  else if (!flight && controls.enabled) {
+    navigation?.stepZoom(dt);
+    if (controls.update(dt)) moving = true;
+    navigation?.sync();
+  }
   if (moving) requestRender();
   idleTimer += dt;
   // Na klidu se nekreslí (šetří baterii). Dočtené textury si o překreslení řeknou samy (onLoad níž);
@@ -694,7 +721,7 @@ function frame() {
   } else {
     renderScene(null);
   }
-  if (labels) labels.update(scene, camera, compare && compare.active ? compare.labelMode() : null, { variant: app.variant, height: app.camHeight, block: app.panelRect });
+  if (labels) labels.update(scene, camera, compare && compare.active ? compare.labelMode() : null, { variant: app.variant, height: app.camHeight, block: app.panelRect, tools: app.toolsRect });
   const ms = performance.now() - t0;
   fpsAcc += dt; fpsN++;
   if (fpsAcc > 1) { app.fps = Math.round(fpsN / fpsAcc); fpsAcc = 0; fpsN = 0; }
@@ -864,6 +891,10 @@ async function start() {
   app.labels = labels;
   compare = createCompare(app, document.getElementById('viewport'));
   app.compare = compare;
+  navigation = createNavigation(app, canvas, {
+    flyTo, interruptFlight, inFlight: () => !!flight, reducedMotion,
+    area: AREA_C, radius: AREA_R,
+  });
   resize();
   window.addEventListener('resize', resize);
 

@@ -708,6 +708,19 @@ export function createCamGuard({ camera, controls, world, getH, state }) {
   const api = {
     get floor() { return st.floor; },
     get lastEvents() { return frameEv; },
+    // Setrvačnost předchozího gesta nesmí posunout novou předvolbu nebo přerušit přelet.
+    stopMotion() {
+      pend.any = false; zRem = 1;
+      controls._panOffset.set(0, 0, 0);
+      controls._sphericalDelta.set(0, 0, 0);
+      controls._scale = 1;
+      controls._performCursorZoom = false;
+    },
+    // Kolečko a tlačítka se přičtou před společným krokem controls.update(dt).
+    zoomBy(factor, cursor) {
+      controls._scale *= factor;
+      if (cursor) controls._updateZoomParameters(cursor.x, cursor.y);
+    },
     // po předvolbě / přeletu: rohatky podle nové polohy
     reset() {
       const P = camera.position, T = controls.target;
@@ -717,7 +730,7 @@ export function createCamGuard({ camera, controls, world, getH, state }) {
       const phi = Math.acos(THREE.MathUtils.clamp(tmp.y / (tmp.length() || 1), -1, 1));
       controls.maxPolarAngle = Math.max(MAX_POLAR, phi + 0.005);
       st.lastKey = key();
-      pend.any = false; zRem = 1;
+      api.stopMotion();
       prevC = false; lastD.set(0, 0, 0);
     },
     // Cílová poloha předvolby / přeletu: ven z těles (aby se kamera na konci přeletu necukla).

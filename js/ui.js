@@ -202,13 +202,16 @@ export function initUI(app, { show = true } = {}) {
 
   const body = h('div', { class: 'panel-body' },
     seg, cmpBar, issuesBox, info,
-    h('section', { class: 'block' }, h('h3', { text: 'Pohled' }), cams, walkBox),
+    h('section', { class: 'block' }, h('h3', { text: 'Pohled' }), cams, walkBox,
+      h('p', { class: 'hint focus-tip', text: app.isTouch
+        ? 'Dvojím klepnutím přiblížíte vybrané místo.'
+        : 'Dvojklikem přiblížíte vybrané místo a nastavíte střed otáčení.' })),
     statsBox, notesBox,
     h('section', { class: 'block' }, h('h3', { text: 'Zobrazit' }), layers),
     h('section', { class: 'block' }, h('div', { class: 'row' }, h('h3', { text: 'Kvalita zobrazení' }), qSeg), qHint),
     h('p', { class: 'help', text: app.isTouch
-      ? 'Jedním prstem otáčíte, dvěma posouváte a přibližujete. Kamera zůstává nad zemí a do budov nevjede.'
-      : 'Levé tlačítko myši otáčí, pravé posouvá, kolečko přibližuje. Kamera zůstává nad zemí a do budov nevjede.' }),
+      ? 'Jedním prstem otáčíte nebo posouváte podle zvoleného nástroje. Dvěma prsty posouváte a přibližujete.'
+      : 'Tažením otáčíte nebo posouváte podle zvoleného nástroje. Pravé tlačítko použije druhý nástroj. Kolečkem přiblížíte místo pod ukazatelem.' }),
     aboutBtn);
   panel.append(head, body);
   // Panel se posouvá jen tělem (.panel-body). Fokus prvku uvnitř (ťuknutí na přepínač, klávesa Tab) by v prohlížeči
@@ -435,7 +438,7 @@ export function initUI(app, { show = true } = {}) {
 
   window.addEventListener('keydown', (e) => {
     if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
-    if (about && about.open) return;
+    if (e.defaultPrevented || (about && about.open)) return;
     if (e.key === 'Escape') {
       if (app.walk && app.walk.active) app.setCamera('ptaci', { instant: false });
       else if (app.compare && app.compare.active) app.setCompare(false);
@@ -788,7 +791,7 @@ export class LabelLayer {
       // popisek zkusí o řádek výš nebo níž (kromě čísel ostatních parcel, těch je moc), jinak se skryje
       const bl = opts.block;
       const hit = (q) => q.l < r.r && r.l < q.r && q.t < r.b && r.t < q.b;
-      const free = () => r.t >= 0 && r.b <= h && !(bl && hit(bl)) && !placed.some(hit);
+      const free = () => r.t >= 0 && r.b <= h && !(bl && hit(bl)) && !(opts.tools && hit(opts.tools)) && !placed.some(hit);
       let ok = free();
       if (!ok && basePrio < 2 && !c.occ) {
         const step = eh + pad;

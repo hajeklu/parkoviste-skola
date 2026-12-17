@@ -141,6 +141,8 @@ Plochy (`surface`) musí sledovat terén: rozdělit na síť ~0,5 m a výšku br
   na rozdělené obrazovce se šoupátkem.
 - Kamery (předvolby): ptačí pohled, shora (plán), řidič od Frýdlantu, řidič od Dolní Řasnice, z přechodu,
   od vchodu do školy, ze sportovního hřiště směrem k parkovišti, chodec (WASD/šipky, výška oka 1,2 m dítě / 1,7 m dospělý).
+- Interaktivní kamera (`js/navigation.js`) používá pro výběr bodu po dvojkliku či dvojím klepnutí výškový model a nejbližší zásah pevného tělesa. V porovnání rozhoduje o výběru strana dělicí čáry. Přepnutí 2D/3D zachovává střed a azimut, předvolba Shora na panelu vrací plán celého areálu. V pohledu shora je výchozím nástrojem posun. Domeček a Home vrací ptačí pohled aktivní varianty nebo dvojice. Lišta a značka středu jsou při chůzi a pro `ui=0` skryté.
+- Kolečko a tlačítka přiblížení používají společné tlumení v čase a stejnou kontrolu kolizí jako dotyk. Při výběru předvolby se předchozí pohyb zahodí. Dotyk, stisk tlačítka myši nebo kolečko během přeletu vrátí ovládání uživateli v aktuálním místě. Při `prefers-reduced-motion: reduce` jsou přechody okamžité.
 - Přepínače vrstev: popisky, hranice parcel (z base.json), rozhledy, vlečné křivky a sítě (`zone`), auta a lidé.
 - Panel varianty: `meta.title`, `meta.summary`, `meta.stats` (tabulka), `meta.notes`.
 - Kvalita: `high` (stíny 4096, AO, antialias) / `low` (mobil). Automaticky podle zařízení, ruční přepnutí.

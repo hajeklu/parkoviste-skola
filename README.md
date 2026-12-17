@@ -23,6 +23,14 @@ Neoficiální 3D vizualizace pro diskusi v obci. Ukazuje čtyři stavy prostoru 
 
 Stránka umí přepínat varianty, porovnat libovolnou dvojici návrhů na rozdělené obrazovce, nabízí předem nastavené pohledy (ptačí, od Frýdlantu, od Dolní Řasnice, přechod, vchod, hřiště, parkoviště, chodec) a srovnávací tabulku čísel.
 
+## Ovládání kamery
+
+- Dvojklikem nebo dvojím klepnutím přiblížíte vybrané místo. Kamera se pak otáčí kolem něj.
+- Na horní liště vyberte **Otáčet** nebo **Posouvat** a táhněte myší či jedním prstem. Pravé tlačítko myši dočasně použije druhý nástroj.
+- Kolečko přiblíží místo pod kurzorem. Na telefonu roztáhněte dva prsty nebo použijte tlačítka **+** a **−**.
+- **2D / 3D** mění náklon nad vybraným bodem. V pohledu shora se jedním prstem posouvá plán. **Domeček** vrátí ptačí pohled na celou školu. Přelet kdykoliv přerušíte dotykem či tažením v modelu.
+- Šipky posouvají pohled, se Shiftem jej otáčejí a naklánějí. Home vrací ptačí pohled. Klávesy při procházce slouží dál k chůzi. Další nápověda je pod otazníkem na liště.
+
 ## Spuštění lokálně
 
 Stránka je statická, stačí jakýkoli HTTP server v kořeni repozitáře:

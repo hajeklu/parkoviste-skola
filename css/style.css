@@ -505,3 +505,74 @@ body.touch #labels .lbl.parcel { font-size: 12px; }
 @media (max-width: 380px) {
   .variants .dot { display: none; }
 }
+
+/* Ovládání zůstává dostupné i se sbaleným panelem a v porovnání. */
+#app {
+  --nav-top: calc(16px + env(safe-area-inset-top, 0px));
+  --nav-right: calc(16px + env(safe-area-inset-right, 0px));
+}
+#app.comparing { --nav-top: calc(56px + env(safe-area-inset-top, 0px)); }
+#camera-tools, #camera-help { position: absolute; top: var(--nav-top); right: var(--nav-right); z-index: 18; }
+#camera-tools { display: flex; gap: 8px; user-select: none; touch-action: manipulation; }
+.cam-set, #camera-help {
+  color: var(--ink); background: var(--panel); border: 1px solid #ffffff94;
+  border-radius: var(--radius); box-shadow: var(--shadow);
+  -webkit-backdrop-filter: blur(15px); backdrop-filter: blur(15px);
+}
+.cam-set { display: flex; gap: 2px; padding: 4px; }
+.cam-set button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-width: 37px; height: 36px; border: 0; border-radius: 9px; font-size: 13px;
+  font-weight: 620; line-height: 1; background: transparent; padding: 0 7px; cursor: pointer;
+}
+.cam-set button:has(span) { padding: 0 11px; }
+.cam-set button svg { width: 19px; height: 19px; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+.cam-set button[data-nav="tilt"] { font-weight: 750; }
+@media (hover: hover) { .cam-set button:hover { background: var(--hover); } }
+.cam-set button:is([aria-pressed="true"], [aria-expanded="true"]) { color: white; background: var(--accent); }
+.cam-set button:active { transform: scale(.93); }
+#camera-help {
+  top: calc(var(--nav-top) + 54px); width: min(313px, calc(100% - 24px));
+  max-height: calc(100% - var(--nav-top) - 108px); overflow: auto; overscroll-behavior: contain;
+  background: rgba(249,250,251,.97); font-size: 13px; line-height: 1.48; padding: 16px;
+}
+#camera-help h2 { font-size: 15px; margin: 0; }
+#camera-help p { margin: 8px 0 0; }
+#camera-help dl { display: grid; grid-template-columns: auto auto; gap: 5px 10px; margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--line); }
+#camera-help dd { margin: 0; text-align: right; font-weight: 600; }
+body.touch #camera-help .for-mouse, body:not(.touch) #camera-help .for-touch,
+body.no-ui :is(#camera-tools,#camera-help,#camera-center),
+body.walking :is(#camera-tools,#camera-help,#camera-center,.focus-tip) { display: none; }
+#c[data-drag="orbit"] { cursor: grab; }
+#c[data-drag="pan"] { cursor: move; }
+body.walking #c { cursor: crosshair; }
+#c.dragging { cursor: grabbing; }
+#camera-center {
+  position: absolute; z-index: 9; width: 20px; height: 20px; transform: translate(-50%, -50%);
+  border-radius: 50%; border: 2px solid white; box-shadow: 0 0 0 1px #153d58b0, 0 1px 5px #0005;
+  background: radial-gradient(circle, #fff 2px, #1f5f8b 2.5px 4px, #1f5f8b24 4.5px);
+  pointer-events: none;
+}
+body.touch .cam-set button { min-width: 42px; height: 42px; }
+body.touch #camera-help { top: calc(var(--nav-top) + 60px); }
+@media (max-width: 970px), (max-height: 500px) {
+  #app { --nav-top: calc(9px + env(safe-area-inset-top, 0px)); --nav-right: calc(9px + env(safe-area-inset-right, 0px)); }
+  #app.comparing { --nav-top: calc(46px + env(safe-area-inset-top, 0px)); }
+  #camera-tools { gap: 5px; }
+  .cam-set { padding: 3px; gap: 0; }
+  .cam-set button span { display: none; }
+  #camera-tools .cam-set button { min-width: 0; width: clamp(36px, 12.5vw, 42px); height: 42px; padding: 0; }
+}
+@media (min-width: 721px) and (max-width: 920px) and (min-height: 501px) {
+  #app #panel { max-width: calc(50% - 20px); }
+  #app.comparing #panel .cmp-sum, #app.comparing #panel .cmp-notes { grid-template-columns: 1fr; }
+}
+@media (max-width: 720px) and (min-height: 501px) {
+  #camera-tools { right: 50%; transform: translateX(50%); }
+  #camera-help { z-index: 23; right: 50%; transform: translateX(50%); max-height: calc(100% - var(--nav-top) - 236px); }
+}
+@media (max-height: 500px) {
+  #camera-tools .cam-set button { width: clamp(29px, 6.3vw, 42px); height: 38px; }
+  #camera-tools { max-width: calc(50% - var(--nav-right) - 6px); flex-wrap: wrap; justify-content: flex-end; }
+  #camera-help { width: min(300px, calc(50% - 18px)); }
+}
