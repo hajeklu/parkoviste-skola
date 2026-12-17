@@ -1,16 +1,16 @@
 {
  "meta": {
   "title": "Varianta C – za lípou",
-  "summary": "Z vedlejší silnice se vjíždí po opraveném začátku prašné cesty. Za lípou je sedm stání pro zaměstnance. Auta vyjíždějí podél plotu školky na silnici před školou. K brance vede chodník a u školy zůstávají dvě místa K+R. Lípa zůstává, trasu výjezdu musí prověřit arborista.",
+  "summary": "Z vedlejší silnice se vjíždí po opraveném začátku prašné cesty. Za lípou je sedm stání pro zaměstnance. Auta vyjíždějí podél plotu školky na silnici před školou. K brance vede chodník a u školy zůstávají dvě místa K+R. Přechod pro chodce návrh nemá, obec ho zatím neplánuje. Lípa zůstává, trasu výjezdu musí prověřit arborista.",
   "stats": {
    "Stání pro zaměstnance": "7 (6 běžných a 1 vyhrazené ZTP)",
    "Stání K+R": "2 u školy, každé 7,6 × 2,45 m, návrh na 2 minuty",
    "Vzdálenost parkoviště od sportovního hřiště": "≈ 38 m (k parcele 235/3)",
    "Vzdálenost parkoviště od dětského hřiště": "≈ 2,2 m (dětské hřiště za školou)",
-   "Nové zpevněné plochy": "≈ 695 m² včetně předláždění (parkoviště ≈ 215 m²)",
+   "Nové zpevněné plochy": "≈ 685 m² včetně předláždění (parkoviště ≈ 215 m²)",
    "Kácení stromů": "0 stromů. Lípa zůstává, oba rododendrony se přesadí.",
    "Nová výsadba": "Živý plot u školy, plocha pod lípou zůstane zelená.",
-   "Přechod pro chodce": "Osvětlený, šířka 3 m, délka asi 6 m, osa 2 m od vstupu",
+   "Přechod pro chodce": "ne – obec ho zatím neplánuje",
    "Zásobování": "Vlastní bránou za chodníkem, mimo příchod dětí a pobyt na zahradě.",
    "Zábor zahrady školy": "≈ 175 m² u vstupu a podél plotu, z toho ≈ 135 m² zpevněno. Stání a průjezd jsou mimo zahradu.",
    "Dotčené pozemky": "237/2, 2189/5 a 2479 u parkoviště a příjezdu. U školy 235/2, st. 285 a 2180/1.",
@@ -22,9 +22,9 @@
    "Zaměstnanci jdou podél čel aut a plotu přímo k brance. Cestou kříží jen vjezd pro zásobování. Brána se proto posune za chodník. Vývěska a schránka se přemístí blíž ke škole. Kvůli chodníku se před domkem na hraní posune část plotu do zahrady.",
    "Na straně k dětskému hřišti vede mezi auty a plotem chodník. Nejbližší místo je vyhrazené pro ZTP. Má 3,6 × 5,25 m včetně bočního pásu 1,2 m. Ostatní místa mají 2,55 × 5,25 m. Před projektem zaměřit sklony, obruby a návaznost na bezbariérový vstup.",
    "Při plném parkovišti může auto projet bez otáčení. Oranžová plocha ve vrstvě rozhledů ukazuje průjezd vozu 4,7 × 1,85 m mezi silnicemi. Odbočení ze silnice a na silnici, parkovací manévry, provoz na pokračující cestě i průjezd techniky je třeba ověřit zvlášť.",
-   "Žlutá pole ukazují rozhled do 50 m. U výjezdu je nutné prověřit viditelnost přes stromy směrem ke křižovatce. S obcí, KSS LK a dopravní policií je třeba projednat obě napojení, jednosměrný provoz, přechod a návrh třicítky v době provozu školy.",
+   "Žlutá pole ukazují rozhled do 50 m. U výjezdu je nutné prověřit viditelnost přes stromy směrem ke křižovatce. S obcí, KSS LK a dopravní policií je třeba projednat obě napojení, jednosměrný provoz a návrh třicítky v době provozu školy.",
    "Nejdřív ověřit hranice, vlastníky a právo průjezdu na 237/2, 2189/5 a 2479. Stopa prašné cesty je odhadnutá z ortofota. Její pokračování musí zůstat přístupné. Je třeba zaměřit břeh potoka a navrhnout odvodnění i místo pro sníh mimo kořeny.",
-   "Z Dolní Řasnice řidič mine přechod a zastaví v zálivu K+R. Dítě vystoupí pravými dveřmi na chodník. Z opačného směru záliv přímo přístupný není. Prověřit rozhled přes stojící auta, prostor pro manévrování a návaznost přechodu na cestu na druhé straně silnice.",
+   "Z Dolní Řasnice řidič zastaví v zálivu K+R. Dítě vystoupí pravými dveřmi na chodník. Z opačného směru záliv přímo přístupný není. Prověřit rozhled přes stojící auta a prostor pro manévrování.",
    "U vstupu se přesadí rododendrony a odstraní dva malé keře. Před výkopy vytyčit plyn a kabely. Plocha dlažby zahrnuje i obnovu stávajících povrchů. Nezpevněné pokračování prašné cesty do ní nepočítáme.",
    "Od nejbližšího okraje stání nebo uličky, bez příjezdu, výjezdu a zálivu K+R, je to k parcele sportovního hřiště ≈ 38 m, k pískovišti MŠ ≈ 6,6 m a k dětskému hřišti za školou ≈ 2,2 m."
   ],
@@ -755,22 +755,6 @@
      6.902
     ],
     [
-     27.924,
-     7.362
-    ],
-    [
-     26.546,
-     8.947
-    ],
-    [
-     28.811,
-     10.915
-    ],
-    [
-     30.188,
-     9.33
-    ],
-    [
      32.83,
      11.626
     ],
@@ -818,7 +802,7 @@
      11.854
     ]
    ],
-   "note": "Pěší branka se samozavíračem mimo osu přechodu."
+   "note": "Pěší branka se samozavíračem."
   },
   {
    "id": "c-plot-zapad",
@@ -906,41 +890,14 @@
    ]
   },
   {
-   "id": "c-ob-predprostor-z",
+   "id": "c-ob-predprostor",
    "kind": "curb",
    "width": 0.15,
-   "height": [
-    0.12,
-    0.02
-   ],
+   "height": 0.12,
    "line": [
     [
      27.396,
      6.902
-    ],
-    [
-     27.924,
-     7.362
-    ]
-   ]
-  },
-  {
-   "id": "c-ob-predprostor-v",
-   "kind": "curb",
-   "width": 0.15,
-   "height": [
-    0.02,
-    0.12,
-    0.12
-   ],
-   "line": [
-    [
-     30.188,
-     9.33
-    ],
-    [
-     31.018,
-     10.051
     ],
     [
      32.83,
@@ -1018,478 +975,6 @@
    ],
    "z": 9.5,
    "text": "Lípa zůstává"
-  },
-  {
-   "id": "c-prechod",
-   "kind": "marking",
-   "type": "zebra",
-   "color": "white",
-   "offset": 0.04,
-   "width": 3,
-   "stripe": 0.5,
-   "heading": 319,
-   "line": [
-    [
-     29.056,
-     8.346
-    ],
-    [
-     33.025,
-     3.78
-    ]
-   ],
-   "polygon": [
-    [
-     31.893,
-     2.796
-    ],
-    [
-     34.157,
-     4.764
-    ],
-    [
-     30.188,
-     9.33
-    ],
-    [
-     27.924,
-     7.362
-    ]
-   ]
-  },
-  {
-   "id": "c-najezd-sever",
-   "kind": "surface",
-   "material": "paving-sidewalk-grey",
-   "offset": 0.14,
-   "polygon": [
-    [
-     27.924,
-     7.362
-    ],
-    [
-     30.188,
-     9.33
-    ],
-    [
-     28.811,
-     10.915
-    ],
-    [
-     26.546,
-     8.947
-    ]
-   ],
-   "ramp": {
-    "from": [
-     28.794,
-     8.648
-    ],
-    "to": [
-     27.679,
-     9.931
-    ],
-    "offset_from": 0.03,
-    "offset_to": 0.14
-   }
-  },
-  {
-   "id": "c-snizena-sever",
-   "kind": "curb",
-   "width": 0.15,
-   "height": 0.02,
-   "line": [
-    [
-     27.924,
-     7.362
-    ],
-    [
-     30.188,
-     9.33
-    ]
-   ]
-  },
-  {
-   "id": "c-varovny-sever",
-   "kind": "surface",
-   "material": "paving-tactile-red",
-   "offset": 0.153,
-   "polygon": [
-    [
-     27.924,
-     7.362
-    ],
-    [
-     30.188,
-     9.33
-    ],
-    [
-     29.926,
-     9.632
-    ],
-    [
-     27.662,
-     7.664
-    ]
-   ],
-   "thickness": 0.04,
-   "ramp": {
-    "from": [
-     28.794,
-     8.648
-    ],
-    "to": [
-     27.679,
-     9.931
-    ],
-    "offset_from": 0.043,
-    "offset_to": 0.153
-   }
-  },
-  {
-   "id": "c-signalni-sever",
-   "kind": "surface",
-   "material": "paving-tactile-red",
-   "offset": 0.153,
-   "polygon": [
-    [
-     28.492,
-     8.385
-    ],
-    [
-     29.096,
-     8.91
-    ],
-    [
-     27.98,
-     10.193
-    ],
-    [
-     27.377,
-     9.668
-    ]
-   ],
-   "thickness": 0.04,
-   "ramp": {
-    "from": [
-     28.794,
-     8.648
-    ],
-    "to": [
-     27.679,
-     9.931
-    ],
-    "offset_from": 0.043,
-    "offset_to": 0.153
-   }
-  },
-  {
-   "id": "c-najezd-jih",
-   "kind": "surface",
-   "material": "paving-sidewalk-grey",
-   "offset": 0.14,
-   "polygon": [
-    [
-     31.893,
-     2.796
-    ],
-    [
-     34.157,
-     4.764
-    ],
-    [
-     35.535,
-     3.179
-    ],
-    [
-     33.271,
-     1.211
-    ]
-   ],
-   "ramp": {
-    "from": [
-     33.288,
-     3.478
-    ],
-    "to": [
-     34.403,
-     2.195
-    ],
-    "offset_from": 0.03,
-    "offset_to": 0.14
-   }
-  },
-  {
-   "id": "c-snizena-jih",
-   "kind": "curb",
-   "width": 0.15,
-   "height": 0.02,
-   "line": [
-    [
-     31.893,
-     2.796
-    ],
-    [
-     34.157,
-     4.764
-    ]
-   ]
-  },
-  {
-   "id": "c-varovny-jih",
-   "kind": "surface",
-   "material": "paving-tactile-red",
-   "offset": 0.153,
-   "polygon": [
-    [
-     31.893,
-     2.796
-    ],
-    [
-     34.157,
-     4.764
-    ],
-    [
-     34.42,
-     4.462
-    ],
-    [
-     32.156,
-     2.494
-    ]
-   ],
-   "thickness": 0.04,
-   "ramp": {
-    "from": [
-     33.288,
-     3.478
-    ],
-    "to": [
-     34.403,
-     2.195
-    ],
-    "offset_from": 0.043,
-    "offset_to": 0.153
-   }
-  },
-  {
-   "id": "c-signalni-jih",
-   "kind": "surface",
-   "material": "paving-tactile-red",
-   "offset": 0.153,
-   "polygon": [
-    [
-     32.986,
-     3.215
-    ],
-    [
-     33.59,
-     3.74
-    ],
-    [
-     34.705,
-     2.457
-    ],
-    [
-     34.101,
-     1.932
-    ]
-   ],
-   "thickness": 0.04,
-   "ramp": {
-    "from": [
-     33.288,
-     3.478
-    ],
-    "to": [
-     34.403,
-     2.195
-    ],
-    "offset_from": 0.043,
-    "offset_to": 0.153
-   }
-  },
-  {
-   "id": "c-roh-zapad",
-   "kind": "surface",
-   "material": "paving-sidewalk-grey",
-   "offset": 0.14,
-   "polygon": [
-    [
-     31.893,
-     2.796
-    ],
-    [
-     31.682,
-     2.612
-    ],
-    [
-     31.324,
-     1.545
-    ],
-    [
-     33.271,
-     1.211
-    ]
-   ],
-   "ramp": {
-    "from": [
-     33.288,
-     3.478
-    ],
-    "to": [
-     34.403,
-     2.195
-    ],
-    "offset_from": 0.03,
-    "offset_to": 0.14
-   }
-  },
-  {
-   "id": "c-ob-roh-zapad",
-   "kind": "curb",
-   "width": 0.15,
-   "height": 0.02,
-   "line": [
-    [
-     31.893,
-     2.796
-    ],
-    [
-     31.682,
-     2.612
-    ],
-    [
-     31.324,
-     1.545
-    ]
-   ]
-  },
-  {
-   "id": "c-roh-vychod",
-   "kind": "surface",
-   "material": "paving-sidewalk-grey",
-   "offset": 0.14,
-   "polygon": [
-    [
-     34.157,
-     4.764
-    ],
-    [
-     34.369,
-     4.947
-    ],
-    [
-     34.984,
-     4.727
-    ],
-    [
-     35.535,
-     3.179
-    ]
-   ],
-   "ramp": {
-    "from": [
-     33.288,
-     3.478
-    ],
-    "to": [
-     34.403,
-     2.195
-    ],
-    "offset_from": 0.03,
-    "offset_to": 0.14
-   }
-  },
-  {
-   "id": "c-ob-roh-vychod",
-   "kind": "curb",
-   "width": 0.15,
-   "height": 0.02,
-   "line": [
-    [
-     34.157,
-     4.764
-    ],
-    [
-     34.369,
-     4.947
-    ],
-    [
-     34.984,
-     4.727
-    ]
-   ]
-  },
-  {
-   "id": "c-zn-ip6-s",
-   "kind": "sign",
-   "pos": [
-    30.158,
-    10.31
-   ],
-   "heading": 49,
-   "codes": [
-    "IP6"
-   ],
-   "fluo": true
-  },
-  {
-   "id": "c-zn-ip6-j",
-   "kind": "sign",
-   "pos": [
-    31.771,
-    1.854
-   ],
-   "heading": 229,
-   "codes": [
-    "IP6"
-   ],
-   "fluo": true
-  },
-  {
-   "id": "c-lampa-sever",
-   "kind": "equipment",
-   "type": "lamp",
-   "pos": [
-    31.007,
-    11.208
-   ],
-   "heading": 139
-  },
-  {
-   "id": "c-lampa-jih",
-   "kind": "equipment",
-   "type": "lamp",
-   "pos": [
-    32.969,
-    0.948
-   ],
-   "heading": 319
-  },
-  {
-   "id": "c-osoba-prechod",
-   "kind": "person",
-   "layer": "life",
-   "pos": [
-    30.891,
-    5.701
-   ],
-   "heading": 319,
-   "age": "adult",
-   "pose": "walk",
-   "color": "#835070",
-   "offset": 0.015
-  },
-  {
-   "id": "c-lb-prechod",
-   "kind": "label",
-   "pos": [
-    31.09,
-    6.006
-   ],
-   "z": 1.95,
-   "text": "Osvětlený přechod"
   },
   {
    "id": "c-chodnik-vychod",
@@ -1706,15 +1191,15 @@
    "width": 0.125,
    "line": [
     [
-     32.38,
-     11.076
+     27.701,
+     7.009
     ],
     [
      36.908,
      15.013
     ]
    ],
-   "note": "V 12c zákaz zastavení mezi přechodem a sjezdem."
+   "note": "V 12c zákaz zastavení od zálivu K+R ke sjezdu: auta nezastavují v jízdním pruhu před předprostorem."
   },
   {
    "id": "c-v12c-vyjezd",
@@ -3449,44 +2934,6 @@
    ]
   },
   {
-   "id": "c-rozhled-rasnice-sever",
-   "kind": "zone",
-   "type": "sight",
-   "polygon": [
-    [
-     29.86,
-     9.707
-    ],
-    [
-     31.271,
-     8.085
-    ],
-    [
-     69.006,
-     40.887
-    ]
-   ]
-  },
-  {
-   "id": "c-rozhled-rasnice-jih",
-   "kind": "zone",
-   "type": "sight",
-   "polygon": [
-    [
-     34.485,
-     4.386
-    ],
-    [
-     31.271,
-     8.085
-    ],
-    [
-     69.006,
-     40.887
-    ]
-   ]
-  },
-  {
    "id": "c-rozhled-vyjezd-rasnice",
    "kind": "zone",
    "type": "sight",
@@ -3502,44 +2949,6 @@
     [
      87.27,
      56.764
-    ]
-   ]
-  },
-  {
-   "id": "c-rozhled-frydlant-sever",
-   "kind": "zone",
-   "type": "sight",
-   "polygon": [
-    [
-     27.596,
-     7.739
-    ],
-    [
-     31.165,
-     3.633
-    ],
-    [
-     -6.57,
-     -29.17
-    ]
-   ]
-  },
-  {
-   "id": "c-rozhled-frydlant-jih",
-   "kind": "zone",
-   "type": "sight",
-   "polygon": [
-    [
-     32.221,
-     2.418
-    ],
-    [
-     31.165,
-     3.633
-    ],
-    [
-     -6.57,
-     -29.17
     ]
    ]
   },

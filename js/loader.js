@@ -560,20 +560,7 @@ export async function loadScene(app, { onProgress: report = () => {}, stub = fal
     }
   }
 
-  // Viditelnost objektu v dané variantě bez ohledu na aktuální stav scény (pro popisky v porovnání).
-  function visibleIn(obj, v) {
-    let o = obj;
-    while (o) {
-      const s = o.userData && o.userData.showIn;
-      if (s) { if (!s.includes(v)) return false; }
-      else if (o.visible === false) return false;
-      o = o.parent;
-    }
-    return true;
-  }
-
   app.applyVariant = applyVariant;
-  app.visibleIn = visibleIn;
   app.hiddenIn = hiddenIn;
   app.setVariant = (v) => {
     v = String(v).toUpperCase();
@@ -583,7 +570,7 @@ export async function loadScene(app, { onProgress: report = () => {}, stub = fal
     applyVariant(v);
     app.ui && app.ui.refresh();
     app.requestRender(3);
-    // kamera navázaná na variantu (parkoviště, přechod …) přeletí na předvolbu nové varianty
+    // kamera navázaná na variantu (parkoviště …) přeletí na předvolbu nové varianty
     app.refreshCamera && app.refreshCamera();
     app.onStateChange && app.onStateChange();
     return true;

@@ -127,7 +127,7 @@ def along_line(line_xy, v_cut=None, u_cut=None):
     raise ValueError('cut not found')
 
 VN = -0.30                     # nová hrana vozovky na straně školy (obruba)
-VS = round(edges_at(4)[0], 2)  # stávající jižní hrana u přechodu (≈ -6.89)
+VS = round(edges_at(4)[0], 2)  # stávající jižní hrana vozovky u vstupu (≈ -6.89)
 V_GATE = 6.0                   # linie nového plotu a branky (≥ 1 m za plynovou přípojkou)
 CH_W = -18.2                   # západní konec chodníku a roh nového plotu = začátek zálivu: mimo kořenovou zónu modřínu
 
@@ -223,14 +223,14 @@ add(id='b-branka-panel-v', kind='fence', type='panel', height=1.5, posts=1.1, co
 V_RAIL = 0.75                  # zábradlí 1,05 m za obrubou: dítě čekající do 1 m od obruby je vidět z obou směrů
 add(id='b-zabradli', kind='railing', type='school', height=1.1, color='galvanized', offset=0.0,
     line=L((-2.6, V_RAIL), (1.5, V_RAIL)),
-    note='Zábradlí proti vybíhání (svislé pruty) 1,05 m za obrubou před brankou; děti z branky odbočí k přechodu nebo na chodník. Končí 0,5 m před přechodem a mimo rozhledová pole. Dítě stojící za zábradlím řidič při pohledu zešikma přes pruty nevidí, proto čekací místo je mezi zábradlím a obrubou.')
+    note='Zábradlí proti vybíhání (svislé pruty) 1,05 m za obrubou před brankou: děti z branky odbočí na chodník a nevyběhnou rovnou do silnice.')
 add(id='b-ob-predprostor', kind='curb', width=0.15, height=0.12, line=L((KR_E, VN), (2.0, VN)))
 
 # ------------------------------------------------------------------ chodník východně, veřejná zeleň, sjezd
 add(id='b-chodnik-vychod', kind='surface', material='paving-sidewalk-grey', offset=0.14,
     polygon=P((2.6, VN), (12.5, VN), (13.0, 1.7), (2.6, 1.7)),
     note='Chodník 2,0 m od předprostoru ke sjezdu parkoviště; cesta zaměstnanců z parkoviště ke brance (15–25 m).')
-add(id='b-ob-vychod-1', kind='curb', width=0.15, height=0.12, line=L((6.0, VN), (12.5, VN)))
+add(id='b-ob-vychod-1', kind='curb', width=0.15, height=0.12, line=L((2.0, VN), (12.5, VN)))
 add(id='b-sjezd', kind='surface', material='paving-drive-anthracite', offset=0.08,
     polygon=P((12.5, VN), (19.5, VN), (19.0, 1.7), (13.0, 1.7)),
     note='Stávající sjezd rozšířený na 7 m u vozovky; chodník přes něj pokračuje ve sjezdové dlažbě, nájezdový obrubník 4 cm.')
@@ -241,8 +241,8 @@ add(id='b-chodnik-vychod-2', kind='surface', material='paving-sidewalk-grey', of
 add(id='b-ob-vychod-2', kind='curb', width=0.15, height=0.12, line=L((19.5, VN), (23.4, VN)))
 add(id='b-ob-vychod-2-konec', kind='curb', width=0.15, height=0.02, line=L((23.4, VN), (24.4, VN)),
     note='Snížená obruba na konci chodníku – nájezd pro chodce od Dolní Řasnice.')
-add(id='b-v12c-vychod', kind='marking', type='line-solid', color='yellow', width=0.125, line=L((6.3, VN - 0.12), (12.3, VN - 0.12)),
-    note='V 12c zákaz zastavení mezi přechodem a sjezdem.')
+add(id='b-v12c-vychod', kind='marking', type='line-solid', color='yellow', width=0.125, line=L((KR_E + 0.3, VN - 0.12), (12.3, VN - 0.12)),
+    note='V 12c zákaz zastavení od zálivu K+R ke sjezdu: auta nezastavují v jízdním pruhu před předprostorem a nezakrývají rozhled z výjezdu.')
 add(id='b-v12c-vychod-2', kind='marking', type='line-solid', color='yellow', width=0.125, line=L((19.7, VN - 0.12), (36.0, -0.55)),
     note='V 12c zákaz zastavení v rozhledovém poli výjezdu.')
 
@@ -315,42 +315,9 @@ add(id='b-plot-ms-hranice', kind='fence', type='mesh', **fstyle(fne),
 add(id='b-strom-ms', kind='tree', species='young', pos=pt(23.2, 13.7), height=4.0, crown_r=1.3, crown_base=1.6, seed=731,
     note='Nový strom (např. javor babyka) v zahradě MŠ – stín u pískoviště a clona parkoviště.')
 
-# ------------------------------------------------------------------ přechod
-CU0, CU1 = 2.0, 6.0
-VB = -6.30                      # obruba vysazené čekací plochy na jižní straně
-add(id='b-prechod', kind='marking', type='zebra', color='white', stripe=0.5, heading=HS,
-    polygon=P((CU0, VN), (CU1, VN), (CU1, VB), (CU0, VB)),
-    line=L(((CU0 + CU1) / 2, VN), ((CU0 + CU1) / 2, VB)), width=4.0,
-    note='Přechod V 7a 4,0 × 6,0 m (u škol 4 m), osa 4 m od osy vstupu; vozovka zúžená vysazenou plochou na 6,0 m.')
-vs0, vs1 = round(edges_at(0)[0], 2), round(edges_at(8)[0], 2)
-add(id='b-prechod-jih', kind='surface', material='paving-sidewalk-grey', offset=0.14,
-    polygon=P((0.0, vs0), (1.0, VB), (7.0, VB), (8.0, vs1), (5.5, -8.3), (0.0, -8.3)),
-    note='Čekací plocha na jižní straně (pozemek silnice 2180/1) zkracuje přechod na 6,0 m; navazuje na chodník podle ÚP.')
-add(id='b-ob-jih-1', kind='curb', width=0.15, height=0.12, line=L((0.0, vs0), (1.0, VB), (CU0, VB)))
-add(id='b-ob-jih-prechod', kind='curb', width=0.15, height=0.02, line=L((CU0, VB), (CU1, VB)))
-add(id='b-ob-jih-2', kind='curb', width=0.15, height=0.12, line=L((CU1, VB), (7.0, VB), (8.0, vs1)))
-add(id='b-ob-sever-prechod', kind='curb', width=0.15, height=0.02, line=L((CU0, VN), (CU1, VN)))
-add(id='b-hmat-varovny-s', kind='surface', material='paving-tactile-red', offset=0.15, thickness=0.05, polygon=R(CU0, CU1, VN, VN + 0.4),
-    note='Varovný pás 0,4 m u snížené obruby, signální pás 0,8 m k vodicí linii (vyhl. 398/2009).')
-add(id='b-hmat-signalni-s', kind='surface', material='paving-tactile-red', offset=0.15, thickness=0.05, polygon=R(3.6, 4.4, VN + 0.4, 1.7))
-add(id='b-hmat-varovny-j', kind='surface', material='paving-tactile-red', offset=0.15, thickness=0.05, polygon=R(CU0, CU1, VB - 0.4, VB))
-add(id='b-hmat-signalni-j', kind='surface', material='paving-tactile-red', offset=0.15, thickness=0.05, polygon=R(3.6, 4.4, -8.3, VB - 0.4))
-add(id='b-lampa-sever', kind='equipment', type='lamp', pos=pt(7.6, 1.95), heading=HR,
-    note='Osvětlení přechodu: asymetrické svítidlo před přechodem pro směr Frýdlant (TP 189).')
-add(id='b-lampa-jih', kind='equipment', type='lamp', pos=pt(0.4, -7.8), heading=HS,
-    note='Osvětlení přechodu: asymetrické svítidlo před přechodem pro směr Dolní Řasnice.')
-add(id='b-chodnik-up-jih', kind='surface', material='paving-sidewalk-grey', offset=0.14, status='related',
-    polygon=P((-30.0, -10.2), (3.0, -10.2), (3.0, -8.3), (5.0, -8.3), (5.0, -10.2), (40.0, -10.2), (40.0, -12.2), (-30.0, -12.2)),
-    label='Chodník podle ÚP (samostatná stavba)',
-    note='Chodník na jižní straně podle územního plánu (poloha jako ve variantě A) s napojením na čekací plochu přechodu – samostatná stavba, není součástí návrhu.')
-
 # ------------------------------------------------------------------ dopravní značky
 add(id='b-zn-kr', kind='sign', pos=pt(-4.0, 2.45), heading=HA, codes=['K+R'], text='Po–Pá 6–17 h|max. 10 min',
     note='IP 13e Parkoviště K+R + E 13, pro auta od Dolní Řasnice (záliv vpravo ve směru jízdy).')
-add(id='b-zn-ip6-s', kind='sign', pos=pt(6.35, 1.85), heading=HA, codes=['IP6'], fluo=True,
-    note='IP 6 Přechod pro chodce na reflexním žlutozeleném podkladu (u škol) pro směr od Dolní Řasnice.')
-add(id='b-zn-ip6-j', kind='sign', pos=pt(1.6, -7.05), heading=HB, codes=['IP6'], fluo=True,
-    note='IP 6 Přechod pro chodce na reflexním žlutozeleném podkladu (u škol) pro směr od Frýdlantu.')
 add(id='b-zn-park', kind='sign', pos=pt(19.4, 2.1), heading=HR, codes=['IP12'], ip12_text='ZŠ a MŠ', text='Po–Pá 6–17 h',
     note='Vyhrazené parkoviště školy; mimo provoz školy volné pro akce obce (vánoční strom).')
 add(id='b-zn-ztp', kind='sign', pos=pt(7.3, 4.45), heading=HA, codes=['IP12', 'O1'], post_h=1.6,
@@ -367,9 +334,9 @@ add(id='b-odvodneni-zlab', kind='surface', material='concrete', offset=0.056, th
     note='Liniový odvodňovací žlab 0,3 m s mříží přes uličku před bránou do dvora; zaústění do vsaku navrhne projektant (vsak neověřen).')
 add(id='b-vpust-kr', kind='surface', material='concrete', offset=0.026, thickness=0.06, polygon=R(-17.15, -16.65, -0.3, 0.2),
     note='Uliční vpust na západním konci zálivu K+R (nejnižší místo); zaústění do vsaku navrhne projektant (vsak neověřen).')
-# sníh z chodníku a předprostoru: veřejný trávník u přechodu mimo rozhledová pole, vánoční strom a vybavení
+# sníh z chodníku a předprostoru: veřejný trávník vedle předprostoru mimo rozhledová pole, vánoční strom a vybavení
 add(id='b-zone-snih', kind='zone', type='snow', color='#9fd3ff', polygon=R(2.9, 4.9, 2.7, 5.0),
-    note='Místo na odhrnutý sníh z chodníku a předprostoru: veřejný trávník u přechodu mimo rozhledová pole a mimo místo vánočního stromu. Ne před bránu dvora a ne pod okna; při velké vrstvě odvoz.')
+    note='Místo na odhrnutý sníh z chodníku a předprostoru: veřejný trávník vedle předprostoru mimo rozhledová pole a mimo místo vánočního stromu. Ne před bránu dvora a ne pod okna; při velké vrstvě odvoz.')
 
 # ------------------------------------------------------------------ rozhledová pole
 D50 = 50.0
@@ -380,11 +347,6 @@ add(id='b-rozhled-vyjezd-vpravo', kind='zone', type='sight', polygon=P(EYE, (EYE
     note='Rozhled z výjezdu parkoviště na auta od Frýdlantu: oko řidiče 2,5 m od hrany vozovky, 50 m pro 50 km/h.')
 add(id='b-rozhled-vyjezd-vlevo', kind='zone', type='sight', polygon=P(EYE, (EYE[0], lane_near), (EYE[0] + D50, lane_near)),
     note='Rozhled z výjezdu parkoviště na auta od Dolní Řasnice: 50 m pro 50 km/h.')
-PED = 0.5
-for nm, ped, lane, du, cu in [('s-rasnice', (CU1, VN + PED), lane_near, +D50, CU1), ('j-rasnice', (CU1, VB - PED), lane_near, +D50, CU1),
-                              ('s-frydlant', (CU0, VN + PED), lane_far, -D50, CU0), ('j-frydlant', (CU0, VB - PED), lane_far, -D50, CU0)]:
-    add(id=f'b-rozhled-prechod-{nm}', kind='zone', type='sight', polygon=P(ped, (cu + du, lane), (cu, lane)),
-        note='Rozhled řidiče na chodce čekajícího u přechodu (0,5 m za obrubou): 50 m pro 50 km/h, v době 30 km/h stačí 25 m.')
 
 # ------------------------------------------------------------------ auta a lidé
 cars = [('b-auto-v1', (21.25, 3.55), HA, 'estate', '#8a8f96'), ('b-auto-v2', (21.25, 6.05), HA, 'hatch', '#9b2335'),
@@ -395,9 +357,6 @@ for cid, (u, v), h, t, c in cars:
 people = [('b-osoba-rodic-kr', (-6.6, 2.5), HA, 'adult', 'stand', '#4a6b8a', False),
           ('b-osoba-dite-kr', (-4.6, 2.9), HA, 'child', 'walk', '#e2463b', True),
           ('b-osoba-dite-predprostor', (0.3, 3.6), HS, 'child', 'walk', '#f2b632', True),
-          ('b-osoba-ucitel-prechod', (4.6, -3.0), HR, 'adult', 'walk', '#5b4a7a', False),
-          ('b-osoba-dite-prechod-1', (3.7, -2.3), HR, 'child', 'walk', '#2e8b57', True),
-          ('b-osoba-dite-prechod-2', (4.4, -1.6), HR, 'child', 'walk', '#6a4fb3', True),
           ('b-osoba-zamestnanec', (10.2, 0.75), HB, 'adult', 'walk', '#7a6a55', False)]
 for pid, (u, v), h, age, pose, col, bp in people:
     f = dict(id=pid, kind='person', layer='life', age=age, pose=pose, pos=pt(u, v), heading=h, color=col)
@@ -407,7 +366,6 @@ for pid, (u, v), h, age, pose, col, bp in people:
 # ------------------------------------------------------------------ popisky
 labels = [('b-lb-parkoviste', (16.5, 6.0), 'Parkoviště zaměstnanců: 4 + 1 ZTP', 3.2),
           ('b-lb-kr', (-10.4, 0.9), 'K+R, max. 10 min', 2.6),
-          ('b-lb-prechod', (4.0, -3.3), 'Přechod 4 m, osvětlený', 1.5),
           ('b-lb-predprostor', (0.0, 2.6), 'Předprostor a zábradlí', 2.3),
           ('b-lb-branka', (0.0, 6.0), 'Branka se samozavíračem', 2.8),
           ('b-lb-chodnik', (-13.0, 2.95), 'Chodník 2,0 m', 2.1),
@@ -416,8 +374,7 @@ labels = [('b-lb-parkoviste', (16.5, 6.0), 'Parkoviště zaměstnanců: 4 + 1 ZT
           ('b-lb-ms', (21.8, 10.4), 'Plot a živý plot – zahrada MŠ', 2.6),
           ('b-lb-vanoce', (5.4, 4.0), 'Místo pro vánoční strom', 2.0),
           ('b-lb-rododendron', (-20.0, 12.6), 'Přesazený rododendron', 3.6),
-          ('b-lb-b20a', (-57.6, -7.9), 'Nově B 20a 30 km/h', 3.4),
-          ('b-lb-ceka', (4.0, -7.6), 'Vysazená čekací plocha', 2.0)]
+          ('b-lb-b20a', (-57.6, -7.9), 'Nově B 20a 30 km/h', 3.4)]
 for lid, (u, v), t, z in labels:
     add(id=lid, kind='label', pos=pt(u, v), text=t, z=z)
 
@@ -453,7 +410,7 @@ A_hard = area_of(hard)
 A_new_green = area_minus(hard, existing_paved)
 A_park = area_of(park_polys)
 A_kr = area_of([F[[g['id'] for g in F].index('b-kr-zaliv')]['polygon']])
-A_side = area_of([f['polygon'] for f in surf if re.search(r'chodnik|predprostor|prechod-jih|hmat', f['id'])])
+A_side = area_of([f['polygon'] for f in surf if re.search(r'chodnik|predprostor', f['id'])])
 A_sjezd = area_of([f['polygon'] for f in surf if f['id'] == 'b-sjezd'])
 court = PAR['235/3']
 # vzdálenosti od hřišť: stejná funkce a definice jako u varianty A (tools/site_metrics.py)
@@ -522,9 +479,6 @@ larch = SF['tree-larch-road']
 RZ_LARCH = larch.get('crown_r', 3.0) + 1.5        # kořenová zóna ČSN 83 9061: průmět koruny + 1,5 m
 D_LARCH = min(pt_poly(larch['pos'], fid0[i]['polygon']) for i in ('b-chodnik-zapad', 'b-zelen-plyn', 'b-kr-zaliv'))
 D_LARCH = min(D_LARCH, min(seg_dist(larch['pos'], a, b) for a, b in zip(fid0['b-plot-zapad-novy']['line'], fid0['b-plot-zapad-novy']['line'][1:])))
-_cek = fid0['b-prechod-jih']['polygon']
-_near = min((t for t in site['features'] if t['kind'] == 'tree'), key=lambda t: pt_poly(t['pos'], _cek))
-D_E388 = pt_poly(_near['pos'], _cek)
 LARCH_RZ_TXT = (f'na okraji jeho kořenové zóny (průmět koruny + 1,5 m ≈ {cz(RZ_LARCH, 1)} m)' if abs(D_LARCH - RZ_LARCH) < 0.5 else
                 f'mimo jeho kořenovou zónu (≈ {cz(RZ_LARCH, 1)} m)' if D_LARCH > RZ_LARCH else f'v jeho kořenové zóně (≈ {cz(RZ_LARCH, 1)} m)')
 fid0['b-chodnik-zapad']['note'] = (f'Chodník 2,0 m za zálivem K+R. Západní konec je na začátku zálivu, {cz(D_LARCH, 1)} m od modřínu, {LARCH_RZ_TXT}; '
@@ -534,8 +488,6 @@ fid0['b-zelen-plyn']['note'] = (f'Travnatý pás 2 m mezi chodníkem a novým pl
                                 f'při jeho jižním okraji ({cz(GAS_SIDE, 2)} m od chodníku), ne uprostřed; výkop ručně.')
 fid0['b-plot-zapad-novy']['note'] = (f'Nový plot ze svařovaných panelů 1,5 m na patkách, {cz(GAS_FENCE, 1)} m od plynovodní přípojky; '
                                      'na západním rohu ji kříží, sloupky mimo osu potrubí.')
-fid0['b-prechod-jih']['note'] = ('Čekací plocha na jižní straně (pozemek silnice 2180/1) zkracuje přechod na 6,0 m; navazuje na chodník podle ÚP. '
-                                 f'Roh u stromu je seříznutý, ke kmeni {cz(D_E388, 1)} m (plocha leží pod korunou): výkop ručně, bez betonového lože, ochrana kořenů.')
 
 # cena (bez DPH, orientační jednotkové ceny ±25 %)
 def length(line): return sum(math.dist(a, b) for a, b in zip(line, line[1:]))
@@ -546,8 +498,6 @@ q_ulicka_old = area_of([fid['b-park-ulicka']['polygon']], [SF['drive-sjezd-east-
 q_sjezd = A_sjezd
 q_chodnik = area_of([f['polygon'] for f in surf if re.search(r'chodnik|predprostor', f['id'])])
 q_kr = A_kr
-q_cek = area_of([fid['b-prechod-jih']['polygon']])
-q_hmat = area_of([f['polygon'] for f in surf if 'hmat' in f['id']])
 curbs = [f for f in F if f['kind'] == 'curb']
 q_ob_sil = sum(length(f['line']) for f in curbs if f['width'] >= 0.15)
 q_ob_park = sum(length(f['line']) for f in curbs if f['width'] < 0.15)
@@ -560,8 +510,6 @@ items = [
     ('Sjezd přes chodník – sjezdová dlažba', q_sjezd, 'm²', 2900),
     ('Chodníky a předprostor – dlažba 60 mm', q_chodnik, 'm²', 2200),
     ('Záliv K+R – dlažba 80 mm', q_kr, 'm²', 2900),
-    ('Vysazená čekací plocha u přechodu', q_cek, 'm²', 2400),
-    ('Varovné a signální pásy', q_hmat, 'm²', 2500),
     ('Obrubníky silniční a chodníkové', q_ob_sil, 'm', 750),
     ('Zarážky a parkové obruby', q_ob_park, 'm', 450),
     ('Ploty z panelů 1,5 m na patkách', q_plot, 'm', 2100),
@@ -571,8 +519,7 @@ lump = [('Branka 3 m se samozavíračem', 45000), ('Branka 1,2 m ze dvora do zah
         ('Bourání plotů, zídek, betonu sjezdu; zkrácení zídek u cesty', 60000),
         ('Přesazení 2 rododendronů, popelnic, schránky a vývěsky, kácení 2 keřů', 35000),
         ('Odvodnění (vpusti, vsakovací pruh, přípojka)', 60000),
-        ('Svislé a vodorovné DZ (K+R, IP 12, B 20a, IP 6, V 7a, V 12c, úprava E 13)', 75000),
-        ('Osvětlení přechodu (2 stožáry, svítidla, kabel, připojení)', 220000),
+        ('Svislé a vodorovné DZ (K+R, IP 12, B 20a, V 12c, úprava E 13)', 60000),
         ('Živé ploty, keře, strom, pouzdro vánočního stromu, ohumusování', 45000),
         ('Vytyčení a ochrana sítí, ruční výkopy u plynu a kořenů', 30000)]
 sub = sum(q * c for _, q, _, c in items) + sum(c for _, c in lump)
@@ -582,14 +529,10 @@ total = sub + vrn + proj + rez
 def r5(x): return int(round(x / 5.0) * 5)
 CENA = f'{total / 1e6:.1f}'.replace('.', ',')
 
-# varianta A pro srovnání v poznámkách (stejná funkce vzdálenosti; zábor, cena a přechod z jejích dat)
-A_REF = {'court': '≈ 4,6 m', 'zabor': '360', 'cena': '2,2–2,9', 'cross': '≈ 6,1 m'}
+# varianta A pro srovnání v poznámkách (stejná funkce vzdálenosti; zábor a cena z jejích dat)
+A_REF = {'court': '≈ 4,6 m', 'zabor': '360', 'cena': '2,2–2,9'}
 try:
     va = json.load(open(ROOT + '/data/variantA.json'))
-    _va = {f['id']: f for f in va['features']}
-    _cn, _cs = _va['a-curb-crossing-n']['line'], _va['a-curb-crossing-s']['line']
-    A_REF['cross'] = '≈ ' + cz(min(seg_dist(p, _cs[0], _cs[-1]) for p in _cn), 1) + ' m'
-
     A_REF['court'] = SM.fmt_m(SM.park_distances(SM.park_polys(va['features'], 'A'), site['features'], base)['court'])
     A_REF['zabor'] = re.search(r'≈\s*([\d ]+) m²', va['meta']['stats']['Zábor zahrady školy']).group(1).strip()
     A_REF['cena'] = re.search(r'≈\s*([\d,–-]+) mil', va['meta']['stats']['Orientační cena']).group(1)
@@ -608,7 +551,7 @@ stats = {
     'Nové zpevněné plochy': f'≈ {r5(A_hard)} m² (parkoviště ≈ {r5(A_park)} m²)',
     'Kácení stromů': '0 stromů; odstraní se 2 keře u silnice, 2 rododendrony se přesadí',
     'Nová výsadba': f'1 strom, ≈ {HEDGE_M:.0f} m živého plotu, keře u fasády',
-    'Přechod pro chodce': 'nový, 4,0 m, 4 m mimo osu vstupu, osvětlený, s vysazenou čekací plochou',
+    'Přechod pro chodce': 'ne – obec ho zatím neplánuje',
     'Zásobování': 'sjezdem a uličkou do dvora podél zahrady MŠ; ne v 7:15–8:15 a při pobytu dětí venku',
     'Zábor zahrady školy': f'≈ {r5(A_taken)} m² (pás u silnice, okraj zahrady MŠ), zpevněno ≈ {r5(A_taken_paved)} m²',
     'Dotčené pozemky': PLOTS_TEXT,
@@ -621,8 +564,7 @@ meta = {
                 'Parkoviště pro zaměstnance (4 stání + 1 ZTP) je u stávajícího sjezdu na východní straně školy, '
                 f'{SM.fmt_m(d_court)} od sportovního hřiště a za budovou, takže trávník západně od školy zůstane dětem. '
                 'Před školou je záliv K+R (bez couvání se do něj celé vejde 1 auto, druhé jen s couváním), za ním chodník 2 m '
-                'a předprostor před novou brankou se zábradlím. '
-                'Osvětlený přechod 4 m je 4 m od osy vstupu a vysazená čekací plocha u něj zúží vozovku na 6 m. '
+                'a předprostor před novou brankou se zábradlím. Přechod pro chodce návrh nemá, obec ho zatím neplánuje. '
                 f'Nekácí se žádný strom, orientační cena je ≈ {CENA} mil. Kč bez DPH.'),
     'stats': stats,
     'notes': [
@@ -630,15 +572,14 @@ meta = {
         f'Oproti A: zahrada přijde o ≈ {r5(A_taken)} m² okrajů u silnice místo ≈ {A_REF["zabor"]} m² hlavního trávníku a orientační cena je ≈ {CENA} mil. místo {A_REF["cena"]} mil. Kč bez DPH.',
         'Oproti A: zásobování jezdí sjezdem do dvora, ne vstupem pro děti, takže není potřeba elektrická brána v místě, kudy chodí děti. '
         'Příjezd do dvora ale vede podél zahrady MŠ (nově oddělené plotem s brankou), proto zásobování jen mimo pobyt dětí venku.',
-        f'Oproti A: přechod je širší (4 m místo 3 m), délka mezi obrubami je podobná (B 6,0 m, A {A_REF["cross"]}) a osvětlení mají obě varianty; '
-        'branka je 6 m od silnice a zábradlí brání vyběhnout rovnou do vozovky.',
+        'Branka je 6 m od silnice a zábradlí před ní brání dětem vyběhnout rovnou do vozovky.',
         f'Pískoviště MŠ je od stání {SM.fmt_m(d_sbox)}, odděluje ho nový plot 1,5 m a živý plot; dětské hřiště za školou je {SM.fmt_m(d_sand)} od parkoviště. '
         f'Odstup {SM.fmt_m(d_sbox)} stavbou zvětšit nejde; víc by dal jen přesun pískoviště a domečku v zahradě MŠ (po dohodě s MŠ).',
         f'Zpevněné plochy: parkoviště ≈ {r5(A_park)}, K+R ≈ {r5(A_kr)}, chodníky a předprostor ≈ {r5(A_side)}, sjezd ≈ {r5(A_sjezd)} m²; z toho ≈ {r5(A_new_green)} m² na dnešní zeleni. Západní trávník a hřiště zůstávají beze změny.',
         'Bez nového vjezdu: parkoviště používá stávající sjezd rozšířený na 7 m; výjezd má rozhled 50 m na obě strany (oko řidiče 2,5 m od vozovky). Vývěska obce u rohu plotu MŠ se kvůli tomu posune o ≈ 2 m dál od silnice.',
         'Ověřit: vlastnictví a hranice pozemků 235/2, st. 285 a 237/2 geodetem (stání končí 0,5–1 m od hranice s 237/2); okraj silnice 2180/1 patří kraji. '
         f'Rozhledové pole výjezdu zasahuje {ZONE_TXT}; vlastníci neověřeni. Pole zůstane volné jen po dohodě s vlastníkem (souhlas nebo věcné břemeno).',
-        'Ověřit: souhlas kraje a správce silnice (KSS LK) se zálivem, přechodem a sjezdem; stanovisko DI PČR k přechodu, K+R a B 20a. Kdyby DI PČR přechod bez chodníku na jižní straně nepovolila, staví se jen čekací plocha a přechod přijde s chodníkem podle ÚP.',
+        'Ověřit: souhlas kraje a správce silnice (KSS LK) se zálivem a sjezdem; stanovisko DI PČR ke K+R a B 20a.',
         f'Ověřit: sítě – vytyčit plynovou přípojku PE DN32: podle výkresu C.1 vede ≈ {cz(GAS_SIDE, 2)} m od okraje chodníku, okraj chodníku je tedy v jejím ochranném pásmu 1 m '
         f'(souhlas provozovatele distribuční soustavy, ruční výkop); nový plot je ≈ {cz(GAS_FENCE, 1)} m od ní. Dále kabely nn podél silnice, '
         'betonovou šachtu v zahradě MŠ (≈ 1 m za novým plotem parkoviště) a kanalizaci.',
@@ -648,9 +589,8 @@ meta = {
         'délku ověří projektant vlečnými křivkami. Když se záliv často zaplní, pomůže posunout začátek MŠ a ZŠ o 10–15 min.',
         '6. stání pro zaměstnance se nevejde bez zhoršení odstupů od fasády nebo od pískoviště MŠ; kdyby ho škola potřebovala, nabízí se jen podélné stání ve dvoře (ověřit otáčení dodávky).',
         'Odvodnění: terén klesá od silnice ke škole, proto liniový žlab přes uličku před bránou do dvora a vpust na západním konci zálivu K+R; vsak navrhne projektant (neověřen).',
-        'Sníh: z chodníku a předprostoru na veřejný trávník u přechodu (mimo rozhledová pole a místo vánočního stromu); z parkoviště jen menší vrstva na úzký pás trávníku za východní řadou stání. Ne před bránu dvora a ne pod okna; při velké vrstvě odvoz.',
-        f'Stromy: západní konec chodníku a roh nového plotu jsou {cz(D_LARCH, 1)} m od modřínu, {LARCH_RZ_TXT}; čekací plocha u přechodu je '
-        f'{cz(D_E388, 1)} m od stromu na jižní straně a leží pod jeho korunou. V kořenových zónách ruční výkop bez betonového lože.',
+        'Sníh: z chodníku a předprostoru na veřejný trávník vedle předprostoru (mimo rozhledová pole a místo vánočního stromu); z parkoviště jen menší vrstva na úzký pás trávníku za východní řadou stání. Ne před bránu dvora a ne pod okna; při velké vrstvě odvoz.',
+        f'Stromy: západní konec chodníku a roh nového plotu jsou {cz(D_LARCH, 1)} m od modřínu, {LARCH_RZ_TXT}. V kořenové zóně ruční výkop bez betonového lože.',
         'Geometrie je v přesnosti ±0,3 m nad katastrální mapou a ortofotem; ceny jsou orientační (±25 %), bez DPH, výkupů a přeložek sítí.',
     ] + SM.note_texts(DIST),
     'cameras': {'parkoviste': {'pos': [*pt(10.0, -14.0), 15.0], 'target': [*pt(17.0, 5.5), 0.0], 'fov': 50,
@@ -871,4 +811,4 @@ if '--plan' in sys.argv:
 
     os.makedirs(WORK_OUT, exist_ok=True)
     render(-64, 46, -13, 30, 18, os.path.join(WORK_OUT, 'B_plan.jpg'), 'Varianta B – alternativní návrh (kontrolní plán přes ortofoto, silnice III/2911 vodorovně)')
-    render(-22, 27, -10, 14, 40, os.path.join(WORK_OUT, 'B_plan_detail.jpg'), 'Varianta B – detail vstupu, K+R, přechodu a parkoviště', detail=True)
+    render(-22, 27, -10, 14, 40, os.path.join(WORK_OUT, 'B_plan_detail.jpg'), 'Varianta B – detail vstupu, K+R a parkoviště', detail=True)

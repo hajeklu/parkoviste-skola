@@ -18,7 +18,7 @@
 //   se pak jen zmenšuje (rohatka), stejně jako minimální výška nad zemí.
 // Chůze: kruh o poloměru 0,32 m klouže po tělesech, která sahají do výšky 0,3 m až výška očí.
 import * as THREE from 'three';
-import { STATES, VARIANTS, PAIRS } from './variants.js';
+import { STATES, VARIANTS } from './variants.js';
 
 export const ORBIT_MIN_H = 1.2;      // m nad terénem
 export const ORBIT_RADIUS = 0.45;    // m od tělesa
@@ -29,7 +29,6 @@ const ROOF_T = 0.3;                  // tloušťka krytiny + hřebenáč nad rov
 
 const STATE_BIT = Object.fromEntries(STATES.map((v, i) => [v, 1 << i]));
 const ALL_STATES = (1 << STATES.length) - 1;
-const PAIR_MASK = Object.fromEntries(PAIRS.map(k => [k, STATE_BIT[k[0]] | STATE_BIT[k[1]]]));
 
 // ---------- geometrie ----------
 function pip(x, y, poly) {
@@ -429,7 +428,7 @@ export function createCollisionWorld({ getH }) {
       rebuildGrid();
       return solids.length;
     },
-    mask(state) { return state === 'cmp' ? PAIR_MASK.AB : (PAIR_MASK[state] || STATE_BIT[state] || 1); },
+    mask(state) { return STATE_BIT[state] || 1; },
     // První zásah úsečky p0 → p1 (Vector3) do těles nafouknutých o r. { t, n } / { t: 0, inside } / null
     sweep(p0, p1, r, mask, lifeOn, sides = false, yLo = -Infinity, yHi = Infinity) {
       const dx = p1.x - p0.x, dy = p1.y - p0.y, dz = p1.z - p0.z;

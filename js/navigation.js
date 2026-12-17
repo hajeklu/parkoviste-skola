@@ -7,13 +7,12 @@ const clamp = THREE.MathUtils.clamp;
 const PLAN = .002;
 const ZOOM_STEP = Math.log(1.35);
 
-// První zásah země nebo pevného objektu. V porovnání míříme jen na viditelnou
-// polovinu, i když se při pohybu kamery hlídají překážky v obou variantách.
+// První zásah země nebo pevného objektu zobrazené varianty.
 function pick(app, canvas, x, y) {
-  const { camera, compare, collision, getH } = app;
+  const { camera, collision, getH } = app;
   const r = canvas.getBoundingClientRect();
   const u = (x - r.left) / r.width, v = (y - r.top) / r.height;
-  const variant = compare.active ? compare.pair[u < compare.split ? 0 : 1] : app.variant;
+  const variant = app.variant;
   camera.updateMatrixWorld();
   const eye = camera.position;
   const ray = new THREE.Vector3(u * 2 - 1, 1 - v * 2, .5).unproject(camera).sub(eye).normalize();
@@ -212,7 +211,7 @@ export function createNavigation(app, canvas, { flyTo, interruptFlight, inFlight
       return;
     }
     if (e.target !== document.body && e.target !== canvas && !bar.contains(e.target) &&
-        !e.target.closest?.('.cams, .variants, .cmp-bar')) return;
+        !e.target.closest?.('.cams, .variants')) return;
     const dx = (e.key === 'ArrowRight') - (e.key === 'ArrowLeft');
     const dy = (e.key === 'ArrowDown') - (e.key === 'ArrowUp');
     if (dx || dy) {

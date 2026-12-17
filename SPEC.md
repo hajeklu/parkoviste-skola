@@ -32,7 +32,7 @@ data/site.json      současný stav (site)
 data/variantA.json  varianta A podle studie (variantA)
 data/variantB.json  varianta B, parkoviště u východního sjezdu
 data/variantC.json  varianta C, jednosměrný průjezd za lípou
-js/variants.js      pořadí stavů, dvojice k porovnání a krátké názvy
+js/variants.js      pořadí stavů a krátké názvy
 assets/             ortofoto a DEM (hotovo); případné další generované textury
 tools/              python skripty (prepare_base.py, georef.py, shot.py …)
 _work/              pracovní podklady, NEPUBLIKUJE SE (je v .gitignore): výkresy, PDF rendery, screenshoty
@@ -141,11 +141,13 @@ Plochy (`surface`) musí sledovat terén: rozdělit na síť ~0,5 m a výšku br
 
 ## Aplikace (jádro)
 
-- Přepínač: **Dnes | A – studie | B – u školy | C – za lípou**. Dvojice **A/B, A/C a B/C** lze porovnat
-  na rozdělené obrazovce se šoupátkem.
-- Kamery (předvolby): ptačí pohled, shora (plán), řidič od Frýdlantu, řidič od Dolní Řasnice, z přechodu,
+- Přepínač: čtyři velká tlačítka **Dnes | A | B | C** s popisem pod písmenem (bez změn, studie, u školy, za lípou);
+  vybraná varianta má plnou barvu. Porovnání na rozdělené obrazovce bylo zrušené (12/2026), staré odkazy s `cmp=`
+  otevřou jen variantu z `v=`.
+- Přechody pro chodce žádná varianta nezobrazuje (obec je zatím neplánuje); ve variantě A je vynechaný i přechod ze studie.
+- Kamery (předvolby): ptačí pohled, shora (plán), řidič od Frýdlantu, řidič od Dolní Řasnice, dítě u silnice (`prechod`),
   od vchodu do školy, ze sportovního hřiště směrem k parkovišti, chodec (WASD/šipky, výška oka 1,2 m dítě / 1,7 m dospělý).
-- Interaktivní kamera (`js/navigation.js`) používá pro výběr bodu po dvojkliku či dvojím klepnutí výškový model a nejbližší zásah pevného tělesa. V porovnání rozhoduje o výběru strana dělicí čáry. Přepnutí 2D/3D zachovává střed a azimut, předvolba Shora na panelu vrací plán celého areálu. V pohledu shora je výchozím nástrojem posun. Domeček a Home vrací ptačí pohled aktivní varianty nebo dvojice. Lišta a značka středu jsou při chůzi a pro `ui=0` skryté.
+- Interaktivní kamera (`js/navigation.js`) používá pro výběr bodu po dvojkliku či dvojím klepnutí výškový model a nejbližší zásah pevného tělesa. Přepnutí 2D/3D zachovává střed a azimut, předvolba Shora na panelu vrací plán celého areálu. V pohledu shora je výchozím nástrojem posun. Domeček a Home vrací ptačí pohled aktivní varianty. Lišta a značka středu jsou při chůzi a pro `ui=0` skryté.
 - Kolečko a tlačítka přiblížení používají společné tlumení v čase a stejnou kontrolu kolizí jako dotyk. Při výběru předvolby se předchozí pohyb zahodí. Dotyk, stisk tlačítka myši nebo kolečko během přeletu vrátí ovládání uživateli v aktuálním místě. Při `prefers-reduced-motion: reduce` jsou přechody okamžité.
 - Přepínače vrstev: popisky, hranice parcel (z base.json), rozhledy, vlečné křivky a sítě (`zone`), auta a lidé.
 - Panel varianty: `meta.title`, `meta.summary`, `meta.stats` (tabulka), `meta.notes`.
@@ -153,7 +155,7 @@ Plochy (`surface`) musí sledovat terén: rozdělit na síť ~0,5 m a výšku br
 - Patička: „Neoficiální vizualizace pro diskusi. Podklady © ČÚZK (ortofoto, DMR 5G, DMP 1G, RÚIAN), CC BY 4.0.
   Varianta A převzata z architektonické studie (12/2026) orientačně.“
 - **Automatizace (pro screenshoty):** URL parametry `?v=0|A|B|C&cam=<id>&ui=0&q=high|low`;
-  `window.__app = { ready, setVariant(v), setCompare(on, split, pair), setCamera(id), look(pos[3], target[3], fov), setLayer(name,on) }`;
+  `window.__app = { ready, setVariant(v), setCamera(id), look(pos[3], target[3], fov), setLayer(name,on) }`;
   `window.__ready = true` až po načtení všech dat a ~10 vykreslených snímcích. Chyby do `console.error`.
 - **Kamera a kolize (`js/camguard.js`, jádro).** Kamera se nedostane pod terén, do budov ani skrz pevné prvky:
   - Terén: `getH()` je přesně vykreslená síť (ověřeno raycastem proti všem LOD, rozdíl pod 1e-9 m), výška nad zemí se měří z ní.
@@ -162,7 +164,7 @@ Plochy (`surface`) musí sledovat terén: rozdělit na síť ~0,5 m a výšku br
     a lidé (jen se zapnutou vrstvou „Auta a lidé“), kmeny stromů včetně hromadných `trees` (u modřínu i pásmo pahýlů pod
     korunou), kůly nové výsadby, sloupy s ramenem svítidla VO, značky (sloupek se štíty) a vybavení podle `type` (branka
     včetně sítě za sloupky). Koruny stromů a keře se neřeší, kamera jimi projde. Každé těleso ví, ve kterém stavu je vidět
-    (`remove`, `clear`, prvky variant); v porovnání platí tělesa obou vybraných variant.
+    (`remove`, `clear`, prvky variant).
   - Orbit: kamera je nejníž 1,2 m nad terénem a nejblíž 0,45 m od tělesa. Zoom (kolečko, pinch) se po přímce zastaví; otáčení
     u země kameru zvedne po kouli kolem cíle (vzdálenost se nemění); o tělesa kamera klouže. Posun vede cíl i kameru po terénu,
     cíl zůstává na povrchu (výška cíle z předvolby plynule klesá k nule). Sklon nejvýš 88° od svislice; předvolba z očí smí
@@ -185,7 +187,7 @@ Plochy (`surface`) musí sledovat terén: rozdělit na síť ~0,5 m a výšku br
     `solids`). Chodec dostává svět přes `walk.setWorld(collision, stav)` (dřív `setBlockers` s půdorysy budov).
   - Nový druh pevného prvku (`kind`, typ `equipment`) potřebuje tvar v `js/camguard.js` (tabulka `EQUIP`), jinak jím kamera projde.
 
-Porovnání přijímá `cmp=AB`, `cmp=AC` a `cmp=BC`. Hodnota `cmp=1` je původní odkaz na A/B. Předvolba kamery v datech `meta.cameras[id]` může kromě `pos`, `target` a `fov` obsahovat i odpovídající objekt `portrait` pro úzké obrazovky. Dvojice A/C a B/C používají společné pohledy zvolené podle vzájemné polohy obou parkovišť. Popisek s `layer: "detail"` se na telefonu z výšky skryje.
+Předvolba kamery v datech `meta.cameras[id]` může kromě `pos`, `target` a `fov` obsahovat i odpovídající objekt `portrait` pro úzké obrazovky. Popisek s `layer: "detail"` se na telefonu z výšky skryje.
 
 ## Ověřování
 

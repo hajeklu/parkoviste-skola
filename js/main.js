@@ -8,8 +8,7 @@ import { createTerrain, getH } from './terrain.js';
 import { createGrass } from './grass.js';
 import { loadScene, prefetchScene, warmSurfaceMaterials } from './loader.js';
 import { initUI, LabelLayer } from './ui.js';
-import { VARIANTS, PAIRS } from './variants.js';
-import { createCompare } from './compare.js';
+import { VARIANTS } from './variants.js';
 import { createNavigation } from './navigation.js';
 import { createWalk } from './walk.js';
 import { createCollisionWorld, createCamGuard, ORBIT_MIN_H } from './camguard.js';
@@ -72,7 +71,7 @@ const r2 = (a) => a.map((v) => Math.round(v * 100) / 100);
 // 1. data varianty meta.cameras[id] = { pos, target, fov } (lokální souřadnice jako __app.look),
 // 2. byVariant v předvolbě (jádro), 3. dynamický výpočet z prvků varianty, 4. pevná předvolba.
 const PRESETS = {
-  // od jihu přes louku: průčelí školy, hřiště, obě místa pro parkoviště, předprostor a přechod
+  // od jihu přes louku: průčelí školy, hřiště, obě místa pro parkoviště a předprostor
   ptaci: {
     label: 'Ptačí pohled', pos: R(-10, -45, 48), target: R(18, 16, 0), fov: 45,
     // na výšku (mobil): podél osy silnice od JZ, škola a obě místa pro parkoviště vyplní obraz
@@ -89,14 +88,10 @@ const PRESETS = {
     const p = road(73.7, 0.85);
     return { label: 'Řidič od Dolní Řasnice', pos: [...p, 1.2], target: [...fwd(p, [-RD[0], -RD[1]], 60), 1.0], fov: 55, eye: true };
   })(),
-  // dítě na hraně chodníku u přechodu, dívá se přes vozovku (ve variantě s přechodem se poloha bere z jeho
-  // značení; dnes přechod není, děti přecházejí v ústí vstupní cesty)
-  prechod: {
-    label: 'Z přechodu (dítě)', pos: R(S_DOOR, 3.4, 1.2), target: R(S_DOOR + 3, -9, 0.3), fov: 64, eye: true, dynamic: 'crossing',
-    // v porovnání A/B: z protější krajnice mezi oběma přechody (A ~4 m vlevo, B ~4 m vpravo od osy vstupu)
-    byVariant: { cmp: { pos: R(24.6, -8.8, 1.2), target: R(24.6, 6, 0.6), fov: 68 } },
-  },
-  // pohled na vstup do školy z protější krajnice: vozovka, přechod, předprostor, branka a dveře
+  // dítě na hraně chodníku v ústí vstupní cesty, dívá se přes vozovku (přechod žádná varianta nemá,
+  // obec ho zatím neplánuje; id 'prechod' zůstává kvůli starým odkazům)
+  prechod: { label: 'Dítě u silnice', pos: R(S_DOOR, 3.4, 1.2), target: R(S_DOOR + 3, -9, 0.3), fov: 64, eye: true },
+  // pohled na vstup do školy z protější krajnice: vozovka, předprostor, branka a dveře
   vchod: { label: 'Vstup do školy', pos: R(35, -5.6, 1.65), target: R(S_DOOR, 12.5, 1.6), fov: 58, eye: true },
   // ze severozápadní strany hřiště směrem k parkovišti varianty; parkoviště B je za budovou školy
   // a z hřiště ho vidět není, pohled proto míří na budovu, za kterou leží (popisek je ztlumený)
@@ -184,9 +179,9 @@ const AREA_C = toWorld(12, 6, 0), AREA_R = 170;
 }
 
 // Kolize kamery s terénem a pevnými prvky (js/camguard.js): obaluje controls.update(), tělesa se doplní
-// po načtení dat. Stav pro viditelnost těles: varianta (v porovnání obě vybrané varianty) a vrstva aut a lidí.
+// po načtení dat. Stav pro viditelnost těles: varianta a vrstva aut a lidí.
 const collision = createCollisionWorld({ getH });
-const camState = () => ({ v: (compare && compare.active) ? compare.pair : (app ? app.variant : '0'), life: !!(app && app.layers.life) });
+const camState = () => ({ v: app ? app.variant : '0', life: !!(app && app.layers.life) });
 const guard = createCamGuard({ camera, controls, world: collision, getH, state: camState });
 
 let dirty = 3;
@@ -280,8 +275,6 @@ function applyViewOffset() {
   // před startem a bez rozhraní hned, jinak plynule
   if (!app.ready || !showUI) { viewOff.p = viewOff.tp; viewOff.q = viewOff.tq; }
   setProjection(w, h);
-  // porovnání: dělicí čára nesmí zůstat pod panelem (otočení telefonu, rozbalení panelu)
-  if (app.layoutCompare) app.layoutCompare(true);
   requestRender();
 }
 function setProjection(w, h) {
@@ -305,32 +298,16 @@ function stepViewOffset(dt) {
 }
 
 // ---------- vykreslení ----------
-function renderScene(scissor) {
+function renderScene() {
   if (quality === 'high' && sceneRT) {
-    if (scissor) {
-      sceneRT.scissor.set(scissor.x * pixelRatio, 0, scissor.w * pixelRatio, sceneRT.height);
-      sceneRT.scissorTest = true;
-    } else {
-      sceneRT.scissorTest = false;
-    }
     renderer.setRenderTarget(sceneRT);
     renderer.clear();
     renderer.render(scene, camera);
     gtao.render(renderer, postRT, sceneRT);
-    if (scissor) {
-      renderer.setScissor(scissor.x, 0, scissor.w, canvas.clientHeight);
-      renderer.setScissorTest(true);
-    }
     outputPass.render(renderer, null, postRT);
-    renderer.setScissorTest(false);
   } else {
     renderer.setRenderTarget(null);
-    if (scissor) {
-      renderer.setScissor(scissor.x, 0, scissor.w, canvas.clientHeight);
-      renderer.setScissorTest(true);
-    }
     renderer.render(scene, camera);
-    renderer.setScissorTest(false);
   }
 }
 
@@ -410,7 +387,6 @@ const app = {
   setCamera: () => {},
   look: () => {},
   setLayer: () => {},
-  setCompare: () => {},
   setQuality: () => {},
   setEye: () => {},
   fps: 0,
@@ -423,17 +399,17 @@ const app = {
 };
 window.__app = app;
 
-// Stav (varianta, pohled, porovnání) do adresy, aby šel poslat odkaz „B od vchodu“. Sám nepřidává
-// ui= ani q= (patří zařízení, ne sdílenému pohledu); ostatní parametry z odkazu nechává. Až po startu.
+// Stav (varianta, pohled) do adresy, aby šel poslat odkaz „B od vchodu“. Sám nepřidává ui= ani q=
+// (patří zařízení, ne sdílenému pohledu); ostatní parametry z odkazu nechává. Až po startu. Zrušené
+// porovnání (cmp=, split=) ze starých odkazů smaže.
 function syncURL() {
   try { if (!finished || !showUI || !window.history || !history.replaceState) return; } catch (e) { return; }
   const q = new URLSearchParams(location.search);
   const put = (k, v) => (v ? q.set(k, v) : q.delete(k));
   put('v', app.variant && app.variant !== '0' ? app.variant : '');
   put('cam', app.camId && app.camId !== 'ptaci' ? app.camId : '');
-  const cmpOn = !!(compare && compare.active);
-  put('cmp', cmpOn ? (compare.pair === 'AB' ? '1' : compare.pair) : '');
-  if (!cmpOn) q.delete('split');
+  q.delete('cmp');
+  q.delete('split');
   const qs = q.toString();
   const url = location.pathname + (qs ? '?' + qs : '') + location.hash;
   if (url !== location.pathname + location.search + location.hash) {
@@ -562,25 +538,6 @@ app.camGuard = guard;
 app.collision = collision;
 walk.setWorld(collision, camState);
 
-// Přechod varianty (značení zebra): dítě stojí 0,6 m za jeho koncem na straně školy a dívá se přes
-// vozovku, mírně doleva (k Dolní Řasnici), odkud jedou auta v bližším pruhu; zebra je v dolní části záběru.
-function crossingPreset(p, v) {
-  const d = VARIANTS.includes(v) ? app.data && app.data[v] : null;
-  const z = d && (d.features || []).find((f) => f && f.kind === 'marking' && f.type === 'zebra' && Array.isArray(f.line) && f.line.length >= 2);
-  if (!z) return null;
-  const a = z.line[0], b = z.line[z.line.length - 1];
-  const off = (q) => (q[0] - 9.97) * RN[0] + (q[1] + 11.48) * RN[1];
-  const [near, far] = off(a) > off(b) ? [a, b] : [b, a];        // near = strana školy (SZ)
-  const L = Math.hypot(far[0] - near[0], far[1] - near[1]) || 1;
-  const u = [(far[0] - near[0]) / L, (far[1] - near[1]) / L];
-  // u zebry v datech bývají lidé; dítě proto stojí u jejího okraje blíž k Dolní Řasnici, ne přímo za nimi
-  const w = Number.isFinite(z.width) ? z.width : 3;
-  const side = Math.max(0, w / 2 - 0.3);
-  const pos = fwd(fwd(near, u, -0.8), RD, side);
-  const t = fwd(fwd(far, u, 5), RD, side * 0.5 + 1);
-  return { ...p, pos: [...r2(pos), 1.2], target: [...r2(t), 0.3], fov: 66 };
-}
-
 // Parkoviště varianty: šikmý pohled od jihozápadu (nad otevřeným dvorem sousedního
 // pozemku) podél silnice na těžiště stání; od silnice ho zakrývá stromořadí.
 function parkingPreset(p, v) {
@@ -599,30 +556,11 @@ function parkingPreset(p, v) {
 }
 
 const isXY = (a) => Array.isArray(a) && a.length >= 2 && a.slice(0, 3).every((q) => Number.isFinite(q));
-// V porovnání je kamera společná: bere se byVariant.cmp, jinak neutrální předvolba současného stavu,
-// která ukazuje obě místa.
-const camVariant = () => ((compare && compare.active) ? 'cmp' : app.variant);
 
 // Kamera `id` pro variantu v: data varianty → byVariant → dynamická → pevná (viz PRESETS).
-function resolvePreset(id, v = camVariant()) {
+function resolvePreset(id, v = app.variant) {
   const p = PRESETS[id];
   if (!p || p.walk) return p || null;
-  if (v === 'cmp') {
-    // C je vpravo za stromy. V obou dvojicích míříme mezi parkoviště.
-    if (compare?.pair.includes('C') && ['ptaci', 'parkoviste', 'plan'].includes(id)) {
-      const close = compare.pair === 'BC';
-      const [s, off] = close ? [50, 16] : [32, 16];
-      const plan = id === 'plan';
-      const portrait = viewAspect() < 0.8;
-      const pos = plan ? R(s, off - .05, close ? 94 : 127)
-        : R(s - 4, close ? -28 : -45, close ? 61 : 83);
-      const fov = portrait ? (close ? 68 : 82) : (plan ? 43 : 51);
-      return { ...p, pos, target: R(s, off, 0), fov,
-        fit: !portrait, src: 'core-compare' };
-    }
-    if (p.byVariant && p.byVariant.cmp) return { ...p, ...p.byVariant.cmp, src: 'core-compare' };
-    v = '0';
-  }
   const d = v === '0' ? app.data && app.data.site : app.data && app.data[v];
   const def = d?.meta?.cameras?.[id];
   const portrait = def?.portrait && viewAspect() < .8;
@@ -636,7 +574,7 @@ function resolvePreset(id, v = camVariant()) {
     };
   }
   if (p.byVariant && p.byVariant[v]) return { ...p, ...p.byVariant[v], src: 'core-variant' };
-  const dyn = (p.dynamic === 'crossing' && crossingPreset(p, v)) || (p.dynamic === 'parking' && parkingPreset(p, v));
+  const dyn = p.dynamic === 'parking' && parkingPreset(p, v);
   if (dyn) return { ...dyn, src: 'dynamic' };
   if (p.portrait && viewAspect() < 0.8) return { ...p, ...p.portrait, src: 'portrait' };
   return { ...p, src: 'preset' };
@@ -682,7 +620,7 @@ app.setCamera = (id, opts = {}) => {
   return true;
 };
 
-// Po změně varianty (nebo zapnutí porovnání) přeletět na předvolbu nové varianty, pokud s kamerou
+// Po změně varianty přeletět na předvolbu nové varianty, pokud s kamerou
 // uživatel mezitím nehýbal a předvolba se pro novou variantu liší.
 app.refreshCamera = () => {
   if (!app.camId || camTouched || walk.active) return false;
@@ -714,7 +652,6 @@ app.setEye = (h) => { walk.setEye(h); requestRender(); };
 const clock = new THREE.Timer();
 let frames = 0;
 let fpsAcc = 0, fpsN = 0;
-let compare = null;
 let labels = null;
 let lastNear = -1;
 const tmpV = new THREE.Vector3();
@@ -781,12 +718,8 @@ function frame() {
   clampCamera();
   updateClipping();
   const t0 = performance.now();
-  if (compare && compare.active) {
-    compare.render((v, scissor) => { app.applyVariant(v); renderScene(scissor); });
-  } else {
-    renderScene(null);
-  }
-  if (labels) labels.update(scene, camera, compare && compare.active ? compare.labelMode() : null, { variant: app.variant, height: app.camHeight, block: app.panelRect, tools: app.toolsRect });
+  renderScene();
+  if (labels) labels.update(scene, camera, { variant: app.variant, height: app.camHeight, block: app.panelRect, tools: app.toolsRect });
   const ms = performance.now() - t0;
   fpsAcc += dt; fpsN++;
   if (fpsAcc > 1) { app.fps = Math.round(fpsN / fpsAcc); fpsAcc = 0; fpsN = 0; }
@@ -799,13 +732,13 @@ function frame() {
 app.bench = (n = 30) => {
   const gl = renderer.getContext();
   const px = new Uint8Array(4);
-  renderScene(null);
+  renderScene();
   gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
   const t0 = performance.now();
   for (let i = 0; i < n; i++) {
     camera.position.x += 0.001 * (i % 2 ? 1 : -1);
     camera.updateMatrixWorld();
-    renderScene(null);
+    renderScene();
   }
   gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
   const ms = (performance.now() - t0) / n;
@@ -813,7 +746,7 @@ app.bench = (n = 30) => {
   const auto = renderer.info.autoReset;
   renderer.info.autoReset = false;
   renderer.info.reset();
-  renderScene(null);
+  renderScene();
   const calls = renderer.info.render.calls, triangles = renderer.info.render.triangles;
   renderer.info.autoReset = auto;
   return { ms: Math.round(ms * 10) / 10, fps: Math.round(1000 / ms), calls, triangles, w: canvas.width, h: canvas.height, quality, grass: !!(app.grass && app.grass.mesh.visible) };
@@ -891,7 +824,7 @@ function autoQualityTest() {
 // obnoví a textury znovu nahraje samo; stránka ale kreslí jen na vyžádání, takže po obnově je potřeba překreslit.
 // Obsah vykreslený jednou při startu je ale pryč: oblohu (odrazy, opar) umí jádro vykreslit znovu (sky.restore),
 // atlas vzdálených stromů (builders, render target) ne – bez něj by zmizel les v pozadí. Když ve scéně takový
-// obsah je, stránka se znovu načte a vrátí se do stejného stavu (varianta, porovnání a pohled jsou v adrese,
+// obsah je, stránka se znovu načte a vrátí se do stejného stavu (varianta a pohled jsou v adrese,
 // poloha kamery a vrstvy se předají přes sessionStorage, viz restoreAfterReload).
 let ctxLost = false;
 const RKEY = 'parkoviste-skola:restore';
@@ -978,8 +911,6 @@ async function start() {
   prefetchScene({ dataDir, stub });
   labels = new LabelLayer(document.getElementById('labels'));
   app.labels = labels;
-  compare = createCompare(app, document.getElementById('viewport'));
-  app.compare = compare;
   navigation = createNavigation(app, canvas, {
     flyTo, interruptFlight, inFlight: () => !!flight, reducedMotion,
     area: AREA_C, radius: AREA_R,
@@ -1101,8 +1032,6 @@ function finish(fromWatchdog = false) {
   try {
     const v0 = P.get('v');
     app.setVariant(VARIANTS.includes(v0) ? v0 : '0');
-    const pair = P.get('cmp') === '1' ? 'AB' : P.get('cmp');
-    if (PAIRS.includes(pair)) app.setCompare(true, parseFloat(P.get('split')) || undefined, pair);
     const startCam = PRESETS[P.get('cam')] ? P.get('cam') : 'ptaci';
     app.setCamera(startCam, { instant: true });
     restoreAfterReload();

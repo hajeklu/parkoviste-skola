@@ -5,23 +5,24 @@ Neoficiální 3D vizualizace pro diskusi v obci. Ukazuje čtyři stavy prostoru 
 - **Současný stav:** škola, ploty, silnice III/2911, stromy a okolní domy podle leteckých a výškových dat ČÚZK.
 - **Varianta A, studie (12/2026):**
   - 7 stání pro zaměstnance na trávníku západně od školy;
-  - 2 stání K+R a nový přechod;
+  - 2 stání K+R;
   - zábradlí a elektrická brána.
 
   Do 3D je převzatá orientačně podle výkresů studie.
 - **Varianta B, alternativní návrh k diskusi:**
   - parkoviště u stávajícího východního sjezdu, dál od sportovního hřiště;
   - záliv K+R na straně školy;
-  - osvětlený přechod mimo osu vstupu;
   - žádné kácení stromů.
 
   Není to projekt. Rizika a co je potřeba ověřit (pozemky, souhlasy správce silnice a policie, sítě) jsou v poznámkách varianty.
 
 - **[Varianta C, parkoviště za lípou](https://hajeklu.github.io/parkoviste-skola/?v=C&cam=parkoviste)** má jednosměrný průjezd. Z vedlejší silnice se vjíždí po opraveném začátku prašné cesty. Za lípou je šest běžných stání a jedno vyhrazené. Auta vyjíždějí podél plotu školky na silnici před školou. Pěší jdou k brance po chodníku, dvě stání K+R jsou přímo u školy. Návrh zachovává všechny stromy. Je nutné ověřit kořeny lípy, rozhled při výjezdu, právo průjezdu a přístup k navazující cestě.
 
-[Otevřít vizualizaci](https://hajeklu.github.io/parkoviste-skola/) · [Porovnat A/C](https://hajeklu.github.io/parkoviste-skola/?v=C&cmp=AC) · [Porovnat B/C](https://hajeklu.github.io/parkoviste-skola/?v=C&cmp=BC)
+Přechod pro chodce žádná varianta neukazuje, obec ho zatím neplánuje. Studie A ho navrhuje, ve vizualizaci je vynechaný.
 
-Stránka umí přepínat varianty, porovnat libovolnou dvojici návrhů na rozdělené obrazovce, nabízí předem nastavené pohledy (ptačí, od Frýdlantu, od Dolní Řasnice, přechod, vchod, hřiště, parkoviště, chodec) a srovnávací tabulku čísel.
+[Otevřít vizualizaci](https://hajeklu.github.io/parkoviste-skola/)
+
+Stránka přepíná varianty velkými tlačítky Dnes / A / B / C, nabízí předem nastavené pohledy (ptačí, od Frýdlantu, od Dolní Řasnice, dítě u silnice, vchod, hřiště, parkoviště, chodec) a srovnávací tabulku čísel.
 
 ## Ovládání kamery
 
@@ -43,7 +44,7 @@ Pak otevřete `http://localhost:8000/`. Parametry v URL:
 
 - `v=0|A|B|C`: zobrazená varianta;
 - `cam=ptaci|plan|frydlant|rasnice|prechod|vchod|hriste|parkoviste|chodec`: výchozí pohled;
-- `cmp=AB|AC|BC` vybere dvojici pro porovnání. Původní `cmp=1` dál zobrazí A/B.
+- starší odkazy s `cmp=` (porovnání na rozdělené obrazovce, zrušené 12/2026) otevřou jen variantu z `v=`;
 - `q=low|high`: kvalita vykreslení;
 - `ui=0`: skryté ovládání.
 
