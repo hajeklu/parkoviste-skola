@@ -31,7 +31,7 @@ data/terrain.json   LOD terénu (hotovo)
 data/site.json      současný stav (site)
 data/variantA.json  varianta A podle studie (variantA)
 data/variantB.json  varianta B, parkoviště u východního sjezdu
-data/variantC.json  varianta C, parkoviště na louce naproti škole
+data/variantC.json  varianta C, jednosměrný průjezd za lípou
 js/variants.js      pořadí stavů, dvojice k porovnání a krátké názvy
 assets/             ortofoto a DEM (hotovo); případné další generované textury
 tools/              python skripty (prepare_base.py, georef.py, shot.py …)
@@ -137,7 +137,7 @@ Plochy (`surface`) musí sledovat terén: rozdělit na síť ~0,5 m a výšku br
 
 ## Aplikace (jádro)
 
-- Přepínač: **Dnes | A – studie | B – u školy | C – naproti**. Dvojice **A/B, A/C a B/C** lze porovnat
+- Přepínač: **Dnes | A – studie | B – u školy | C – za lípou**. Dvojice **A/B, A/C a B/C** lze porovnat
   na rozdělené obrazovce se šoupátkem.
 - Kamery (předvolby): ptačí pohled, shora (plán), řidič od Frýdlantu, řidič od Dolní Řasnice, z přechodu,
   od vchodu do školy, ze sportovního hřiště směrem k parkovišti, chodec (WASD/šipky, výška oka 1,2 m dítě / 1,7 m dospělý).

@@ -529,16 +529,15 @@ function resolvePreset(id, v = camVariant()) {
   const p = PRESETS[id];
   if (!p || p.walk) return p || null;
   if (v === 'cmp') {
-    // Každé parkoviště patří na svou stranu dělicí čáry. Na B a C je proto
-    // nejlepší pohled podél silnice od Frýdlantu, na A a C z louky.
+    // C je vpravo za stromy. V obou dvojicích míříme mezi parkoviště.
     if (compare?.pair.includes('C') && ['ptaci', 'parkoviste', 'plan'].includes(id)) {
-      const along = compare.pair === 'BC';
-      const [s, off] = along ? [33, -3] : [17, 1];
+      const close = compare.pair === 'BC';
+      const [s, off] = close ? [50, 16] : [32, 16];
       const plan = id === 'plan';
-      const pos = plan ? R(s - (along ? .05 : 0), off - (along ? 0 : .05), 114)
-        : along ? R(-40, -26, 55) : R(-3, -67, 61);
       const portrait = viewAspect() < 0.8;
-      const fov = portrait ? (along ? 62 : 71) : (plan ? 40 : 46);
+      const pos = plan ? R(s, off - .05, close ? 94 : 127)
+        : R(s - 4, close ? -28 : -45, close ? 61 : 83);
+      const fov = portrait ? (close ? 68 : 82) : (plan ? 43 : 51);
       return { ...p, pos, target: R(s, off, 0), fov,
         fit: !portrait, src: 'core-compare' };
     }

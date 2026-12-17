@@ -17,7 +17,7 @@ Neoficiální 3D vizualizace pro diskusi v obci. Ukazuje čtyři stavy prostoru 
 
   Není to projekt. Rizika a co je potřeba ověřit (pozemky, souhlasy správce silnice a policie, sítě) jsou v poznámkách varianty.
 
-- **[Varianta C, parkoviště naproti škole](https://hajeklu.github.io/parkoviste-skola/?v=C)** zachovává lípu i všechny ostatní stromy. Sedm stání pro zaměstnance je na louce 238/1, dvě krátkodobá stání K+R u školy. Od čel zaparkovaných vozů vede samostatný chodník k osvětlenému přechodu. Oproti ostatním variantám návrh potřebuje více zpevněné plochy. Předpokládá dohodu o pozemku a prověření přechodu i nového sjezdu.
+- **[Varianta C, parkoviště za lípou](https://hajeklu.github.io/parkoviste-skola/?v=C&cam=parkoviste)** má jednosměrný průjezd. Z vedlejší silnice se vjíždí po opraveném začátku prašné cesty. Za lípou je šest běžných stání a jedno vyhrazené. Auta vyjíždějí podél plotu školky na silnici před školou. Pěší jdou k brance po chodníku, dvě stání K+R jsou přímo u školy. Návrh zachovává všechny stromy. Je nutné ověřit kořeny lípy, rozhled při výjezdu, právo průjezdu a přístup k navazující cestě.
 
 [Otevřít vizualizaci](https://hajeklu.github.io/parkoviste-skola/) · [Porovnat A/C](https://hajeklu.github.io/parkoviste-skola/?v=C&cmp=AC) · [Porovnat B/C](https://hajeklu.github.io/parkoviste-skola/?v=C&cmp=BC)
 
@@ -55,7 +55,7 @@ Souřadnice: S-JTSK (EPSG:5514) posunuté do lokálního počátku E −680 750,
 
 ## Kontrola varianty C
 
-`python3 -I tools/varC_build.py` s knihovnou Shapely 2 znovu sestaví `data/variantC.json`. Skript přebírá vybrané společné prvky z B, počítá plochy a odstupy a kontroluje polohu stání vůči parcele, stromům a budovám. Oranžová plocha ve vrstvě rozhledů ukazuje modelové otočení osobního auta v zalomení uličky. Výpočty nenahrazují dopravní ani arboristický posudek.
+`python3 -I tools/varC_build.py` s knihovnou Shapely 2 znovu sestaví `data/variantC.json`. Skript přebírá vybrané společné prvky z B, počítá plochy a odstupy a kontroluje polohu stání vůči parcele, stromům a budovám. Oranžová plocha ve vrstvě rozhledů ukazuje modelový průjezd osobního auta od odbočky na prašnou cestu po výjezd u školy. Výpočty nenahrazují dopravní ani arboristický posudek.
 
 ## Zdroje a licence podkladů
 

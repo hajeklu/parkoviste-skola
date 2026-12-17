@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { STATES, PAIRS, SHORT } from './variants.js';
 
-const VAR_NAMES = { '0': 'Současný stav', A: 'Varianta A – studie (12/2026)', B: 'Varianta B – u školy', C: 'Varianta C – naproti škole' };
+const VAR_NAMES = { '0': 'Současný stav', A: 'Varianta A – studie (12/2026)', B: 'Varianta B – u školy', C: 'Varianta C – za lípou' };
 const LAYER_NAMES = {
   labels: 'Popisky',
   parcels: 'Hranice parcel',
@@ -20,7 +20,7 @@ const STAT_KEYS = [
 const DEFAULT_META = {
   '0': { title: 'Současný stav', summary: 'Stávající uspořádání před školou: silnice III/2911, oplocení školy, vchod a zahrada.' },
   A: { title: 'Varianta A – studie', summary: 'Data varianty zatím nejsou k dispozici.' },
-  C: { title: 'Varianta C – naproti škole', summary: 'Data varianty zatím nejsou k dispozici.' },
+  C: { title: 'Varianta C – za lípou', summary: 'Data varianty zatím nejsou k dispozici.' },
   B: { title: 'Varianta B – alternativní návrh', summary: 'Data varianty zatím nejsou k dispozici.' },
 };
 
@@ -478,10 +478,10 @@ export function initUI(app, { show = true } = {}) {
 // popisků současného stavu, přednost mají popisky aktivní varianty.
 const KEY_SITE = /ZŠ Krásný Les|Sportovní hřiště|Dětské hřiště|Frýdlant|Řasnice/;
 // parcely, kterých se návrhy týkají (tabulka „Dotčené pozemky“): jejich čísla neustupují ostatním
-const KEY_PARCELS = new Set(['st. 285', '235/2', '235/3', '2180/1', '238/1']);
+const KEY_PARCELS = new Set(['st. 285', '235/2', '235/3', '2180/1', '237/2', '2189/5', '2479']);
 // popisky variant, o kterých se mezi návrhy rozhoduje (přechod, K+R, zásobování, vjezd): mají přednost před
 // ostatními popisky varianty, aby je na telefonu nevytlačily drobnosti; vedlejší (vánoční strom, přesazená zeleň) ustoupí
-const KEY_VARIANT = /přechod|lípa|K\+R|zásobování|\bvjezd\b/i;
+const KEY_VARIANT = /přechod|lípa|K\+R|zásobování|vjezd|výjezd/i;
 const MINOR_VARIANT = /vánoční|přesazen|rododendron/i;
 const PARK_PRIO = -0.5;          // popisek parkoviště varianty (v porovnání smí přes dělicí čáru, zalomí se)
 const OCC_INTERVAL = 240;        // ms mezi přepočty zákrytu při pohybu kamery
