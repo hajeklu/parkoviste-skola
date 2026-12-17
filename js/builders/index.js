@@ -44,11 +44,15 @@ export function buildFeature(feature, ctx) {
   return obj;
 }
 
-export function buildLayer(features, ctx) {
+// Asynchronní: velká vrstva se staví i několik sekund (první použití materiálu generuje textury), proto po prvcích
+// volá ctx.onFeature() a čeká na ctx.yieldIfBusy(), aby jádro mohlo překreslit ukazatel průběhu.
+export async function buildLayer(features, ctx) {
   if (ctx) state.ctx = ctx;
   const group = new THREE.Group();
   group.userData.layerGroup = true;
   const list = features || [];
+  const onFeature = ctx && typeof ctx.onFeature === 'function' ? ctx.onFeature : null;
+  const yieldIfBusy = ctx && typeof ctx.yieldIfBusy === 'function' ? ctx.yieldIfBusy : null;
   // auta instancovaně (zástupné objekty drží id; visible=false / odebrání skryje instanci)
   const cars = list.filter(f => f.kind === 'car' && f.pos && f.status !== 'related');
   const carSet = new Set();
@@ -60,6 +64,7 @@ export function buildLayer(features, ctx) {
       group.add(cg);
       for (const p of proxies) group.add(p);
       cars.forEach(c => carSet.add(c));
+      if (onFeature) for (let i = 0; i < cars.length; i++) onFeature();
     } catch (e) { console.error('Chyba instancování aut', e); }
   }
   const built = new Map(); // prvek -> kořenový objekt
@@ -67,6 +72,8 @@ export function buildLayer(features, ctx) {
     if (carSet.has(f)) continue;
     const o = buildFeature(f);
     if (o) { group.add(o); built.set(f, o); }
+    if (onFeature) onFeature();
+    if (yieldIfBusy) { await yieldIfBusy(); state.ctx = ctx; }
   }
   // kabely venkovního vedení mezi sloupy (equipment „pole“ s wires_to)
   try { addPoleWires(list, built, ctx); }

@@ -374,8 +374,21 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .load-card { width: min(380px, calc(100% - 48px)); text-align: center; }
 .load-title { font-size: 22px; font-weight: 700; letter-spacing: -0.01em; color: var(--ink); }
 .load-sub { color: var(--ink-2); margin-top: 2px; }
-.bar { height: 4px; border-radius: 999px; background: rgba(23, 34, 43, 0.12); margin: 22px 0 10px; overflow: hidden; }
+.bar { position: relative; height: 4px; border-radius: 999px; background: rgba(23, 34, 43, 0.12); margin: 22px 0 10px; overflow: hidden; }
 .bar > span { display: block; height: 100%; width: 0; background: var(--accent); border-radius: inherit; transition: width .25s ease; }
+/* Lesk běžící po liště: animace transformace běží mimo hlavní vlákno, takže je vidět, že stránka žije,
+   i když prohlížeč zrovna chvíli staví scénu nebo překládá grafiku. */
+.bar::after {
+  content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 35%;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0));
+  transform: translateX(-100%); animation: bar-shine 1.5s ease-in-out infinite; will-change: transform;
+}
+@keyframes bar-shine { to { transform: translateX(300%); } }
+@media (prefers-reduced-motion: reduce) {
+  .bar::after { width: 100%; transform: none; animation: bar-pulse 2s ease-in-out infinite alternate; will-change: opacity; }
+  @keyframes bar-pulse { from { opacity: 0.1; } to { opacity: 0.6; } }
+}
+#loading.done .bar::after { animation: none; }
 .load-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; text-align: left; }
 .status { font-size: 12.5px; color: var(--ink-2); min-height: 18px; }
 .pct { font-size: 12.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; flex: none; }

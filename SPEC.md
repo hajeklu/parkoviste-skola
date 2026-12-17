@@ -128,9 +128,13 @@ Výchozí `offset`: vozovky 0.01, parkoviště 0.02, chodníky 0.14 (12 cm nad v
 // js/builders/index.js
 export async function initBuilders(ctx)            // jednou: materiály, sdílené geometrie
 export function buildFeature(feature, ctx)          // vrací THREE.Object3D (nebo null) pro jeden prvek
-export function buildLayer(features, ctx)           // vrací THREE.Group; instancuje stromy, auta apod.
-// ctx = { THREE, getH(x,y), scene, renderer, quality: 'high'|'low', sun: THREE.Vector3 (směr ke slunci), loadTexture(url) }
+export async function buildLayer(features, ctx)     // Promise<THREE.Group>; instancuje stromy, auta apod.
+// ctx = { THREE, getH(x,y), scene, renderer, quality: 'high'|'low', sun: THREE.Vector3 (směr ke slunci), loadTexture(url),
+//         onFeature(), yieldIfBusy() }   // poslední dvě jen při načítání: počítadlo prvků a pauza na překreslení
 ```
+`buildLayer` je asynchronní: po každém prvku zavolá `ctx.onFeature()` a počká na `ctx.yieldIfBusy()`, která po ~120 ms
+práce pustí prohlížeč překreslit ukazatel průběhu. Jádro hotové skupiny hned předává k překladu shaderů na pozadí
+(`renderer.compile`, s `KHR_parallel_shader_compile` souběžně se stavbou dalších skupin).
 Každý objekt: `castShadow`/`receiveShadow` nastavené rozumně, `userData.id = feature.id`, `userData.kind`.
 `zone` a `label` vracejí objekty s `userData.overlay = 'zones' | 'labels'` (jádro je přepíná).
 Plochy (`surface`) musí sledovat terén: rozdělit na síť ~0,5 m a výšku brát z `getH` + `offset`; boky desky viditelné.

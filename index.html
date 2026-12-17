@@ -19,6 +19,10 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/style.css">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <!-- jádro three.js je až ve třetí úrovni importů: stahovat ho hned, souběžně s ostatními moduly -->
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.core.js" crossorigin>
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js" crossorigin>
+  <link rel="modulepreload" href="js/materials.js">
   <script type="importmap">
   {
     "imports": {
@@ -87,7 +91,7 @@
         <div class="load-sub">3D vizualizace návrhů k diskusi</div>
         <div class="bar" role="progressbar" aria-label="Průběh načítání" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
         <div class="load-row"><span class="status">Načítám…</span><span class="pct">0 %</span></div>
-        <div class="load-note">Stahuje se 5–7&nbsp;MB (terén, ortofoto a&nbsp;model okolí).</div>
+        <div class="load-note">Stahuje se asi 3–5&nbsp;MB (terén, ortofoto a&nbsp;model okolí). První návštěva trvá déle, prohlížeč připravuje 3D grafiku.</div>
       </div>
     </div>
     <noscript><div class="noscript">Vizualizace potřebuje zapnutý JavaScript a prohlížeč s podporou WebGL 2.</div></noscript>
@@ -153,11 +157,18 @@
         fail('Tento prohlížeč je pro 3D zobrazení příliš starý. Je potřeba iOS / Safari 16.4 nebo novější, případně aktuální Chrome, Firefox či Edge.');
         return;
       }
-      // Když se nenačte knihovna three.js (např. blokovaný jsDelivr), ukaž srozumitelnou zprávu.
+      // Knihovna three.js se stahuje z cdn.jsdelivr.net. Na pomalém připojení to chvíli trvá: po 15 s jen vysvětlit,
+      // že se čeká; chybu ukázat až po minutě (např. blokovaný jsDelivr).
+      setTimeout(function () {
+        if (window.__appStarted) return;
+        var l = document.getElementById('loading');
+        var s = l && l.querySelector('.status');
+        if (s && !l.classList.contains('error')) s.textContent = 'Stahuji knihovnu pro 3D zobrazení, na pomalém připojení to chvíli trvá…';
+      }, 15000);
       setTimeout(function () {
         if (window.__appStarted) return;
         fail('Nepodařilo se načíst knihovnu pro 3D zobrazení (cdn.jsdelivr.net). Zkontrolujte připojení nebo blokování obsahu a stránku obnovte.');
-      }, 25000);
+      }, 60000);
     })();
   </script>
 </body>

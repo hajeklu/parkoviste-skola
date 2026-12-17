@@ -524,9 +524,54 @@ function estimateGrass(image, box) {
   return new THREE.Color(0.075, 0.13, 0.035);
 }
 
+// ---------- stahování s průběhem ----------
+// Stáhne soubor po částech: onLen(bajtů) po hlavičkách (0 = neznámá velikost), onChunk(bajtů) po každé části.
+async function fetchBytes(url, onLen, onChunk) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(r.status + ' ' + url);
+  // u komprimované odpovědi Content-Length neodpovídá rozbaleným bajtům, které čteme
+  const enc = r.headers.get('Content-Encoding');
+  onLen(enc && enc !== 'identity' ? 0 : (Number(r.headers.get('Content-Length')) || 0));
+  if (!r.body || typeof r.body.getReader !== 'function') {
+    const b = new Uint8Array(await r.arrayBuffer());
+    onChunk(b.byteLength);
+    return b;
+  }
+  const reader = r.body.getReader();
+  const parts = [];
+  let n = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    parts.push(value);
+    n += value.byteLength;
+    onChunk(value.byteLength);
+  }
+  const out = new Uint8Array(n);
+  let o = 0;
+  for (const p of parts) { out.set(p, o); o += p.byteLength; }
+  return out;
+}
+
+// Obrázek ze stažených bajtů (dekóduje se mimo hlavní vlákno); adresa blobu se uvolní po nahrání do GPU.
+async function bytesToTexture(bytes) {
+  const url = URL.createObjectURL(new Blob([bytes], { type: 'image/jpeg' }));
+  const img = new Image();
+  img.decoding = 'async';
+  img.src = url;
+  try {
+    await img.decode();
+  } catch (e) {
+    URL.revokeObjectURL(url);
+    throw e;
+  }
+  const tex = new THREE.Texture(img);
+  tex.onUpdate = () => { URL.revokeObjectURL(url); tex.onUpdate = null; };
+  tex.needsUpdate = true;
+  return tex;
+}
+
 // ---------- veřejné API ----------
-// úrovně detailu česky pro hlášení při načítání
-const LOD_NAMES = { near: 'okolí školy', mid: 'obec', far: 'údolí', hor: 'horizont' };
 
 export async function createTerrain({ renderer, quality, skyTexture, skyScale = 1, skySat = 1, skyGain = 1, skyPow = 1, onProgress, baseUrl = '' }) {
   const info = await (await fetch(baseUrl + 'data/terrain.json')).json();
@@ -537,32 +582,63 @@ export async function createTerrain({ renderer, quality, skyTexture, skyScale = 
 
   const names = ORDER.filter((n) => info[n]);
   for (const n of names) info[n].name = n;
-  let done = 0;
-  const total = names.length * 2;
-  const tick = (label) => { done++; onProgress && onProgress(done / total, label); };
 
-  const loader = new THREE.TextureLoader();
-  const loadTex = (url) => new Promise((resolve, reject) => loader.load(url, resolve, undefined, reject));
-  const dems = {}, orthos = {};
-  await Promise.all(names.map(async (n) => {
-    const r = await fetch(baseUrl + info[n].dem);
-    if (!r.ok) throw new Error('Chybí DEM ' + info[n].dem);
-    dems[n] = new Float32Array(await r.arrayBuffer());
-    tick('Načítám výšky terénu: ' + (LOD_NAMES[n] || n));
-  }));
-  await Promise.all(names.map(async (n) => {
+  // Výšky i letecké snímky se stahují najednou a průběh se hlásí podle stažených bajtů (snímky jsou většina
+  // z ~4 MB, na pomalém připojení je to nejdelší část načítání).
+  const files = [];
+  for (const n of names) {
+    files.push({ n, dem: true, url: baseUrl + info[n].dem, got: 0, len: 0, done: false });
     let url = info[n].ortho;
     if (n === 'near' && quality === 'low') url = url.replace(/\.jpg$/, '_2k.jpg');
+    files.push({ n, dem: false, url: baseUrl + url, fallback: url !== info[n].ortho ? baseUrl + info[n].ortho : null, got: 0, len: 0, done: false });
+  }
+  // dočtení ortofota ve vysoké kvalitě za běhu (setQuality)
+  const loader = new THREE.TextureLoader();
+  const loadTex = (url) => new Promise((resolve, reject) => loader.load(url, resolve, undefined, reject));
+  const EST = 1e6;   // odhad velikosti souboru, dokud server nepošle Content-Length
+  const mb = (b) => (b / 1e6).toLocaleString('cs-CZ', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const report = () => {
+    let got = 0, sum = 0, w = 0, wDone = 0;
+    let known = true;
+    for (const f of files) {
+      const size = f.len || EST;
+      const part = f.done ? 1 : (f.len ? Math.min(1, f.got / f.len) : 0);
+      w += size; wDone += size * part;
+      got += f.done && f.len ? f.len : f.got;
+      if (f.len) sum += f.len; else known = false;
+    }
+    const all = known ? ' / ' + mb(sum) : '';
+    onProgress && onProgress(0.92 * wDone / w, `Stahuji terén a ortofoto: ${mb(got)}${all} MB`);
+  };
+  const fetchFile = async (f, url) => {
+    f.got = 0; f.len = 0;
+    const bytes = await fetchBytes(url, (len) => { f.len = len; report(); }, (n) => { f.got += n; report(); });
+    f.done = true;
+    report();
+    return bytes;
+  };
+  report();
+  const dems = {}, orthos = {};
+  await Promise.all(files.map(async (f) => {
+    if (f.dem) {
+      const bytes = await fetchFile(f, f.url).catch(() => { throw new Error('Chybí DEM ' + info[f.n].dem); });
+      dems[f.n] = new Float32Array(bytes.buffer, bytes.byteOffset, bytes.byteLength >> 2);
+      return;
+    }
     let tex;
-    try { tex = await loadTex(baseUrl + url); } catch (e) { tex = await loadTex(baseUrl + info[n].ortho); }
+    try { tex = await bytesToTexture(await fetchFile(f, f.url)); }
+    catch (e) {
+      if (!f.fallback) throw e;
+      tex = await bytesToTexture(await fetchFile(f, f.fallback));
+    }
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
     tex.anisotropy = maxAniso;
     tex.minFilter = THREE.LinearMipmapLinearFilter;
     tex.generateMipmaps = true;
-    orthos[n] = tex;
-    tick('Načítám letecké snímky: ' + (LOD_NAMES[n] || n));
+    orthos[f.n] = tex;
   }));
+  onProgress && onProgress(0.95, 'Stavím terén…');
 
   // výšky od nejhrubší úrovně, aby se jemnější mohla navázat na vnější
   const grids = {};

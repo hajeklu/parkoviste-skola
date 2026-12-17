@@ -6,7 +6,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { createSky } from './sky.js';
 import { createTerrain, getH } from './terrain.js';
 import { createGrass } from './grass.js';
-import { loadScene } from './loader.js';
+import { loadScene, prefetchScene, warmSurfaceMaterials } from './loader.js';
 import { initUI, LabelLayer } from './ui.js';
 import { VARIANTS, PAIRS } from './variants.js';
 import { createCompare } from './compare.js';
@@ -191,6 +191,7 @@ const guard = createCamGuard({ camera, controls, world: collision, getH, state: 
 
 let dirty = 3;
 let idleTimer = 0;
+let holdFrames = false;   // true: po přepnutí kvality se čeká na shadery (app.setQuality)
 const requestRender = (n = 2) => { dirty = Math.max(dirty, n); };
 controls.addEventListener('change', () => requestRender());
 // Uživatel pohnul kamerou: předvolba se pak při změně varianty sama nepřepíná.
@@ -332,6 +333,68 @@ function renderScene(scissor) {
     renderer.setScissorTest(false);
   }
 }
+
+// ---------- překlad shaderů ----------
+// První vykreslení přeloží desítky shaderů; Safari to při první návštěvě dělá i několik sekund a stránka by mezitím
+// stála na konci ukazatele. Hotové skupiny scény se proto předávají k překladu hned (renderer.compile): s rozšířením
+// KHR_parallel_shader_compile (Safari, Chrome) se překládají na pozadí souběžně se stavbou dalších prvků a na zbytek
+// se čeká s ukazatelem průběhu. Bez rozšíření se programy dokončí po jednom a mezi nimi se překreslí ukazatel.
+const shaders = (() => {
+  const parallel = !!renderer.extensions.get('KHR_parallel_shader_compile');
+  const seen = new Set();
+  let queue = [];
+  function add(obj) {
+    if (!obj) return;
+    const rt = renderer.getRenderTarget();
+    // stejný cíl jako při kreslení (u vysoké kvality HDR cíl s AO): jiný cíl mění tónování a barevný prostor
+    // v shaderu a program by se v prvním snímku překládal znovu
+    renderer.setRenderTarget(quality === 'high' && sceneRT ? sceneRT : null);
+    try {
+      for (const m of renderer.compile(obj, camera, scene)) {
+        const p = renderer.properties.get(m).currentProgram;
+        if (p && !seen.has(p)) { seen.add(p); queue.push(p); }
+      }
+    } catch (e) {
+      console.warn('Předběžný překlad shaderů selhal, přeloží se při kreslení', e);
+    } finally {
+      renderer.setRenderTarget(rt);
+    }
+  }
+  // Počká na všechny předané programy; onStep(hotovo, celkem). getUniforms() program dokončí (kontrola chyb
+  // a čtení uniform jsou synchronní dotazy, bez rozšíření i samotný překlad).
+  async function wait(onStep) {
+    add(scene);   // změny po předání skupin (masky terénu, rozptyl ve stínu, skryté varianty)
+    // vlastní seznam: souběžné čekání (přepnutí kvality během jiného) si programy nepřebírá
+    let mine = queue;
+    queue = [];
+    const total = seen.size;
+    let done = total - mine.length;
+    const t0 = performance.now();
+    onStep(done, total);
+    while (mine.length) {
+      const rest = [];
+      let tick = performance.now();
+      for (const p of mine) {
+        if (parallel && !p.isReady()) { rest.push(p); continue; }
+        try { p.getUniforms(); } catch (e) { /* chybu shaderu ohlásí three.js při kreslení */ }
+        done++;
+        if (performance.now() - tick > 60) {
+          onStep(done, total);
+          await new Promise((r) => setTimeout(r, 0));
+          tick = performance.now();
+        }
+      }
+      mine = rest;
+      onStep(done, total);
+      if (!mine.length) break;
+      // pojistka: zbytek se dopřeloží při kreslení
+      if (performance.now() - t0 > 60000) { console.warn('Překlad shaderů trvá příliš dlouho, pokračuji'); break; }
+      await new Promise((r) => setTimeout(r, 30));
+    }
+    return { total, ms: Math.round(performance.now() - t0), parallel };
+  }
+  return { add, wait };
+})();
 
 // ---------- aplikace ----------
 const app = {
@@ -712,6 +775,8 @@ function frame() {
   if (dirty <= 0 && !(THREE.DefaultLoadingManager.isLoading && idleTimer >= 0.5)) return;
   // ztracený kontext WebGL: počkat na obnovu (dirty zůstává, po obnově se překreslí)
   if (ctxLost) return;
+  // přepnutí kvality: shadery se ještě překládají, plátno drží poslední snímek (app.setQuality)
+  if (holdFrames) return;
   idleTimer = 0;
   clampCamera();
   updateClipping();
@@ -768,10 +833,22 @@ app.setQuality = (q, opts = {}) => {
   sky.setQuality(q);
   if (app.terrain && app.terrain.setQuality) app.terrain.setQuality(q);
   if (app.grass) app.grass.setQuality(q);
-  resize();
   app.ui && app.ui.onQuality(q);
+  if (!app.ready) { resize(); return true; }
+  // Jiná kvalita = jiný cíl kreslení a stíny, tedy nové shadery (Safari je překládá i několik sekund). Přeloží
+  // se na pozadí a plátno mezitím drží poslední snímek; nová velikost plátna a kreslení až potom.
+  const token = ++qualityToken;
+  holdFrames = true;
+  if (q === 'high') setupPost();   // cíl kreslení vysoké kvality, pro který se shadery překládají
+  shaders.add(scene);
+  shaders.wait(() => {}).catch(() => {}).finally(() => {
+    if (token !== qualityToken) return;   // mezitím další přepnutí
+    holdFrames = false;
+    resize();
+  });
   return true;
 };
+let qualityToken = 0;
 
 // Rychlý test plynulosti po startu: když vysoká kvalita běží pod ~24 snímků/s, přepne se na nízkou.
 // Jen při automatické volbě (ne q= v adrese ani ruční volba); ?autoq=1 test vynutí (pro kontrolu).
@@ -886,7 +963,19 @@ window.addEventListener('pageshow', () => requestRender(3));
 async function start() {
   const ui = initUI(app, { show: showUI });
   app.ui = ui;
-  ui.progress(0.02, 'Připravuji scénu…');
+  // Ukazatel jde jen dopředu (souběžné kroky hlásí každý svůj díl); pojistka níž hlídá, kdy se naposledy pohnul.
+  let lastFrac = 0;
+  app.lastProgressAt = performance.now();
+  const progress = (f, label) => {
+    lastFrac = Math.max(lastFrac, f);
+    app.lastProgressAt = performance.now();
+    ui.progress(lastFrac, label);
+  };
+  progress(0.02, 'Připravuji scénu…');
+  const dataDir = safeDataDir(P.get('data'));
+  const stub = P.get('stub') === '1' && LOCAL_HOST;
+  // data a stavitele prvků stahovat hned, souběžně s terénem
+  prefetchScene({ dataDir, stub });
   labels = new LabelLayer(document.getElementById('labels'));
   app.labels = labels;
   compare = createCompare(app, document.getElementById('viewport'));
@@ -898,12 +987,29 @@ async function start() {
   resize();
   window.addEventListener('resize', resize);
 
+  // Terén se stahuje a mezitím se generují textury ploch použitých v datech (hlavní vlákno by jinak čekalo na síť).
+  let tFrac = 0, tLabel = '', tDone = false, wFrac = 0, wText = '';
+  const startProgress = () => {
+    // dokud se stahuje terén, popisek patří jemu (textury posouvají jen lištu); pak texturám
+    const label = tDone ? `Připravuji textury povrchů${wText ? ' (' + wText + ')' : ''}…` : tLabel;
+    progress(0.03 + 0.3 * tFrac + 0.07 * wFrac, label);
+  };
+  warmSurfaceMaterials(app, {
+    dataDir,
+    onStep: (n, total) => {
+      wFrac = total ? n / total : 1;
+      wText = total && n < total ? `${n} z ${total}` : '';
+      startProgress();
+    },
+  }).catch((e) => console.warn('Textury povrchů se nepodařilo připravit předem', e));
+
   let terrain;
   try {
     terrain = await createTerrain({
       renderer, quality, skyTexture: sky.skyEquirect, skyScale: sky.lightScale, skySat: sky.skySat, skyGain: sky.skyGain, skyPow: sky.skyPow,
-      onProgress: (f, label) => ui.progress(0.05 + f * 0.55, label),
+      onProgress: (f, label) => { tFrac = f; tLabel = label; startProgress(); },
     });
+    tDone = true;
   } catch (e) {
     console.error('Terén se nepodařilo načíst', e);
     ui.fatal('Terén se nepodařilo načíst. Zkuste stránku obnovit.');
@@ -924,14 +1030,22 @@ async function start() {
 
   const startCam = PRESETS[P.get('cam')] ? P.get('cam') : 'ptaci';
   if (!PRESETS[startCam].walk) flyTo(presetWorld(PRESETS[startCam]), { instant: true });
-  setTimeout(() => finish(true), 45000);
+  // Pojistka: když se načítání 40 s nepohne (zaseknutý soubor, chyba), ukázat, co je hotové. Pomalé, ale
+  // postupující načítání nepřeruší.
+  const watchdog = setInterval(() => {
+    if (finished) { clearInterval(watchdog); return; }
+    if (performance.now() - app.lastProgressAt > 40000) { clearInterval(watchdog); finish(true); }
+  }, 2000);
   app.timing.terrainMs = Math.round(performance.now() - T0);
+  // obloha, terén a tráva: shadery překládat už teď, během stavby prvků
+  shaders.add(scene);
 
   try {
     await loadScene(app, {
-      stub: P.get('stub') === '1' && LOCAL_HOST,
-      dataDir: safeDataDir(P.get('data')),
-      onProgress: (f, label) => ui.progress(0.6 + f * 0.38, label),
+      stub,
+      dataDir,
+      onProgress: (f, label) => progress(0.4 + f * 0.4, label),
+      onShaders: (group) => shaders.add(group),
     });
   } catch (e) {
     console.error('Chyba při sestavení scény', e);
@@ -951,6 +1065,13 @@ async function start() {
   } catch (e) {
     console.error('Zákryt popisků budovami se nepodařilo připravit', e);
   }
+  if (!finished) {
+    const sh = await shaders.wait((d, t) => progress(0.8 + 0.17 * (t ? d / t : 1), `Připravuji 3D grafiku (${d} z ${t})…`));
+    app.timing.shaders = sh.total;
+    app.timing.shaderWaitMs = sh.ms;
+    app.timing.shaderParallel = sh.parallel;
+  }
+  app.timing.prepMs = Math.round(performance.now() - T0);
   finish();
 }
 
@@ -993,7 +1114,11 @@ function finish(fromWatchdog = false) {
   }
   if (fromWatchdog) console.error('Načítání scény trvá příliš dlouho, zobrazuji, co je hotové.');
 
-  requestAnimationFrame(frame);
+  // První snímek ještě nahrává textury do grafiky a dopřekládá shadery stínů a AO: popisek se má ukázat dřív,
+  // proto smyčka začne až o snímek později.
+  ui.progress(0.98, 'Vykresluji první snímek…');
+  const programsBefore = renderer.info.programs ? renderer.info.programs.length : 0;
+  requestAnimationFrame(() => requestAnimationFrame(frame));
   // připraveno: data + ~10 vykreslených snímků + dočtené textury
   const mgr = THREE.DefaultLoadingManager;
   const t0 = performance.now();
@@ -1005,6 +1130,7 @@ function finish(fromWatchdog = false) {
         app.ready = true;
         window.__ready = true;
         app.timing.readyMs = Math.round(performance.now() - T0);
+        app.timing.programsInFirstFrames = (renderer.info.programs ? renderer.info.programs.length : 0) - programsBefore;
         ui.progress(1, 'Hotovo');
         ui.hideLoading();
         setTimeout(autoQualityTest, 700);

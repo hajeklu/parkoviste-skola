@@ -5,7 +5,7 @@ import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 import { CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
-import { applyRoofShadeFill } from './materials.js';
+import { applyRoofShadeFill, initMaterials, getSurfaceMaterial, SURFACE_NAMES } from './materials.js';
 
 import { STATES, VARIANTS } from './variants.js';
 const DEFAULT_CLEAR_KINDS = ['tree', 'shrub', 'trees'];
@@ -51,11 +51,75 @@ function polygonArea(poly) {
 }
 
 // ---------- načítání ----------
+// Data a stavitele prvků stahuje prefetchScene() hned při startu, souběžně s terénem. Každý soubor se stáhne
+// a rozparsuje jednou; předgenerování textur i stavba scény sdílejí tentýž výsledek (jen ho čtou).
+const jsonCache = new Map();    // url -> Promise<data> (při chybě odmítnutý)
+let buildersImport = null;      // Promise modulu js/builders/index.js
+let warmup = null;              // Promise předgenerování textur ploch
+
+function loadJSON(url) {
+  let p = jsonCache.get(url);
+  if (!p) {
+    p = fetch(url).then((r) => {
+      if (!r.ok) throw new Error(r.status + ' ' + r.statusText);
+      return r.json();
+    });
+    p.catch(() => {});   // chybu ohlásí až fetchJSON
+    jsonCache.set(url, p);
+  }
+  return p;
+}
+
+function dataUrls(dd) {
+  return [dd + 'base.json', dd + 'site.json', ...VARIANTS.map((v) => dd + 'variant' + v + '.json')];
+}
+
+function importBuilders(stub) {
+  if (!buildersImport) buildersImport = import(stub ? '../_work/stub-builders.js' : './builders/index.js');
+  return buildersImport;
+}
+
+export function prefetchScene({ dataDir = 'data/', stub = false } = {}) {
+  const dd = dataDir.endsWith('/') ? dataDir : dataDir + '/';
+  for (const url of dataUrls(dd)) loadJSON(url);
+  importBuilders(stub).catch(() => {});
+}
+
+// Textury povrchů se generují procedurálně (u 1024² desítky až stovky ms na materiál). Dokud se stahuje terén,
+// hlavní vlákno většinou čeká na síť: materiály ploch použitých v datech se proto připraví už teď, po jednom
+// s pauzou na překreslení. onStep(hotovo, celkem) hlásí průběh.
+export function warmSurfaceMaterials(app, { dataDir = 'data/', onStep = () => {} } = {}) {
+  if (warmup) return warmup;
+  const dd = dataDir.endsWith('/') ? dataDir : dataDir + '/';
+  warmup = (async () => {
+    const docs = await Promise.all(dataUrls(dd).slice(1).map((url) => loadJSON(url).catch(() => null)));
+    const names = new Set();
+    for (const d of docs) for (const f of (d && d.features) || []) {
+      if (f && f.kind === 'surface' && f.status !== 'related') names.add(SURFACE_NAMES.includes(f.material) ? f.material : 'concrete');
+      // mladý strom má kolem kmene kruh mulče s texturou povrchu „bark“ (js/builders/vegetation.js)
+      if (f && f.kind === 'tree' && f.species === 'young') names.add('bark');
+    }
+    initMaterials({ renderer: app.renderer, quality: app.quality });
+    let n = 0;
+    for (const name of names) {
+      onStep(n, names.size, name);
+      await nextFrame();
+      try { getSurfaceMaterial(name); } catch (e) { console.warn('Materiál povrchu ' + name + ' se nepodařilo připravit předem', e); }
+      n++;
+    }
+    onStep(n, names.size, null);
+  })();
+  return warmup;
+}
+
+// Krátká pauza, ve které prohlížeč překreslí stránku (na pozadí requestAnimationFrame neběží, proto i časovač).
+function nextFrame() {
+  return new Promise((r) => { const t = setTimeout(r, 30); requestAnimationFrame(() => { clearTimeout(t); setTimeout(r, 0); }); });
+}
+
 async function fetchJSON(url, required) {
   try {
-    const r = await fetch(url);
-    if (!r.ok) throw new Error(r.status + ' ' + r.statusText);
-    return await r.json();
+    return await loadJSON(url);
   } catch (e) {
     if (required) throw new Error('Nepodařilo se načíst ' + url + ': ' + e.message);
     console.warn('Chybí nebo je vadný soubor ' + url + ' (' + e.message + ')');
@@ -189,21 +253,38 @@ function buildParcels(base, getH) {
 }
 
 // ---------- hlavní funkce ----------
-export async function loadScene(app, { onProgress: report = () => {}, stub = false, dataDir = 'data/' } = {}) {
+// onShaders(group): hotovou skupinu předá jádru, které jí hned začne na pozadí překládat shadery
+// (souběžně se stavbou dalších skupin).
+export async function loadScene(app, { onProgress: report = () => {}, stub = false, dataDir = 'data/', onShaders = null } = {}) {
   const { renderer, scene, camera, getH } = app;
   const dd = dataDir.endsWith('/') ? dataDir : dataDir + '/';
-  // Stavba scény běží synchronně po velkých krocích; po každém kroku krátce pustit prohlížeč,
-  // aby se překreslil ukazatel průběhu (na pozadí neběží requestAnimationFrame, proto i časovač).
+  // Stavba běží po prvcích; zhruba po BUSY_MS práce se pustí prohlížeč, aby překreslil ukazatel průběhu
+  // (stavba celé scény trvá v Safari několik sekund a bez pauz by stránka vypadala zamrzlá).
+  const BUSY_MS = 120;
   const tm = (app.timing = app.timing || {});
   let tPrev = performance.now();
   let stepName = 'data';
+  let stage = '';
+  let built = 0, total = 0;
+  const buildFrac = () => 0.06 + 0.92 * (total ? Math.min(1, built / total) : 0);
+  const countText = () => (total ? ` (${Math.min(built, total)} z ${total})` : '');
   const onProgress = async (f, label) => {
     const now = performance.now();
     tm['build_' + stepName] = Math.round(now - tPrev);
     tPrev = now;
     stepName = label.replace(/[^a-zA-Z0-9áčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ]+/g, '_').replace(/_+$/, '');
+    stage = label.replace(/…$/, '');
     report(f, label);
-    await new Promise((r) => { const t = setTimeout(r, 30); requestAnimationFrame(() => { clearTimeout(t); setTimeout(r, 0); }); });
+    await nextFrame();
+    lastYield = performance.now();
+  };
+  let lastYield = performance.now();
+  const onFeature = () => { built++; };
+  const yieldIfBusy = async () => {
+    if (performance.now() - lastYield < BUSY_MS) return;
+    report(buildFrac(), stage + countText() + '…');
+    await nextFrame();
+    lastYield = performance.now();
   };
   await onProgress(0.02, 'Načítám data…');
   const [base, site, ...variants] = await Promise.all([
@@ -215,10 +296,10 @@ export async function loadScene(app, { onProgress: report = () => {}, stub = fal
   app.data = { base, site, ...varData };
   const issues = [];
 
-  await onProgress(0.1, 'Načítám stavitele prvků…');
+  await onProgress(0.04, 'Připravuji stavitele prvků…');
   let B = null;
   try {
-    B = await import(stub ? '../_work/stub-builders.js' : './builders/index.js');
+    B = await importBuilders(stub);
   } catch (e) {
     console.error('Moduly pro stavbu prvků se nepodařilo načíst', e);
     issues.push('Prvky scény se nepodařilo sestavit (chybí js/builders).');
@@ -230,12 +311,15 @@ export async function loadScene(app, { onProgress: report = () => {}, stub = fal
     sun: app.sky.sunDir.clone(),
     loadTexture: makeTextureLoader(renderer),
     env: scene.environment,
+    onFeature, yieldIfBusy,
   };
   app.builderCtx = ctx;
 
   if (B && B.initBuilders) {
     try { await B.initBuilders(ctx); } catch (e) { console.error('initBuilders selhal', e); issues.push('Inicializace materiálů selhala.'); }
   }
+  // předgenerování textur ploch (spuštěné při startu) dokončit, ať se nestřídá se stavbou
+  if (warmup) await warmup.catch(() => {});
 
   const failed = [];
   async function buildList(list, label) {
@@ -243,12 +327,20 @@ export async function loadScene(app, { onProgress: report = () => {}, stub = fal
     group.name = label;
     if (!B || !list.length) return group;
     const add = (o) => { if (o) group.add(o); };
+    const done = () => {
+      // rozptyl ve stínu mění shader střech: doplnit ho dřív, než se shadery skupiny začnou překládat
+      try { applyRoofShadeFill(group); } catch (e) { /* doplní se ještě jednou na konci */ }
+      if (onShaders) { try { onShaders(group); } catch (e) { console.warn('Předběžný překlad shaderů selhal', e); } }
+      return group;
+    };
     if (B.buildLayer) {
+      const before = built;
       try {
         add(await B.buildLayer(list, ctx));
-        return group;
+        return done();
       } catch (e) {
         console.error(`buildLayer selhal pro „${label}“, zkouším prvky jednotlivě`, e);
+        built = before;
       }
     }
     for (const f of list) {
@@ -259,8 +351,9 @@ export async function loadScene(app, { onProgress: report = () => {}, stub = fal
         failed.push(f.id || f.kind);
         console.error(`Prvek ${f.id || '?'} (${f.kind}) se nepodařilo sestavit`, e);
       }
+      if (!B.buildLayer) { onFeature(); await yieldIfBusy(); }
     }
-    return group;
+    return done();
   }
 
   const root = new THREE.Group();
@@ -310,8 +403,15 @@ export async function loadScene(app, { onProgress: report = () => {}, stub = fal
     return STATES.filter((s) => !hid.has(s));
   };
 
+  // počet prvků ke stavbě (pro ukazatel průběhu)
+  total = siteFeatures.length;
+  for (const v of VARIANTS) {
+    const d = varData[v];
+    if (d) total += (d.features || []).filter((f) => f && f.kind !== 'clear').length + treesFiltered[v].length;
+  }
+
   // ---- současný stav ----
-  await onProgress(0.2, 'Stavím současný stav…');
+  await onProgress(buildFrac(), 'Stavím současný stav…');
   const siteRoot = new THREE.Group();
   siteRoot.name = 'site';
   const siteStatic = await buildList(siteFeatures.filter((f) => !isDyn(f) && !isLife(f)), 'site-static');
@@ -336,10 +436,8 @@ export async function loadScene(app, { onProgress: report = () => {}, stub = fal
   // ---- varianty ----
   const varGroups = {};
   const masks = { '0': null };
-  let k = 0;
   for (const v of VARIANTS) {
-    k++;
-    await onProgress(0.3 + 0.6 * k / VARIANTS.length, `Stavím variantu ${v}…`);
+    await onProgress(buildFrac(), `Stavím variantu ${v}…`);
     const g = new THREE.Group();
     g.name = 'variant-' + v;
     g.userData.showIn = [v];
@@ -426,6 +524,7 @@ export async function loadScene(app, { onProgress: report = () => {}, stub = fal
 
   const parcels = buildParcels(base, getH);
   root.add(parcels);
+  if (onShaders) { try { onShaders(parcels); } catch (e) { console.warn('Předběžný překlad shaderů selhal', e); } }
   scene.add(root);
   // tmavé střechy ve stínu: doplňkový rozptyl (js/materials.js), až na hotové (sloučené) materiály
   try { applyRoofShadeFill(root); } catch (e) { console.error('Rozptyl ve stínu pro střechy se nepodařilo nastavit', e); }
@@ -503,6 +602,9 @@ export async function loadScene(app, { onProgress: report = () => {}, stub = fal
 
   applyLayers();
   applyVariant(app.variant || '0');
+  // hlášení průběhu patří jen k načítání
+  delete ctx.onFeature;
+  delete ctx.yieldIfBusy;
   await onProgress(1, 'Scéna sestavena');
   return root;
 }
