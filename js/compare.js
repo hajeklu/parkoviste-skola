@@ -13,6 +13,7 @@ export function createCompare(app, container) {
     </div>`;
   container.appendChild(wrap);
   const line = wrap.querySelector('.split-line');
+  const handle = wrap.querySelector('.split-handle');
   const tagL = wrap.querySelector('.split-tag.left');
   const tagR = wrap.querySelector('.split-tag.right');
 
@@ -35,6 +36,17 @@ export function createCompare(app, container) {
     tagR.style.left = Math.min(w - 12, x + (w - x) / 2) + 'px';
     tagL.style.opacity = (x < 90 || room < lw + 16) ? '0' : '';
     tagR.style.opacity = w - x < 90 ? '0' : '';
+    // úchyt doprostřed volné části nad rozbaleným panelem dole (telefon na výšku), jinak doprostřed výšky
+    const hb = app.viewInsetBottom || 0;
+    handle.style.top = hb ? Math.round((container.clientHeight - hb) / 2) + 'px' : '';
+  }
+
+  // Čára pod panelem vlevo (otočení telefonu na šířku, rozbalení panelu): přesunout doprostřed volné části.
+  // Při tažení se nevolá, takže uživatel čáru k panelu posunout může.
+  function keepClear() {
+    const w = container.clientWidth || 1;
+    const inset = app.viewInset || 0;
+    if (inset && state.split * w < inset + 40) state.split = defaultSplit();
   }
 
   let drag = null;
@@ -63,7 +75,7 @@ export function createCompare(app, container) {
       e.preventDefault();
     }
   });
-  window.addEventListener('resize', () => state.active && layout());
+  window.addEventListener('resize', () => state.active && layout());   // výřez panelu dopočítá main.js (layoutCompare)
 
   // Výchozí poloha čáry: uprostřed volné části obrazu (vpravo od panelu, viz app.viewInset v main.js).
   function defaultSplit() {
@@ -93,7 +105,13 @@ export function createCompare(app, container) {
   }
 
   app.setCompare = (on, split) => { enable(on, split); return true; };
-  app.layoutCompare = () => state.active && layout();
+  // fix = po změně rozvržení (velikost okna, panel) zkontrolovat, že čára není pod panelem
+  app.layoutCompare = (fix) => {
+    if (!state.active) return;
+    if (fix) keepClear();
+    layout();
+    app.requestRender(2);
+  };
 
   return {
     get active() { return state.active; },

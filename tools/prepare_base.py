@@ -55,8 +55,7 @@ print('base.json', len(parcels), 'parcels', len(buildings), 'buildings')
 LODS = {  # name: (bbox E0,N0,E1,N1 in S-JTSK, dem file, ortho file, ortho out size)
     'near': ((-680890, -955720, -680610, -955440), 'dmr5g.tif', 'ortho_4096.jpg', 4096),
     'mid': ((-681350, -956180, -680150, -954980), 'dmr_mid.tif', 'ortho_mid.jpg', 2048),
-    'far': ((-686750, -961580, -674750, -949580), 'dmr_far.tif', 'ortho_far.jpg', 2048),
-    'hor': ((-695750, -970580, -665750, -940580), 'dmr_hor.tif', 'ortho_hor.jpg', 1024),
+    # dál (údolí, horizont) model nesahá: stačí škola a blízké okolí, okraj mizí v oparu (js/terrain.js)
 }
 meta = {}
 for name, (bb, dem, ort, osz) in LODS.items():

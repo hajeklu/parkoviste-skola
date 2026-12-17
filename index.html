@@ -90,15 +90,27 @@
 
   <script type="module" src="js/main.js"></script>
   <script>
-    // Když se nenačte knihovna three.js (např. blokovaný jsDelivr) nebo prohlížeč neumí moduly, ukaž srozumitelnou zprávu.
-    setTimeout(function () {
-      if (window.__appStarted) return;
-      var l = document.getElementById('loading');
-      if (!l) return;
-      l.className = 'error';
-      var s = l.querySelector('.status');
-      if (s) s.textContent = 'Nepodařilo se načíst knihovnu pro 3D zobrazení (cdn.jsdelivr.net). Zkontrolujte připojení nebo blokování obsahu a stránku obnovte.';
-    }, 25000);
+    (function () {
+      function fail(msg) {
+        var l = document.getElementById('loading');
+        if (!l) return;
+        l.className = 'error';
+        var s = l.querySelector('.status');
+        if (s) s.textContent = msg;
+      }
+      // Import map (načtení three.js) umí Safari až od 16.4; starší iPhone (iOS 15) by čekal 25 s a pak hlásil síť.
+      // Prohlížeč bez HTMLScriptElement.supports je starší než Safari 16; kdyby aplikace přesto naběhla, chybu smaže main.js.
+      var S = window.HTMLScriptElement;
+      if (!(S && S.supports && S.supports('importmap'))) {
+        fail('Tento prohlížeč je pro 3D zobrazení příliš starý. Je potřeba iOS / Safari 16.4 nebo novější, případně aktuální Chrome, Firefox či Edge.');
+        return;
+      }
+      // Když se nenačte knihovna three.js (např. blokovaný jsDelivr), ukaž srozumitelnou zprávu.
+      setTimeout(function () {
+        if (window.__appStarted) return;
+        fail('Nepodařilo se načíst knihovnu pro 3D zobrazení (cdn.jsdelivr.net). Zkontrolujte připojení nebo blokování obsahu a stránku obnovte.');
+      }, 25000);
+    })();
   </script>
 </body>
 </html>

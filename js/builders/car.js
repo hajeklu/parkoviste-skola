@@ -1,7 +1,7 @@
 // Osobní auta: karoserie loftovaná z příčných řezů (zaoblení, sklon oken, podběhy), kola s disky, světla, SPZ.
 // Model: předek míří k −Z, vpravo +X, nahoru +Y; heading otáčí kolem Y.
 import * as THREE from 'three';
-import { getMaterial, makeCanvas, canvasTex } from '../materials.js';
+import { getMaterial, makeCanvas, canvasTex, getQuality } from '../materials.js';
 import { H, DEG, seeded } from './util.js';
 
 // boční profil: horní obrys [x, z] (x od předního nárazníku), linie oken, rozvor, poloměr kola
@@ -255,11 +255,13 @@ function plateText(r) {
 function plateTexture() {
   if (plateTex) return plateTex;
   const PW = 512, PH = 112;
-  const c = makeCanvas(PW * PLATE_COLS, PH * PLATE_ROWS), g = c.getContext('2d');
+  // nízká kvalita (telefon): poloviční rozlišení atlasu (1024 × 448 místo 2048 × 896, ≈ 2,4 MB místo 9,8 MB)
+  const sc = getQuality() === 'low' ? 0.5 : 1;
+  const c = makeCanvas(PW * PLATE_COLS * sc, PH * PLATE_ROWS * sc), g = c.getContext('2d');
   const r = seeded('spz-atlas');
   for (let k = 0; k < PLATE_N; k++) {
     const ox = (k % PLATE_COLS) * PW, oy = Math.floor(k / PLATE_COLS) * PH;
-    g.save(); g.translate(ox, oy);
+    g.save(); g.scale(sc, sc); g.translate(ox, oy);
     g.fillStyle = '#f4f4f0'; g.fillRect(0, 0, PW, PH);
     g.fillStyle = '#123f99'; g.fillRect(0, 0, 50, PH);
     g.strokeStyle = '#222'; g.lineWidth = 4; g.strokeRect(2, 2, PW - 4, PH - 4);

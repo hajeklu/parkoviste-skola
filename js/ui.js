@@ -106,7 +106,9 @@ export function initUI(app, { show = true } = {}) {
   const about = document.getElementById('about');
   if (!show) document.body.classList.add('no-ui');
   if (app.isTouch) document.body.classList.add('touch');
-  const narrow = () => window.innerWidth < 720;
+  // telefon na výšku (panel dole) i na šířku (nízký displej, kompaktní panel vlevo): stejné meze jako css/style.css
+  const narrowMQ = window.matchMedia ? window.matchMedia('(max-width: 720px), (max-height: 500px)') : null;
+  const narrow = () => (narrowMQ ? narrowMQ.matches : (window.innerWidth <= 720 || window.innerHeight <= 500));
 
   // ---- panel ----
   const collapseBtn = h('button', { class: 'icon-btn collapse', 'aria-label': 'Sbalit panel', title: 'Sbalit panel' }, h('span', { class: 'chev' }));
@@ -202,10 +204,13 @@ export function initUI(app, { show = true } = {}) {
     h('section', { class: 'block' }, h('h3', { text: 'Zobrazit' }), layers),
     h('section', { class: 'block' }, h('div', { class: 'row' }, h('h3', { text: 'Kvalita zobrazení' }), qSeg), qHint),
     h('p', { class: 'help', text: app.isTouch
-      ? 'Jedním prstem otáčíte, dvěma posouváte a přibližujete.'
-      : 'Levé tlačítko myši otáčí, pravé posouvá, kolečko přibližuje.' }),
+      ? 'Jedním prstem otáčíte, dvěma posouváte a přibližujete. Kamera zůstává nad zemí a do budov nevjede.'
+      : 'Levé tlačítko myši otáčí, pravé posouvá, kolečko přibližuje. Kamera zůstává nad zemí a do budov nevjede.' }),
     aboutBtn);
   panel.append(head, body);
+  // Panel se posouvá jen tělem (.panel-body). Fokus prvku uvnitř (ťuknutí na přepínač, klávesa Tab) by v prohlížeči
+  // bez overflow: clip posunul celý panel (overflow: hidden jde posunout skriptem) a hlavička by zmizela: vrátit.
+  panel.addEventListener('scroll', () => { if (panel.scrollTop || panel.scrollLeft) { panel.scrollTop = 0; panel.scrollLeft = 0; } });
   if (app.isTouch || narrow()) panel.classList.add('collapsed');
   // změna velikosti panelu (rozbalené sekce, sbalení) mění volnou část obrazu a oblast bez popisků
   if (window.ResizeObserver) new ResizeObserver(() => app.onPanelLayout && app.onPanelLayout()).observe(panel);
@@ -339,6 +344,7 @@ export function initUI(app, { show = true } = {}) {
     }
     const src = app.qualitySource;
     qHint.textContent = src === 'user' ? 'Vaše volba, zapamatovaná v tomto prohlížeči.'
+      : src === 'session' ? 'Vaše volba platí do zavření stránky (na dotykovém zařízení se vysoká kvalita neukládá).'
       : src === 'url' ? 'Nastaveno odkazem (parametr q).'
         : (app.autoQuality && app.autoQuality.switched) ? 'Přepnuto automaticky na nízkou kvůli plynulosti.'
           : 'Zvoleno automaticky podle zařízení.';
@@ -402,13 +408,14 @@ export function initUI(app, { show = true } = {}) {
   let walkToastShown = false;
   function onWalk(on) {
     walkBox.hidden = !on;
-    walkHint.hidden = !on || !show;
+    // klávesová nápověda na dotykovém zařízení nepatří (tam je oznámení a tlačítka chůze)
+    walkHint.hidden = !on || !show || !!app.isTouch;
     document.body.classList.toggle('walking', on);
     // na telefonu zůstane jen sbalený panel s přepínačem variant, aby byla vidět scéna
     if (on && narrow()) setCollapsed(true);
     if (on && app.isTouch && !walkToastShown) {
       walkToastShown = true;
-      toast('Tažením prstu se rozhlížíte, ▲ ▼ jdete, ✕ ukončí procházku.', 6000, 'walk');
+      toast('Tažením prstu se rozhlížíte, ▲ ▼ jdete (podržením zrychlíte), ✕ ukončí procházku.', 6000, 'walk');
     }
     // nápověda k chůzi po odchodu z procházky nepatří (jiná oznámení nechat doběhnout)
     if (!on && toastKind === 'walk') hideToast();
@@ -429,6 +436,9 @@ export function initUI(app, { show = true } = {}) {
     refresh,
     onWalk,
     toast,
+    // skrýt oznámení daného druhu (např. 'ctx'), jiná nechat doběhnout
+    hideToast: (kind) => { if (!kind || toastKind === kind) hideToast(); },
+    setCollapsed,
     openAbout,
     onQuality: () => refresh(),
     progress(f, text) {
@@ -458,6 +468,11 @@ export function initUI(app, { show = true } = {}) {
 const KEY_SITE = /ZŠ Krásný Les|Sportovní hřiště|Dětské hřiště|Frýdlant|Řasnice/;
 // parcely, kterých se návrhy týkají (tabulka „Dotčené pozemky“): jejich čísla neustupují ostatním
 const KEY_PARCELS = new Set(['st. 285', '235/2', '235/3', '2180/1']);
+// popisky variant, o kterých se mezi A a B rozhoduje (přechod, K+R, zásobování, vjezd): mají přednost před
+// ostatními popisky varianty, aby je na telefonu nevytlačily drobnosti; vedlejší (vánoční strom, přesazená zeleň) ustoupí
+const KEY_VARIANT = /přechod|K\+R|zásobování|\bvjezd\b/i;
+const MINOR_VARIANT = /vánoční|přesazen|rododendron/i;
+const PARK_PRIO = -0.5;          // popisek parkoviště varianty (v porovnání smí přes dělicí čáru, zalomí se)
 const OCC_INTERVAL = 240;        // ms mezi přepočty zákrytu při pohybu kamery
 const BIRD_H = 24;               // kamera výš než 24 m nad terénem = ptačí pohled
 // porovnání: popisek parkoviště varianty s kotvou nejvýš 24 px za dělicí čárou (plocha přesahuje přes čáru)
@@ -579,7 +594,8 @@ export class LabelLayer {
     o.userData._var = v;
     return v;
   }
-  // −0,5 = parkoviště varianty, 0 = ostatní popisky varianty, 0,8 = související stavba varianty (mimo rozsah,
+  // −0,5 = parkoviště varianty, −0,3 = klíčové prvky varianty (KEY_VARIANT), 0 = ostatní popisky varianty,
+  // 0,3 = vedlejší popisky varianty (MINOR_VARIANT), 0,8 = související stavba varianty (mimo rozsah,
   // nesmí vytlačit hlavní prvky návrhu), 1 = hlavní popisek současného stavu, 1,5 = ostatní,
   // 1,6 = čísla dotčených parcel, 2 = ostatní čísla parcel
   _prio(o) {
@@ -587,8 +603,9 @@ export class LabelLayer {
     let p = 1.5;
     if (/\bparcel\b/.test(o.element.className)) p = KEY_PARCELS.has((o.element.textContent || '').trim()) ? 1.6 : 2;
     else if (this._variantOf(o)) {
+      const t = o.element.textContent || '';
       if (this._related(o)) p = 0.8;
-      else p = /^Parkoviště/.test(o.element.textContent || '') ? -0.5 : 0;
+      else p = /^Parkoviště/.test(t) ? PARK_PRIO : KEY_VARIANT.test(t) ? -0.3 : MINOR_VARIANT.test(t) ? 0.3 : 0;
     } else if (KEY_SITE.test(o.element.textContent || '')) p = 1;
     o.userData._prio = p;
     return p;
@@ -666,7 +683,7 @@ export class LabelLayer {
         show = cmp.visible(o, side);
         if (!show && Math.abs(x - cmp.splitX) <= SPLIT_TOL) {
           const own = this._variantOf(o);
-          if ((own === 'A' || own === 'B') && own !== side && this._prio(o) < 0 && cmp.visible(o, own)) { side = own; show = true; }
+          if ((own === 'A' || own === 'B') && own !== side && this._prio(o) <= PARK_PRIO && cmp.visible(o, own)) { side = own; show = true; }
         }
       } else {
         show = true;
@@ -708,7 +725,7 @@ export class LabelLayer {
       // porovnání na úzké obrazovce: popisek parkoviště varianty širší než jeho polovina se zalomí (šířka
       // po 8 px, ať se při tažení čáry neměří každý snímek); _lw/_lh zůstávají rozměry na jeden řádek
       let wrapW = 0;
-      if (c.side && basePrio < 0) {
+      if (c.side && basePrio <= PARK_PRIO) {
         const half = c.side === 'A' ? cmp.splitX : w - cmp.splitX;
         if (ew + 2 * pad > half - 8) wrapW = Math.floor((half - 8 - 2 * pad) / 8) * 8;
         if (wrapW && wrapW < WRAP_MIN) { el.style.display = 'none'; continue; }
@@ -739,13 +756,13 @@ export class LabelLayer {
         const sx = cmp.splitX;
         if (c.side === 'A' && r.r > sx - 4) dx = sx - 4 - r.r;
         else if (c.side === 'B' && r.l < sx + 4) dx = sx + 4 - r.l;
-        if (Math.abs(dx) > 40 && basePrio >= 0) { el.style.display = 'none'; continue; }
+        if (Math.abs(dx) > 40 && basePrio > PARK_PRIO) { el.style.display = 'none'; continue; }
       }
       // useknutý okrajem obrazovky: nečitelný. Popisky varianty (hlavní obsah) se při kotvě na obrazovce
       // přisunou dovnitř, ostatní se skryjí.
       const out = r.l + dx < 0 || r.t < 0 || r.r + dx > w || r.b > h;
       if (out) {
-        if (basePrio > 0 || x < 0 || x > w || y < 0 || y > h || r.r - r.l > w || r.b - r.t > h) { el.style.display = 'none'; continue; }
+        if (basePrio > 0.5 || x < 0 || x > w || y < 0 || y > h || r.r - r.l > w || r.b - r.t > h) { el.style.display = 'none'; continue; }
         if (r.l + dx < 0) dx = -r.l; else if (r.r + dx > w) dx = w - r.r;
         if (r.t < 0) dy = -r.t; else if (r.b > h) dy = h - r.b;
         if (c.side && (c.side === 'A' ? r.r + dx > cmp.splitX : r.l + dx < cmp.splitX)) { el.style.display = 'none'; continue; }

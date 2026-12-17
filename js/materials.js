@@ -1005,7 +1005,9 @@ export function getMaterial(name, color) {
   if (cache.has(key)) return cache.get(key);
   let m;
   switch (name) {
-    case 'galvanized': { const t = galvTex(); m = new THREE.MeshStandardMaterial({ map: t.map, normalMap: t.normalMap, roughnessMap: t.ormMap, metalnessMap: t.ormMap, metalness: 1, roughness: 1, color: 0xb4b8bb }); break; }
+    // žárový zinek: s plnou kovovostí byl bez silného odrazu okolí tmavě antracitový; poloviční kovovost (mapa 0,9 × 0,5)
+    // a světlejší barva (mapa ≈ 0,69 × barva) dávají světle šedý tón ≈ #a7adb0 i ve stínu, lesk zůstává z mapy drsnosti
+    case 'galvanized': { const t = galvTex(); m = new THREE.MeshStandardMaterial({ map: t.map, normalMap: t.normalMap, roughnessMap: t.ormMap, metalnessMap: t.ormMap, metalness: 0.5, roughness: 0.95, color: 0xe6eaec }); break; }
     case 'powder': m = new THREE.MeshStandardMaterial({ color: colorOf(color, 0x114232), roughness: 0.55, metalness: 0.15 }); break;
     case 'steel-dark': m = new THREE.MeshStandardMaterial({ color: 0x2b2d2f, roughness: 0.5, metalness: 0.6 }); break;
     case 'stainless': m = new THREE.MeshStandardMaterial({ color: 0xd8dadc, roughness: 0.25, metalness: 1 }); break;
@@ -1073,30 +1075,47 @@ const ROOF_FILL_GLSL = `
   reflectedLight.indirectDiffuse += material.diffuseColor * ( ${ROOF_SHADE_FILL.toFixed(3)} * roofDark * ( 1.0 - smoothstep( 0.0, 0.5, roofSunVis ) ) );
 }
 #include <aomap_fragment>`;
-let roofFillWarned = false;
-function roofShadeCompile(sh) {
-  const lights = THREE.ShaderChunk.lights_fragment_begin;
-  if (!lights.includes(ROOF_SUN_MARK) || !sh.fragmentShader.includes('#include <aomap_fragment>')) {
-    if (!roofFillWarned) { roofFillWarned = true; console.warn('Rozptyl ve stínu pro střechy: neznámá verze shaderu three.js, vynechávám.'); }
-    return;
-  }
-  sh.fragmentShader = sh.fragmentShader
-    .replace('#include <lights_fragment_begin>', lights.replace(ROOF_SUN_MARK, ROOF_SUN_CAPTURE + ROOF_SUN_MARK))
-    .replace('#include <aomap_fragment>', ROOF_FILL_GLSL);
+// Omítky (plaster, plaster-rustic, i sloučené „plaster…·batch“): slabší doplňkový rozptyl ve stínu pro všechny
+// odstíny, aby fasáda odvrácená od slunce nebo ve vrženém stínu nebyla po tónování špinavě tmavá. Osvětlená fasáda
+// se nemění (na slunci zůstává ≈ #d8af78), doplněk mizí plynule s přímým sluncem.
+const PLASTER_SHADE_FILL = 0.16;
+const PLASTER_FILL_GLSL = `
+{
+  reflectedLight.indirectDiffuse += material.diffuseColor * ( ${PLASTER_SHADE_FILL.toFixed(3)} * ( 1.0 - smoothstep( 0.0, 0.5, roofSunVis ) ) );
 }
+#include <aomap_fragment>`;
+let roofFillWarned = false;
+function shadeFillCompile(fill) {
+  return (sh) => {
+    const lights = THREE.ShaderChunk.lights_fragment_begin;
+    if (!lights.includes(ROOF_SUN_MARK) || !sh.fragmentShader.includes('#include <aomap_fragment>')) {
+      if (!roofFillWarned) { roofFillWarned = true; console.warn('Rozptyl ve stínu pro střechy a omítky: neznámá verze shaderu three.js, vynechávám.'); }
+      return;
+    }
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <lights_fragment_begin>', lights.replace(ROOF_SUN_MARK, ROOF_SUN_CAPTURE + ROOF_SUN_MARK))
+      .replace('#include <aomap_fragment>', fill);
+  };
+}
+const roofShadeCompile = shadeFillCompile(ROOF_FILL_GLSL);
+const plasterShadeCompile = shadeFillCompile(PLASTER_FILL_GLSL);
 
 // Volá loader po sestavení vrstev. Až po sloučení geometrie (js/builders/batch.js), protože materiál
 // s vlastním onBeforeCompile se slučovat nedá a sloučené kopie si onBeforeCompile nepřenesou.
-// Najde materiály střech (název roof-…, i sloučené „roof-…·batch“) a doplní jim rozptyl ve stínu.
+// Najde materiály střech (název roof-…, i sloučené „roof-…·batch“) a doplní jim rozptyl ve stínu;
+// stejně (slabší doplněk) i omítky (plaster…).
 export function applyRoofShadeFill(root) {
   let n = 0;
   root.traverse((o) => {
     if (!o.material) return;
     for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
-      if (!m || !m.isMeshStandardMaterial || !/^roof-/.test(m.name || '') || m.userData.roofShadeFill) continue;
+      if (!m || !m.isMeshStandardMaterial || m.userData.roofShadeFill) continue;
+      const nm = m.name || '';
+      const roofM = /^roof-/.test(nm), plasterM = /^plaster/.test(nm);
+      if (!roofM && !plasterM) continue;
       m.userData.roofShadeFill = true;
-      m.onBeforeCompile = roofShadeCompile;
-      m.customProgramCacheKey = () => 'roof-shade-fill';
+      m.onBeforeCompile = roofM ? roofShadeCompile : plasterShadeCompile;
+      m.customProgramCacheKey = roofM ? () => 'roof-shade-fill' : () => 'plaster-shade-fill';
       m.needsUpdate = true;
       n++;
     }

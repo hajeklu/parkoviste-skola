@@ -43,8 +43,10 @@ navrhnout vlastníkovi souboru, ne přepsat cizí soubor.
 
 - `data/terrain.json`: pro každé LOD `x0,y0,x1,y1` (lokální m), `dem` (float32 LE, řádek 0 = sever,
   hodnoty `H - H0`, středy pixelů), `dem_w`, `dem_h`, `ortho` (JPEG pokrývající přesně bbox).
-- near = 280 m (DEM 1 m, ortofoto 4096 px ≈ 7 cm/px), mid = 1,2 km (4 m), far = 12 km (30 m),
-  hor = 30 km (100 m, Jizerské hory na horizontu, Polsko dopočítané).
+- near = 280 m (DEM 1 m, ortofoto 4096 px ≈ 7 cm/px), mid = 1,2 km (4 m). Dál model nesahá: terén
+  od 360 m od středu plynule mizí v oparu (barva oblohy u obzoru) a za okrajem leží plochý prstenec
+  stejné barvy. Kamera se drží u školy (střed otáčení max. 170 m od areálu, vzdálenost max. 320 m,
+  procházka max. 260 m od středu).
 - Vnější LOD mají díru tam, kde je jemnější LOD (nebo se kreslí pod ním o kousek níž), bez viditelných švů.
 - `getH(x, y)` vrací výšku terénu (three.js Y) bilineárně z nejjemnějšího dostupného DEM.
 - Ortofoto je z léta, dopoledne: stíny míří k SZ. **Slunce ve scéně: azimut ~135° (JV), výška ~45°**, aby
@@ -145,6 +147,35 @@ Plochy (`surface`) musí sledovat terén: rozdělit na síť ~0,5 m a výšku br
 - **Automatizace (pro screenshoty):** URL parametry `?v=0|A|B&cam=<id>&ui=0&q=high|low`;
   `window.__app = { ready, setVariant(v), setCamera(id), look(pos[3], target[3], fov), setLayer(name,on) }`;
   `window.__ready = true` až po načtení všech dat a ~10 vykreslených snímcích. Chyby do `console.error`.
+- **Kamera a kolize (`js/camguard.js`, jádro).** Kamera se nedostane pod terén, do budov ani skrz pevné prvky:
+  - Terén: `getH()` je přesně vykreslená síť (ověřeno raycastem proti všem LOD, rozdíl pod 1e-9 m), výška nad zemí se měří z ní.
+  - Tělesa se staví z dat po načtení (`collision.build(app.data, app.hiddenIn)`) jako konvexní mnohostěny: budovy (stěny
+    po okap + střecha s přesahem podle `roof`), zídky, ploty, zábradlí, brány (sloupky a křídla v poloze podle `open`), auta
+    a lidé (jen se zapnutou vrstvou „Auta a lidé“), kmeny stromů včetně hromadných `trees` (u modřínu i pásmo pahýlů pod
+    korunou), kůly nové výsadby, sloupy s ramenem svítidla VO, značky (sloupek se štíty) a vybavení podle `type` (branka
+    včetně sítě za sloupky). Koruny stromů a keře se neřeší, kamera jimi projde. Každé těleso ví, ve kterém stavu je vidět
+    (`remove`, `clear`, prvky variant); v porovnání A/B platí tělesa obou variant.
+  - Orbit: kamera je nejníž 1,2 m nad terénem a nejblíž 0,45 m od tělesa. Zoom (kolečko, pinch) se po přímce zastaví; otáčení
+    u země kameru zvedne po kouli kolem cíle (vzdálenost se nemění); o tělesa kamera klouže. Posun vede cíl i kameru po terénu,
+    cíl zůstává na povrchu (výška cíle z předvolby plynule klesá k nule). Sklon nejvýš 88° od svislice; předvolba z očí smí
+    začít níž (řidič od Frýdlantu 91°), sklon i minimální výška se pak jen zpřísňují zpět k mezím. Obal `controls.update()`
+    platí i pro volání z obsluhy událostí OrbitControls. U dotyku se `update()` v obsluze události vynechá: OrbitControls
+    vstupy obou prstů jen sečte a použije je (i s omezením) až smyčka snímků, jinak se pinch a posun dvěma prsty rozpadnou
+    na půlkroky tam a zpět a obraz kmitá. Přiblížení z pinche se rozloží do několika snímků (za snímek 35 % zbývajícího
+    měřítka), protože dotykové události chodí často řidčeji než snímky a netlumené přiblížení by se s tlumeným posunem
+    přetahovalo; zastavení zoomu u překážky zbytek zahodí. Když kameru při posunu zastaví těleso, zastaví se i cíl.
+    Zvednutí nad terén nesmí skončit v tělese. Ve vnitřním rohu (mezera mezi auty, kout budovy) kamera klouže jen podél
+    hrany, a kdyby se omezený pohyb vracel, stojí.
+  - Přelety mezi předvolbami: oblouk se zvětší tak, aby dráha vedla nad terénem a nad tělesy (vršek + 1,5 m); cílová poloha
+    se předem vysune z těles, aby se kamera na konci necukla.
+  - Chůze: chodec je kruh o poloměru 0,32 m a klouže po tělesech, která sahají do výšky 0,3 m až výška očí (vybavení nižší
+    než 0,6 m ne); ve vnitřním rohu se zastaví. Po změně varianty nebo vrstvy aut a lidí se z nově viditelného prvku vysune.
+  - Near rovina: `min(0,22 × výška nad terénem, 0,45 × vzdálenost k nejbližšímu tělesu / k)`, kde k je poměr vzdálenosti
+    rohu near roviny ke středu (podle `fov` a poměru stran); omezená na 0,07–12 m.
+  - Kontrola: `__app.camGuard.stats()` (snímky, průměrný a nejdelší čas kolizí v ms, počet snímků nad 0,5 ms, události
+    `lift`, `liftBlocked`, `zoomStop`, `slide`, `pushOut`, `wedge`, `hold`, `flightSlide`), `__app.collision` (`sweep`, `pushOut`, `distance`,
+    `solids`). Chodec dostává svět přes `walk.setWorld(collision, stav)` (dřív `setBlockers` s půdorysy budov).
+  - Nový druh pevného prvku (`kind`, typ `equipment`) potřebuje tvar v `js/camguard.js` (tabulka `EQUIP`), jinak jím kamera projde.
 
 ## Ověřování
 
@@ -262,3 +293,50 @@ Nové volitelné vlastnosti a změny vzhledu. Data bez nových vlastností se vy
 - Kabel je součástí kořene sloupu (slučuje se s ním, skryje se s ním). Ve stejné vrstvě patří sloupu s `wires_to`; když cíl
   leží v jiné vrstvě (např. sloup skrytý ve variantě, který loader staví zvlášť), patří tomu ze dvou sloupů, který se staví později.
   Odkaz na neexistující `id` se tiše ignoruje.
+
+## Doplněk – builders (vlna 4)
+
+Data bez nových vlastností se vykreslí jako dřív, pokud není uvedeno jinak.
+
+### `surface` a `marking` – náběh (`ramp`)
+
+- `ramp: { "from": [x, y], "to": [x, y], "offset_from": 0.03, "offset_to": 0.14 }` – offset nad terénem (nebo nad třetí složkou
+  vrcholů) se mění lineárně podle kolmého průmětu bodu na úsečku `from → to`, oříznuto na 0–1: před `from` platí `offset_from`,
+  za `to` platí `offset_to`. Nahrazuje `offset`; chybějící `offset_from` / `offset_to` = `offset` prvku (nebo výchozí podle materiálu).
+- Horní plocha, boky desky i jejich spodní hrana se počítají z téhož offsetu. Síť náběhu má krok nejvýš 0,5 m (plochy pod 60 m² 0,25 m).
+- Sousední plochy jednoho nástupiště mají mít stejný `ramp` (stejné `from`, `to` a offsety), pak na sebe navazují bez schodu.
+  Obrubník podél boku náběhu: `curb.height` jako pole výšek ve vrcholech.
+- `marking` (např. symbol na náběhu) bere stejný `ramp`; offsety pak zahrnují i výšku značení nad povrchem.
+
+### Materiály
+
+- `galvanized`: kovovost 0,5 (× mapa 0,9) místo 1, světlejší barva. Tón ≈ `#a7adb0` i bez silného odrazu okolí (dřív tmavý antracit).
+  Týká se všech pozinkovaných prvků: ploty, zábradlí, brány, sloupky značek a svítidel.
+- `applyRoofShadeFill(root)` nově doplňuje rozptyl ve stínu i omítkám (`plaster…`, i sloučeným): 0,16 × albedo jen tam, kam nesvítí
+  slunce. Osvětlená fasáda se nemění (škola na slunci ≈ `#deb47c` před i po).
+
+### `building` s `facade.decor`
+
+- Korunní římsa je výraznější: výška 0,62 m, vyložení 0,33 m (architráv, podložní lišta, vyložená deska, horní lišta), na vysoké
+  kvalitě se zubořezem (kvádříky 7 × 8 × 10 cm po 16 cm). Celá leží pod podhledem střechy: spustí se pod okap o tolik, kolik
+  vyžaduje sklon střechy a tloušťka střešní desky (u školy ≈ 0,58 m). Lizény, vlys a horní mez oken horního podlaží se posouvají
+  s ní. Dřív horní lišta prorážela krytinu (z ptačího pohledu světlá linka na střeše).
+- Podhled střechy je omítnutý v barvě `decor.color` (dřív dřevo), pokud data neuvádějí `roof.soffit`.
+- Sklepní okénka 0,50 × 0,46 m (dřív 0,6 × 0,4).
+- `doors[].style: "wood"`: osmiboká okénka ve 0,66 výšky dveří (dřív 1,6 m nad prahem), mezi spodní kazetou a okénky další kazeta.
+
+### Nápisy a symboly značení
+
+- `marking` typu `text` a `symbol` se kreslí do společného atlasu pro každou barvu (jeden materiál `marking-decal-<barva>`,
+  po sloučení vrstvy jedno volání kreslení). Rozlišení podle velikosti nápisu: vysoká kvalita ≈ 384 px/m (nejvýš 384 px na výšku),
+  stránka 1024 × 1024; nízká ≈ 240 px/m (nejvýš 224 px), stránka 1024 × 512. Když se stránka zaplní, přibude další.
+
+### Nízká kvalita (`quality: 'low'`)
+
+- Budovy mimo školu (`id` nezačíná `building-school`): okna bez otvoru ve stěně a ostění; rám, sklo a příčky jsou ploché obdélníky
+  1,5–3,5 cm před fasádou, parapet dvě plochy. Okna, parapety, ostění, dveřní rámy, mříže a kliky nevrhají stín (všechny budovy).
+  Škola má okna s ostěním jako na vysoké kvalitě, jen bez zubořezu.
+- Jednotlivé listnaté stromy (`tree`): kmen 6 segmentů, větve 4, bez větviček ke shlukům listí, kořenový náběh 10 segmentů.
+  Listí i rozmístění jako na vysoké kvalitě.
+- Atlas SPZ 1024 × 448 (dřív 2048 × 896).
+- Geometrie se staví podle kvality při načtení; přepnutí kvality za běhu (`setQuality`) budovy ani stromy nepřestaví.

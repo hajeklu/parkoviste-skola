@@ -13,6 +13,22 @@ export function H(x, y) {
 // výška bodu: třetí složka = absolutní Y, jinak terén
 export function baseY(p) { return (p.length > 2 && Number.isFinite(p[2])) ? p[2] : H(p[0], p[1]); }
 
+// Náběh (ramp: {from, to, offset_from, offset_to}): offset nad terénem se lineárně mění podle průmětu bodu
+// na úsečku from → to (před from platí offset_from, za to offset_to). Vrací funkci (x, y) -> offset,
+// nebo null, když náběh chybí nebo je neplatný (pak platí konstantní offset prvku).
+export function rampOffsetFn(ramp, fallback = 0) {
+  if (!ramp || !Array.isArray(ramp.from) || !Array.isArray(ramp.to)) return null;
+  const ax = +ramp.from[0], ay = +ramp.from[1], bx = +ramp.to[0], by = +ramp.to[1];
+  const dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy;
+  if (![ax, ay, bx, by].every(Number.isFinite) || L2 < 1e-6) return null;
+  const o0 = Number.isFinite(ramp.offset_from) ? ramp.offset_from : fallback;
+  const o1 = Number.isFinite(ramp.offset_to) ? ramp.offset_to : fallback;
+  return (x, y) => {
+    const t = ((x - ax) * dx + (y - ay) * dy) / L2;
+    return o0 + (o1 - o0) * (t < 0 ? 0 : t > 1 ? 1 : t);
+  };
+}
+
 export function headingToRotY(deg) { return -(deg || 0) * DEG; }
 export function v3(x, y, Y) { return new THREE.Vector3(x, Y, -y); }
 

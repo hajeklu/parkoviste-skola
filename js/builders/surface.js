@@ -1,7 +1,7 @@
 // Povrchy (desky sledující terén), vodorovné značení (dekály) a překryvné zóny.
 import * as THREE from 'three';
-import { getSurfaceMaterial, surfaceDefaults, makeCanvas, canvasTex, mulberry32, getMaterial } from '../materials.js';
-import { H, drapedGeometry, skirtGeometry, cleanRing, ringArea, longestEdgeAngle, centroid, offsetLine, polyLength, pointAt, gridTriangulate, DEG, mergeGeometries } from './util.js';
+import { getSurfaceMaterial, surfaceDefaults, makeCanvas, canvasTex, mulberry32, getMaterial, getQuality } from '../materials.js';
+import { H, drapedGeometry, skirtGeometry, cleanRing, ringArea, longestEdgeAngle, centroid, offsetLine, polyLength, pointAt, gridTriangulate, DEG, mergeGeometries, rampOffsetFn } from './util.js';
 
 function zOf(p) { return (p && p.length > 2 && Number.isFinite(p[2])) ? p[2] : NaN; }
 
@@ -12,13 +12,18 @@ export function buildSurface(f) {
   const mat = getSurfaceMaterial(f.material || 'concrete');
   const offset = f.offset ?? mat.offset;
   const hasZ = outer.every(p => Number.isFinite(zOf(p)));
-  const yTop = (x, y, z) => (hasZ && Number.isFinite(z)) ? z + (f.offset ?? 0) : H(x, y) + offset;
+  // náběh (ramp): offset se mění podél osy from → to; desku, boky i spodní hranu boků počítá z téhož offsetu
+  const ramp = rampOffsetFn(f.ramp, offset);
+  const yTop = ramp
+    ? (x, y, z) => ((hasZ && Number.isFinite(z)) ? z : H(x, y)) + ramp(x, y)
+    : (x, y, z) => (hasZ && Number.isFinite(z)) ? z + (f.offset ?? 0) : H(x, y) + offset;
   // vzor dlažby zarovnaný s nejdelší hranou (lze přepsat pattern_angle ve stupních od východu)
   const ang = f.pattern_angle !== undefined ? f.pattern_angle * DEG : longestEdgeAngle(outer);
   const ca = Math.cos(ang), sa = Math.sin(ang);
   const uvFn = (x, y) => [x * ca + y * sa, -x * sa + y * ca];
   const area = Math.abs(ringArea(outer));
-  const cell = f.cell || (area > 40000 ? 2 : area > 12000 ? 1 : 0.5);
+  let cell = f.cell || (area > 40000 ? 2 : area > 12000 ? 1 : 0.5);
+  if (ramp) cell = Math.min(cell, area < 60 ? 0.25 : 0.5); // sklon musí být vidět i na krátkém náběhu
   const top = drapedGeometry(outer, holes, { cell, yFn: yTop, uvFn });
   const grp = new THREE.Group();
   const mTop = new THREE.Mesh(top, mat.top);
@@ -32,7 +37,7 @@ export function buildSurface(f) {
     botFn: (x, y, yt) => Math.min(yt - thick, H(x, y) - 0.08),
   });
   const mSide = new THREE.Mesh(side, mat.side);
-  mSide.receiveShadow = true; mSide.castShadow = offset > 0.08;
+  mSide.receiveShadow = true; mSide.castShadow = Math.max(offset, f.ramp ? (f.ramp.offset_from ?? 0) : 0, f.ramp ? (f.ramp.offset_to ?? 0) : 0) > 0.08;
   grp.add(mSide);
   grp.userData.surfaceTopY = yTop;
   return grp;
@@ -117,40 +122,74 @@ function dashes(pts, dash, gap) {
   return out;
 }
 
-const decalCache = new Map();
-function textDecal(text, color, aspect) {
-  const key = 'T' + text + color + aspect;
-  if (decalCache.has(key)) return decalCache.get(key);
-  // písmo silničního značení: úzké, vysoké; kreslíme do plátna s poměrem stran
-  const W = 512, Hh = Math.round(512 * aspect);
-  const c = makeCanvas(W, Hh), g = c.getContext('2d');
-  g.clearRect(0, 0, W, Hh);
-  g.fillStyle = color === 'yellow' ? '#e8b820' : '#f2f2ec';
-  g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.save(); g.translate(W / 2, Hh / 2);
-  const fs = 200;
-  g.font = `bold ${fs}px "DIN Alternate", "Arial Narrow", Arial, sans-serif`;
-  const tw = g.measureText(text).width;
-  g.scale(W * 0.94 / tw, Hh * 0.9 / (fs * 0.74));
-  g.fillText(text, 0, fs * 0.04);
-  g.restore();
-  wearAlpha(g, W, Hh);
-  const t = canvasTex(c); decalCache.set(key, t); return t;
+// Nápisy a symboly vodorovného značení se kreslí do společného atlasu (stránka plátna pro každou barvu):
+// jedna textura a jeden materiál pro všechny nápisy, takže se po sloučení vrstvy kreslí jedním voláním.
+// Rozlišení podle skutečné velikosti nápisu (vysoká kvalita ≈ 384 px/m, nízká ≈ 240 px/m, nápis nejvýš
+// 384 / 224 px na výšku). Stránka má pevnou velikost (WebGL ji po nahrání nezvětší); když se zaplní, přibude další.
+const decalCache = new Map();   // klíč nápisu -> výřez atlasu { mat, u0, v0, u1, v1 }
+const atlasPages = new Map();   // barva -> [stránka]
+const ATLAS_PAD = 12;
+function atlasCfg() {
+  const low = getQuality() === 'low';
+  return { W: 1024, H: low ? 512 : 1024, dens: low ? 240 : 384, maxH: low ? 224 : 384, minH: low ? 64 : 96 };
 }
-function wearAlpha(g, W, Hh) {
-  const img = g.getImageData(0, 0, W, Hh); const r = mulberry32(3);
+function newAtlasPage(color) {
+  const { W, H } = atlasCfg();
+  const c = makeCanvas(W, H), g = c.getContext('2d');
+  g.clearRect(0, 0, W, H);
+  const tex = canvasTex(c);
+  const mat = new THREE.MeshStandardMaterial({ map: tex, transparent: false, alphaTest: 0.45, roughness: 0.6 });
+  mat.polygonOffset = true; mat.polygonOffsetFactor = -6; mat.polygonOffsetUnits = -24;
+  mat.name = 'marking-decal-' + (color || 'white');
+  return { c, g, tex, mat, W, H, x: ATLAS_PAD, y: ATLAS_PAD, rowH: 0 };
+}
+// wM × hM = rozměr nápisu v metrech; draw(g, x, y, w, h) kreslí do výřezu plátna
+function atlasSlot(key, color, wM, hM, draw) {
+  if (decalCache.has(key)) return decalCache.get(key);
+  const cfg = atlasCfg();
+  let hp = Math.round(Math.min(cfg.maxH, Math.max(cfg.minH, hM * cfg.dens)));
+  let wp = Math.round(hp * wM / hM);
+  const maxW = cfg.W - 2 * ATLAS_PAD;
+  if (wp > maxW) { hp = Math.round(hp * maxW / wp); wp = maxW; }
+  const list = atlasPages.get(color) || []; atlasPages.set(color, list);
+  let pg = list[list.length - 1];
+  const fits = (q) => {
+    if (q.x + wp + ATLAS_PAD > q.W) { q.x = ATLAS_PAD; q.y += q.rowH + ATLAS_PAD; q.rowH = 0; }
+    return q.y + hp + ATLAS_PAD <= q.H;
+  };
+  if (!pg || !fits(pg)) { pg = newAtlasPage(color); list.push(pg); }
+  const x = pg.x, y = pg.y;
+  pg.g.save(); pg.g.beginPath(); pg.g.rect(x, y, wp, hp); pg.g.clip();
+  pg.g.fillStyle = color === 'yellow' ? '#e8b820' : '#f2f2ec'; pg.g.strokeStyle = pg.g.fillStyle;
+  draw(pg.g, x, y, wp, hp);
+  pg.g.restore();
+  wearAlpha(pg.g, x, y, wp, hp);
+  pg.x += wp + ATLAS_PAD; pg.rowH = Math.max(pg.rowH, hp);
+  pg.tex.needsUpdate = true;
+  // CanvasTexture má flipY: řádek 0 plátna = v 1
+  const slot = { mat: pg.mat, u0: x / pg.W, u1: (x + wp) / pg.W, v0: 1 - (y + hp) / pg.H, v1: 1 - y / pg.H };
+  decalCache.set(key, slot);
+  return slot;
+}
+function textDecal(text, color, wM, hM) {
+  // písmo silničního značení: úzké, vysoké; roztažené na výřez
+  return atlasSlot('T' + text + '|' + color + '|' + wM.toFixed(3) + 'x' + hM.toFixed(3), color, wM, hM, (g, x, y, W, Hh) => {
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.translate(x + W / 2, y + Hh / 2);
+    const fs = 200;
+    g.font = `bold ${fs}px "DIN Alternate", "Arial Narrow", Arial, sans-serif`;
+    const tw = g.measureText(text).width;
+    g.scale(W * 0.94 / tw, Hh * 0.9 / (fs * 0.74));
+    g.fillText(text, 0, fs * 0.04);
+  });
+}
+function wearAlpha(g, x, y, W, Hh) {
+  const img = g.getImageData(x, y, W, Hh); const r = mulberry32(3);
   for (let i = 0; i < W * Hh; i++) if (img.data[i * 4 + 3] > 0 && r() > 0.985) img.data[i * 4 + 3] *= 0.4;
-  g.putImageData(img, 0, 0);
+  g.putImageData(img, x, y);
 }
-function wheelchairDecal(color) {
-  const key = 'W' + color;
-  if (decalCache.has(key)) return decalCache.get(key);
-  const S = 512, c = makeCanvas(S, S), g = c.getContext('2d');
-  g.fillStyle = color === 'yellow' ? '#e8b820' : '#f2f2ec';
-  g.strokeStyle = g.fillStyle;
-  drawWheelchair(g, S / 2, S / 2, S * 0.92);
-  wearAlpha(g, S, S);
-  const t = canvasTex(c); decalCache.set(key, t); return t;
+function wheelchairDecal(color, sizeM) {
+  return atlasSlot('W|' + color + '|' + sizeM.toFixed(3), color, sizeM, sizeM, (g, x, y, W, Hh) => drawWheelchair(g, x + W / 2, y + Hh / 2, Math.min(W, Hh) * 0.92));
 }
 // mezinárodní symbol přístupnosti (ISA), vyplněný; cx, cy střed, s velikost
 export function drawWheelchair(g, cx, cy, s) {
@@ -182,7 +221,9 @@ function rectPoly(cx, cy, ang, w, h) { // w podél ang, h kolmo
 export function buildMarking(f) {
   const color = f.color || 'white';
   const off = f.offset ?? 0.022;
-  const yFn = (x, y, z) => (Number.isFinite(z) ? z : H(x, y)) + off;
+  // značení na náběhu (ramp jako u surface, offset_from/offset_to už včetně výšky nad povrchem)
+  const ramp = rampOffsetFn(f.ramp, off);
+  const yFn = ramp ? (x, y, z) => (Number.isFinite(z) ? z : H(x, y)) + ramp(x, y) : (x, y, z) => (Number.isFinite(z) ? z : H(x, y)) + off;
   const polys = [];
   const type = f.type || 'line-solid';
   let decal = null;
@@ -216,25 +257,22 @@ export function buildMarking(f) {
       const txt = f.text || 'K+R';
       h = f.size || 1.4; // výška písmen ve směru heading
       w = f.text_width || Math.max(0.5, h * 0.42 * txt.length * 0.62);
-      decal = textDecal(txt, color, h / w);
+      decal = textDecal(txt, color, w, h);
     } else {
       h = w = f.size || 1.3;
-      decal = wheelchairDecal(color);
+      decal = wheelchairDecal(color, h);
     }
     // obdélník: osa „nahoru“ textu = ang
     const ca = Math.cos(ang), sa = Math.sin(ang);
     const corner = (u, v) => [cx + v * ca + u * sa, cy + v * sa - u * ca]; // u vpravo (kolmo), v nahoru (ve směru ang)
     const poly = [corner(-w / 2, -h / 2), corner(w / 2, -h / 2), corner(w / 2, h / 2), corner(-w / 2, h / 2)];
-    const uvFn = (x, y) => { const dx = x - cx, dy = y - cy; const v = dx * ca + dy * sa, u = dx * sa - dy * ca; return [u / w + 0.5, v / h + 0.5]; };
+    // UV do výřezu atlasu (0–1 v nápisu → u0..u1, v0..v1)
+    const du = decal.u1 - decal.u0, dv = decal.v1 - decal.v0;
+    const uvFn = (x, y) => { const dx = x - cx, dy = y - cy; const v = dx * ca + dy * sa, u = dx * sa - dy * ca;
+      const uu = Math.min(1, Math.max(0, u / w + 0.5)), vv = Math.min(1, Math.max(0, v / h + 0.5));
+      return [decal.u0 + uu * du, decal.v0 + vv * dv]; };
     const g = drapedGeometry(poly, [], { cell: 0.5, yFn, uvFn });
-    const key = 'decal' + (decal.uuid);
-    let m = decalCache.get(key);
-    if (!m) {
-      m = new THREE.MeshStandardMaterial({ map: decal, transparent: false, alphaTest: 0.45, roughness: 0.6 });
-      m.polygonOffset = true; m.polygonOffsetFactor = -6; m.polygonOffsetUnits = -24;
-      decalCache.set(key, m);
-    }
-    const mesh = new THREE.Mesh(g, m); mesh.receiveShadow = true;
+    const mesh = new THREE.Mesh(g, decal.mat); mesh.receiveShadow = true;
     return mesh;
   }
   if (!polys.length) return null;

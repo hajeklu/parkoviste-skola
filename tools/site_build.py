@@ -6,7 +6,7 @@ Zdroje: RÚIAN (data/base.json, _work/site/dl/ruian_buildings_mid.json), DMR 5G 
 a stromů), ortofoto ČÚZK (polohy, barvy střech, plochy), výkres C.1 studie (stávající oplocení, METEO,
 TS, sjezd), panoramata Mapy.cz 2022 (_work/refs: barvy fasády, typ oplocení, meteostanice, značky).
 Ručně odečtené prvky jsou v sekci MANUAL níže (souřadnice odečtené z ortofota v _work/site/ex_*.jpg)."""
-import json, os, sys
+import json, math, os, sys
 import numpy as np
 import cv2
 from PIL import Image
@@ -20,6 +20,7 @@ import site_buildings as SB
 
 OUT = os.path.join(ROOT, 'data', 'site.json')
 SCHOOL_ZONE = (-60.0, 70.0, -50.0, 60.0)     # x0, x1, y0, y1: stromy jednotlivě
+MODEL_R = 400.0                              # m od středu: dál model nesahá (stromy, budovy)
 SPEC_STATS = ["Stání pro zaměstnance", "Stání K+R", "Vzdálenost parkoviště od sportovního hřiště",
               "Vzdálenost parkoviště od dětského hřiště", "Nové zpevněné plochy", "Kácení stromů", "Nová výsadba",
               "Přechod pro chodce", "Zásobování", "Zábor zahrady školy", "Dotčené pozemky", "Orientační cena"]
@@ -342,6 +343,9 @@ def main():
 
     # ---------------- střední zóna
     mid_trees, mid_buildings = mid_zone()
+    # model je jen škola a blízké okolí: terén od 360 m mizí v oparu (js/terrain.js), dál nic nestojí
+    mid_trees = [t for t in mid_trees if math.hypot(t[0], t[1]) <= MODEL_R]
+    mid_buildings = [b for b in mid_buildings if math.hypot(*np.mean(np.array(b['footprint'], dtype=float).reshape(-1, 2), axis=0)) <= MODEL_R]
     feats.append({'id': 'trees-mid', 'kind': 'trees', 'items': mid_trees,
                   'note': 'Střední zóna 1,2 km: stromy z nDSM (1 m), v lese ředěné, okraje lesa zachované.'})
     feats += mid_buildings
@@ -582,12 +586,28 @@ def utilities():
     """Podzemní sítě, které ovlivňují varianty. Kreslí se jen jako překryvná zóna (přepínač zón): ochranné pásmo."""
     # plynovodní přípojka PE DN32 z výkresu C.1 studie (_work/pdf/sit_300.png, px (475, 977) -> (1860, 2030) -> (2575, 2033),
     # převod tools/varA_util.px2loc): od sousedního dvora 235/1 šikmo přes zahradu, pak souběžně se silnicí
-    # ≈ 4,2 m za hranicí pozemku ke vstupní cestě; dál ke škole ve výkresu nepokračuje
+    # ≈ 4,2 m za hranicí pozemku ke vstupní cestě, kde končí uzávěrem u potrubí PVC DN 80 (níže)
     gas = [(-28.45, -6.08), (8.29, -3.63), (19.75, 6.26)]
     band = buffer_line(gas, 2.0)       # ochranné pásmo NTL/STL přípojky 1 m na obě strany
+    # potrubí PVC DN 80 z výkresu C.1 (svislá čárkovaná čára px (2573, 1752) -> (2587, 2830), popis „PVC DN 80“ ve vozovce,
+    # jižně od silnice značka plynovodu „P“ jako u přípojky PE DN32, která se na ně napojuje uzávěrem u px (2560, 2033)):
+    # od fasády školy přes zahradu, chodník a silnici k jihu; dál na jih výkres pokračuje, model končí za souvisejícím chodníkem
+    pvc = [(15.81, 10.71), (31.02, -6.3)]
+    # dva podzemní kabely nn z trafostanice („Trasa nn podz“, px V ≈ 1816–1870, ≈ 0,4 m od sebe) na východ pod dnešním
+    # trávníkem k U ≈ 2470–2490 px, kde se stáčejí k budově školy; osa mezi kabely, pásmo 1 m od krajních kabelů
+    nn = [(-16.69, -17.59), (-15.66, -18.77), (-8.15, -12.47), (-0.03, -5.69), (6.14, -0.52), (11.32, 3.85), (15.83, 7.7),
+          (15.45, 8.13)]
     return [{'id': 'util-plyn-pe32', 'kind': 'zone', 'type': 'utility', 'color': '#a05ad8', 'utility': 'gas',
              'line': [list(p) for p in gas], 'polygon': r2(band),
-             'note': 'Plynovodní přípojka PE DN32 s ochranným pásmem 1 m (poloha podle výkresu C.1 studie, ověřit vytyčením).'}]
+             'note': 'Plynovodní přípojka PE DN32 s ochranným pásmem 1 m (poloha podle výkresu C.1 studie, ověřit vytyčením).'},
+            {'id': 'util-plyn-pvc80', 'kind': 'zone', 'type': 'utility', 'color': '#a05ad8', 'utility': 'gas',
+             'line': [list(p) for p in pvc], 'polygon': r2(buffer_line(pvc, 2.0)),
+             'note': 'Potrubí PVC DN 80 od školy pod zahradou a silnicí k jihu, podle značky ve výkresu C.1 plynovod; ochranné '
+                     'pásmo 1 m (poloha podle výkresu C.1 studie, orientačně, ověřit vytyčením).'},
+            {'id': 'util-nn-ts', 'kind': 'zone', 'type': 'utility', 'color': '#e8197d', 'utility': 'power',
+             'line': [list(p) for p in nn], 'polygon': r2(buffer_line(nn, 2.4)),
+             'note': 'Dva podzemní kabely nn z trafostanice ke škole s ochranným pásmem 1 m (poloha podle výkresu C.1 studie, '
+                     'orientačně, ověřit vytyčením).'}]
 
 
 def labels():
@@ -612,8 +632,9 @@ def meta():
                       'Stromy: nDSM (DMP 1G − DMR 5G, skenování 2009–2013) ověřené novějším ortofotem; mladší zeleň je doplněná ručně a může chybět.',
                       'Oplocení, sjezd, meteostanice a trafostanice podle výkresu C.1 studie a ortofota.',
                       'Dopravní značky A 12a podle výkresu C.2 studie (stávající stav), A 10 a zpomalovací semafor podle panoramat 2022 (±5 m).',
-                      'Sloupy venkovního vedení nn podle stínů v ortofotu (±1–2 m); plynovodní přípojka PE DN32 podle výkresu C.1 studie, '
-                      'zobrazená jako ochranné pásmo 1 m ve vrstvě zón (poloha neověřená vytyčením).',
+                      'Sloupy venkovního vedení nn podle stínů v ortofotu (±1–2 m); plynovodní přípojka PE DN32, potrubí PVC DN 80 '
+                      'a podzemní kabely nn z trafostanice podle výkresu C.1 studie, zobrazené jako ochranné pásmo 1 m ve vrstvě zón '
+                      '(poloha neověřená vytyčením).',
                       'Vývěska, rozcestník a lavička na trávníku u křižovatky podle panoramat 2022, polohy orientační (±2–3 m).']}
 
 

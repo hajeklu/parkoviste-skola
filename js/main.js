@@ -10,6 +10,7 @@ import { loadScene } from './loader.js';
 import { initUI, LabelLayer } from './ui.js';
 import { createCompare } from './compare.js';
 import { createWalk } from './walk.js';
+import { createCollisionWorld, createCamGuard, ORBIT_MIN_H } from './camguard.js';
 
 const P = new URLSearchParams(location.search);
 const isTouch = matchMedia('(pointer: coarse)').matches;
@@ -17,15 +18,25 @@ const isSmall = Math.min(window.innerWidth, window.innerHeight) < 600;
 const showUI = P.get('ui') !== '0';
 const T0 = performance.now();
 window.__appStarted = true;
+// hláška o starém prohlížeči z index.html (bez HTMLScriptElement.supports) neplatí, když se modul přesto spustil
+(() => { const l = document.getElementById('loading'); if (l && l.classList.contains('error')) { l.classList.remove('error'); const st = l.querySelector('.status'); if (st) st.textContent = 'Načítám…'; } })();
 
 // Kvalita: parametr q > ruční volba uložená v prohlížeči > odhad podle zařízení (a po startu rychlý test plynulosti).
 const QKEY = 'parkoviste-skola:quality';
 const readStored = () => { try { return localStorage.getItem(QKEY); } catch (e) { return null; } };
 let qSource = 'auto';
 let quality;
+// Telefon a tablet: vysoká kvalita potřebuje ~0,5 GB grafické paměti (ortofoto 4096², stíny, AO). Ruční volba se proto
+// na dotykovém nebo malém zařízení neukládá (platí do zavření stránky) a dříve uložená se nepoužije: jinak by každá
+// další návštěva startovala ve vysoké kvalitě a při nedostatku paměti by záložka padala opakovaně.
+const mobileDevice = isTouch || isSmall;
+const forgetStoredHigh = () => { try { if (localStorage.getItem(QKEY) === 'high') localStorage.removeItem(QKEY); } catch (e) { /* soukromý režim */ } };
 if (['high', 'low'].includes(P.get('q'))) { quality = P.get('q'); qSource = 'url'; }
-else if (['high', 'low'].includes(readStored())) { quality = readStored(); qSource = 'stored'; }
-else quality = (isTouch || isSmall) ? 'low' : 'high';
+else if (readStored() === 'low' || (readStored() === 'high' && !mobileDevice)) { quality = readStored(); qSource = 'stored'; }
+else {
+  if (readStored() === 'high') forgetStoredHigh();
+  quality = mobileDevice ? 'low' : 'high';
+}
 
 window.__ready = false;
 
@@ -145,11 +156,36 @@ controls.dampingFactor = 0.085;
 controls.screenSpacePanning = false;
 controls.zoomToCursor = true;
 controls.minDistance = 1.5;
-controls.maxDistance = 2500;
-controls.maxPolarAngle = THREE.MathUtils.degToRad(98);
+controls.maxDistance = 320;   // model je jen škola a blízké okolí (terén za ~0,4 km mizí v oparu)
+// ze spoda se dívat nedá (88° od svislice); předvolby z očí smí začít níž (js/camguard.js, rohatka)
+controls.maxPolarAngle = THREE.MathUtils.degToRad(88);
 controls.rotateSpeed = 0.6;
 controls.panSpeed = 0.9;
 controls.target.copy(toWorld(5, 6, 0));
+
+// Kamera zůstává u školy: střed otáčení se drží v kruhu AREA_R kolem areálu a kamera se při
+// posunu za okraj posune s ním. Obaluje controls.update() dřív než kolize, ty se tak řeší až po něm.
+const AREA_C = toWorld(12, 6, 0), AREA_R = 170;
+{
+  const upd = controls.update.bind(controls);
+  const d = new THREE.Vector3();
+  controls.update = function (dt) {
+    const r = upd(dt);
+    d.set(controls.target.x - AREA_C.x, 0, controls.target.z - AREA_C.z);
+    const L = d.length();
+    if (L <= AREA_R) return r;
+    d.multiplyScalar(1 - AREA_R / L);
+    controls.target.sub(d);
+    camera.position.sub(d);
+    return true;
+  };
+}
+
+// Kolize kamery s terénem a pevnými prvky (js/camguard.js): obaluje controls.update(), tělesa se doplní
+// po načtení dat. Stav pro viditelnost těles: varianta (v porovnání A i B) a vrstva aut a lidí.
+const collision = createCollisionWorld({ getH });
+const camState = () => ({ v: (compare && compare.active) ? 'cmp' : (app ? app.variant : '0'), life: !!(app && app.layers.life) });
+const guard = createCamGuard({ camera, controls, world: collision, getH, state: camState });
 
 let dirty = 3;
 let idleTimer = 0;
@@ -199,14 +235,23 @@ function resize() {
   setupPost();
   if (app.labels) app.labels.setSize(w, h);
   requestRender();
+  // otočení telefonu při chůzi: zorný úhel podle nového poměru stran (na výšku širší, na šířku jako předvolba)
+  const wp = app.camId && PRESETS[app.camId];
+  if (walk.active && wp && wp.walk) {
+    camera.fov = fitAspect(wp).fov;
+    camera.updateProjectionMatrix();
+  }
   // otočení telefonu: předvolba na výšku / na šířku (jen když s kamerou uživatel nehýbal)
   if (app.refreshCamera) app.refreshCamera();
 }
 
-// Panel vlevo na desktopu zakrývá část obrazu: optický střed kamery se posune do volné části vpravo
-// od panelu (setViewOffset), aby cíl předvolby nebyl pod panelem. Obdélník panelu dostane i vrstva
-// popisků (popisky pod panelem se skryjí).
+// Rozbalený panel zakrývá část obrazu: optický střed kamery se posune do volné části (setViewOffset), aby cíl
+// předvolby nebyl pod panelem. Panel vlevo (desktop, telefon na šířku): střed vpravo od panelu. Panel dole přes
+// celou šířku (telefon na výšku): střed nad panel; měřítko obrazu se nemění (camera.zoom vyrovná vyšší virtuální
+// snímek). Posun se mění plynule (stepViewOffset ve smyčce). Obdélník panelu dostane i vrstva popisků
+// (popisky pod panelem se skryjí).
 const viewAspect = () => (canvas.clientWidth || window.innerWidth) / (canvas.clientHeight || window.innerHeight);
+const viewOff = { p: 0, q: 0, tp: 0, tq: 0 };   // p = šířka panelu vlevo, q = výška panelu dole (px); t* = cíl
 function panelRectNow() {
   const el = document.getElementById('panel');
   if (!showUI || !el || el.offsetParent === null) return null;
@@ -220,14 +265,37 @@ function applyViewOffset() {
   const h = canvas.clientHeight || window.innerHeight;
   const pr = panelRectNow();
   app.panelRect = pr ? { l: pr.l, t: pr.t, r: pr.r, b: pr.b } : null;
-  const side = pr && window.innerWidth >= 720 && !pr.el.classList.contains('collapsed') && pr.l < 40 && pr.r < w * 0.6 && pr.b - pr.t > h * 0.4;
-  const p = side ? Math.round(pr.r) : 0;
-  app.viewInset = p;
-  camera.aspect = (w + p) / h;
-  if (p) camera.setViewOffset(w + p, h, 0, 0, w, h);
+  const open = pr && !pr.el.classList.contains('collapsed');
+  const side = open && pr.l < w * 0.15 && pr.t < h * 0.3 && pr.r < w * 0.6 && pr.b - pr.t > h * 0.4;
+  const bottom = open && !side && pr.l < w * 0.1 && pr.r > w * 0.9 && pr.t > h * 0.25 && pr.t < h * 0.85;
+  viewOff.tp = side ? Math.round(pr.r) : 0;
+  viewOff.tq = bottom ? Math.round(h - pr.t) : 0;
+  app.viewInset = viewOff.tp;
+  app.viewInsetBottom = viewOff.tq;
+  // před startem a bez rozhraní hned, jinak plynule
+  if (!app.ready || !showUI) { viewOff.p = viewOff.tp; viewOff.q = viewOff.tq; }
+  setProjection(w, h);
+  // porovnání: dělicí čára nesmí zůstat pod panelem (otočení telefonu, rozbalení panelu)
+  if (app.layoutCompare) app.layoutCompare(true);
+  requestRender();
+}
+function setProjection(w, h) {
+  const p = Math.round(viewOff.p), q = Math.round(viewOff.q);
+  camera.aspect = (w + p) / (h + q);
+  camera.zoom = h / (h + q);
+  if (p || q) camera.setViewOffset(w + p, h + q, 0, q, w, h);
   else camera.clearViewOffset();
   camera.updateProjectionMatrix();
-  requestRender();
+}
+function stepViewOffset(dt) {
+  if (viewOff.p === viewOff.tp && viewOff.q === viewOff.tq) return false;
+  const k = Math.min(1, dt * 11);
+  for (const [c, t] of [['p', 'tp'], ['q', 'tq']]) {
+    viewOff[c] += (viewOff[t] - viewOff[c]) * k;
+    if (Math.abs(viewOff[t] - viewOff[c]) < 0.75) viewOff[c] = viewOff[t];
+  }
+  setProjection(canvas.clientWidth || window.innerWidth, canvas.clientHeight || window.innerHeight);
+  return true;
 }
 
 // ---------- vykreslení ----------
@@ -349,24 +417,33 @@ function presetWorld(p0) {
   };
 }
 
+const clearanceOf = (p) => p.y - ground(p.x, -p.z);
+
 function flyTo(dest, { instant = false, duration = 1.5 } = {}) {
+  dest = { ...dest, pos: dest.pos.clone() };
+  guard.resolve(dest.pos);
   if (instant) {
     flight = null;
     camera.position.copy(dest.pos);
     controls.target.copy(dest.target);
     camera.fov = dest.fov;
     camera.updateProjectionMatrix();
+    guard.reset();
     controls.update();
     requestRender();
     return;
   }
   const dist = camera.position.distanceTo(dest.pos);
+  // přelet obloukem nad terénem a budovami: oblouk se zvětší, kde by přímá dráha vedla terénem nebo tělesy
+  const floor = Math.min(ORBIT_MIN_H, Math.max(0.3, clearanceOf(camera.position)), Math.max(0.3, clearanceOf(dest.pos)));
+  const p0 = camera.position.clone();
   flight = {
     t: 0,
     dur: Math.min(2.4, Math.max(0.9, duration * (0.6 + Math.min(dist, 400) / 400))),
-    p0: camera.position.clone(), t0: controls.target.clone(), f0: camera.fov,
+    p0, t0: controls.target.clone(), f0: camera.fov,
     p1: dest.pos.clone(), t1: dest.target.clone(), f1: dest.fov,
-    arc: Math.min(60, dist * 0.18),
+    arc: guard.flightArc(p0, dest.pos, Math.min(60, dist * 0.18), floor),
+    floor, prev: p0.clone(),
   };
   controls.enabled = false;
 }
@@ -377,6 +454,9 @@ function updateFlight(dt) {
   const k = ease(Math.min(flight.t, 1));
   camera.position.lerpVectors(flight.p0, flight.p1, k);
   camera.position.y += Math.sin(Math.PI * k) * flight.arc;
+  // pojistka: z minulé polohy klouzat po tělesech, držet nad terénem (oblouk by to měl zajistit sám)
+  if (flight.t < 1) guard.guardFlight(flight.prev, camera.position, flight.floor);
+  flight.prev.copy(camera.position);
   controls.target.lerpVectors(flight.t0, flight.t1, k);
   camera.fov = flight.f0 + (flight.f1 - flight.f0) * k;
   camera.updateProjectionMatrix();
@@ -384,19 +464,23 @@ function updateFlight(dt) {
   if (flight.t >= 1) {
     flight = null;
     controls.enabled = !walk.active;
+    guard.reset();
     controls.update();
   }
   return true;
 }
 
 const walk = createWalk({
-  camera, dom: canvas, getH: ground, toWorld,
+  camera, dom: canvas, getH: ground,
   onChange: () => requestRender(),
   onExit: () => { controls.enabled = true; app.ui && app.ui.onWalk(false); },
   // tlačítko ✕ na dotykové liště (na telefonu není Esc)
   onClose: () => app.setCamera('ptaci', { instant: false }),
 });
 app.walk = walk;
+app.camGuard = guard;
+app.collision = collision;
+walk.setWorld(collision, camState);
 
 // Přechod varianty (značení zebra): dítě stojí 0,6 m za jeho koncem na straně školy a dívá se přes
 // vozovku, mírně doleva (k Dolní Řasnici), odkud jedou auta v bližším pruhu; zebra je v dolní části záběru.
@@ -531,14 +615,15 @@ let labels = null;
 let lastNear = -1;
 const tmpV = new THREE.Vector3();
 
+// Výšku nad terénem a kolize hlídá js/camguard.js (orbit, přelet) a js/walk.js (chůze); tady jen
+// poslední pojistka a meze cíle.
 function clampCamera() {
   if (walk.active) return;
   const gh = ground(camera.position.x, -camera.position.z);
-  if (camera.position.y < gh + 0.45) {
-    camera.position.y = gh + 0.45;
+  if (camera.position.y < gh + 0.3) {
+    camera.position.y = gh + 0.3;
+    app.camClampHits = (app.camClampHits || 0) + 1;
   }
-  const gt = ground(controls.target.x, -controls.target.z);
-  if (controls.target.y < gt - 0.5) controls.target.y = gt;
   // nepouštět pohled daleko mimo podklady
   const lim = 2500;
   controls.target.x = THREE.MathUtils.clamp(controls.target.x, -lim, lim);
@@ -549,7 +634,13 @@ function updateClipping() {
   const gh = ground(camera.position.x, -camera.position.z);
   const hAbove = Math.max(0.1, camera.position.y - gh);
   app.camHeight = hAbove;
-  const near = THREE.MathUtils.clamp(hAbove * 0.22, 0.12, 12);
+  // near rovina nesmí uříznout terén pod kamerou ani blízkou fasádu, plot či auto (pak by bylo vidět skrz)
+  const st = camState();
+  const dSolid = collision.distance(camera.position, collision.mask(st.v), st.life, THREE.MathUtils.clamp(hAbove * 0.6, 2, 30));
+  // rohy near roviny leží dál než její střed: koeficient podle zorného úhlu a poměru stran
+  const tv = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) / camera.zoom, th = tv * camera.aspect;
+  const corner = Math.sqrt(1 + tv * tv + th * th);
+  const near = THREE.MathUtils.clamp(Math.min(hAbove * 0.22, dSolid * 0.45 / corner), 0.07, 12);
   if (Math.abs(near - lastNear) / Math.max(lastNear, 1e-3) > 0.04) {
     camera.near = near;
     camera.updateProjectionMatrix();
@@ -566,6 +657,7 @@ function frame() {
   const dt = Math.min(clock.getDelta(), 0.1);
   let moving = false;
   if (updateFlight(dt)) moving = true;
+  if (stepViewOffset(dt)) moving = true;
   if (walk.active) { if (walk.update(dt)) moving = true; }
   else if (!flight && controls.enabled) { if (controls.update(dt)) moving = true; }
   if (moving) requestRender();
@@ -573,6 +665,8 @@ function frame() {
   // Na klidu se nekreslí (šetří baterii). Dočtené textury si o překreslení řeknou samy (onLoad níž);
   // jen během jejich načítání se pro jistotu kreslí dvakrát za sekundu.
   if (dirty <= 0 && !(THREE.DefaultLoadingManager.isLoading && idleTimer >= 0.5)) return;
+  // ztracený kontext WebGL: počkat na obnovu (dirty zůstává, po obnově se překreslí)
+  if (ctxLost) return;
   idleTimer = 0;
   clampCamera();
   updateClipping();
@@ -619,8 +713,10 @@ app.bench = (n = 30) => {
 app.setQuality = (q, opts = {}) => {
   if (!['high', 'low'].includes(q)) return false;
   if (opts.user) {
-    qSource = app.qualitySource = 'user';
-    try { localStorage.setItem(QKEY, q); } catch (e) { /* soukromý režim */ }
+    const temp = q === 'high' && mobileDevice;
+    qSource = app.qualitySource = temp ? 'session' : 'user';
+    try { if (temp) localStorage.removeItem(QKEY); else localStorage.setItem(QKEY, q); } catch (e) { /* soukromý režim */ }
+    if (temp && q !== quality) app.ui && app.ui.toast('Vysoká kvalita je na telefonu náročná na paměť a baterii. Platí jen do zavření stránky; když se zobrazení zasekne nebo zčerná, přepněte na Nízkou.', 9000);
   }
   if (q === quality) { app.ui && app.ui.onQuality(q); return true; }
   quality = app.quality = q;
@@ -667,6 +763,79 @@ function autoQualityTest() {
   };
   requestAnimationFrame(tick);
 }
+
+// ---------- ztráta kontextu WebGL ----------
+// Prohlížeč může kontext zrušit (nedostatek paměti, návrat aplikace z pozadí na telefonu, reset GPU). three.js ho
+// obnoví a textury znovu nahraje samo; stránka ale kreslí jen na vyžádání, takže po obnově je potřeba překreslit.
+// Obsah vykreslený jednou při startu je ale pryč: oblohu (odrazy, opar) umí jádro vykreslit znovu (sky.restore),
+// atlas vzdálených stromů (builders, render target) ne – bez něj by zmizel les v pozadí. Když ve scéně takový
+// obsah je, stránka se znovu načte a vrátí se do stejného stavu (varianta, porovnání a pohled jsou v adrese,
+// poloha kamery a vrstvy se předají přes sessionStorage, viz restoreAfterReload).
+let ctxLost = false;
+const RKEY = 'parkoviste-skola:restore';
+function bakedTexturesInScene() {
+  let n = 0;
+  const own = new Set([scene.environment, sky.skyCube, sky.skyEquirect].filter(Boolean));
+  scene.traverse((o) => {
+    if (n || !o.material) return;
+    for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
+      for (const k of ['map', 'alphaMap', 'emissiveMap', 'normalMap', 'roughnessMap', 'aoMap']) {
+        const t = m && m[k];
+        if (t && t.isRenderTargetTexture && !own.has(t)) { n++; return; }
+      }
+    }
+  });
+  return n > 0;
+}
+function reloadKeepingState() {
+  try {
+    const st = { t: Date.now(), layers: { ...app.layers }, camId: app.camId || null, touched: camTouched,
+      pos: camera.position.toArray(), target: controls.target.toArray(), fov: camera.fov,
+      walk: walk.active ? (() => {
+        const d = camera.getWorldDirection(new THREE.Vector3());
+        return { x: camera.position.x, y: -camera.position.z, heading: THREE.MathUtils.radToDeg(Math.atan2(d.x, -d.z)), eye: walk.eye };
+      })() : null,
+      collapsed: document.getElementById('panel') ? document.getElementById('panel').classList.contains('collapsed') : true,
+      reloads: ((readRestore() || {}).reloads || 0) + 1 };
+    sessionStorage.setItem(RKEY, JSON.stringify(st));
+  } catch (e) { /* soukromý režim: načte se výchozí pohled */ }
+  location.reload();
+}
+function readRestore() {
+  try {
+    const st = JSON.parse(sessionStorage.getItem(RKEY) || 'null');
+    return st && Date.now() - st.t < 120000 ? st : null;
+  } catch (e) { return null; }
+}
+canvas.addEventListener('webglcontextlost', (e) => {
+  e.preventDefault();               // bez toho by prohlížeč kontext neobnovil
+  ctxLost = true;
+  app.contextLost = (app.contextLost || 0) + 1;
+  if (app.ui) app.ui.toast('Obnovuji 3D zobrazení…', 60000, 'ctx');
+}, false);
+canvas.addEventListener('webglcontextrestored', () => {
+  ctxLost = false;
+  // atlas stromů a podobný obsah jádro znovu nevykreslí: načíst stránku znovu (nejvýš jednou za 2 minuty,
+  // aby se při opakované ztrátě kontextu stránka nenačítala dokola; pak zůstane obnova na místě)
+  const prev = readRestore();
+  if (app.ready && bakedTexturesInScene() && !(prev && prev.reloads >= 1)) {
+    if (app.ui) app.ui.toast('Obnovuji 3D zobrazení…', 60000, 'ctx');
+    reloadKeepingState();
+    return;
+  }
+  try { sky.restore(); } catch (e) { console.error('Oblohu se po obnově kontextu nepodařilo překreslit', e); }
+  // Na telefonu ve vysoké kvalitě bývá příčinou nedostatek paměti: dál v nízké (volba se zapomene).
+  if (mobileDevice && quality === 'high') {
+    forgetStoredHigh();
+    qSource = app.qualitySource = 'auto';
+    app.setQuality('low');
+    app.ui && app.ui.toast('3D zobrazení je zpět, v nízké kvalitě: vysoká je pro toto zařízení náročná na paměť.', 8000);
+  } else if (app.ui) app.ui.hideToast('ctx');
+  requestRender(6);
+}, false);
+// návrat na záložku / do prohlížeče: překreslit (některé prohlížeče obsah plátna na pozadí zahodí)
+document.addEventListener('visibilitychange', () => { if (!document.hidden) requestRender(3); });
+window.addEventListener('pageshow', () => requestRender(3));
 
 // ---------- start ----------
 async function start() {
@@ -719,15 +888,12 @@ async function start() {
     console.error('Chyba při sestavení scény', e);
   }
 
-  // chodec neprochází budovami (obrysy z RÚIAN a budovy ze site.json)
-  const blockers = [];
-  if (app.data.base && Array.isArray(app.data.base.buildings)) {
-    for (const b of app.data.base.buildings) if (b.rings && b.rings[0]) blockers.push(b.rings[0]);
+  // svět kolizí kamery a chodce: budovy, zídky, ploty, auta, kmeny… ze všech stavů (js/camguard.js)
+  try {
+    collision.build(app.data, app.hiddenIn);
+  } catch (e) {
+    console.error('Kolize kamery se nepodařilo připravit', e);
   }
-  for (const f of (app.data.site && app.data.site.features) || []) {
-    if (f && f.kind === 'building' && Array.isArray(f.footprint) && f.footprint.length >= 3) blockers.push(f.footprint);
-  }
-  walk.setBlockers(blockers);
   app.timing.sceneMs = Math.round(performance.now() - T0);
   // popisky za budovami: zjednodušené hmoty budov ze site.json (stěny po okap, střecha jako komolý jehlan)
   try {
@@ -737,6 +903,23 @@ async function start() {
     console.error('Zákryt popisků budovami se nepodařilo připravit', e);
   }
   finish();
+}
+
+// Po znovunačtení kvůli ztrátě kontextu WebGL (reloadKeepingState): vrstvy, panel a poloha kamery jako předtím.
+function restoreAfterReload() {
+  const st = readRestore();
+  if (!st || !showUI) return;
+  // záznam zůstává (kvůli počtu znovunačtení) jen do vypršení; poloha se použije jednou
+  try { sessionStorage.setItem(RKEY, JSON.stringify({ ...st, pos: null, walk: null })); } catch (e) { /* nic */ }
+  for (const [k, v] of Object.entries(st.layers || {})) if (k in app.layers && app.layers[k] !== v) app.setLayer(k, v);
+  if (st.collapsed === false && app.ui && app.ui.setCollapsed) app.ui.setCollapsed(false);
+  if (st.walk && PRESETS.chodec) {
+    app.setCamera('chodec');
+    walk.enter({ x: st.walk.x, y: st.walk.y, heading: st.walk.heading, eye: st.walk.eye, fov: camera.fov });
+  } else if (Array.isArray(st.pos) && Array.isArray(st.target) && st.touched) {
+    flyTo({ pos: new THREE.Vector3().fromArray(st.pos), target: new THREE.Vector3().fromArray(st.target), fov: st.fov || camera.fov }, { instant: true });
+    camTouched = true;
+  }
 }
 
 // Dokončení startu; volá se po načtení dat, nebo z pojistky, kdyby se načítání zaseklo.
@@ -751,6 +934,7 @@ function finish(fromWatchdog = false) {
     if (P.get('cmp') === '1') app.setCompare(true, parseFloat(P.get('split')) || undefined);
     const startCam = PRESETS[P.get('cam')] ? P.get('cam') : 'ptaci';
     app.setCamera(startCam, { instant: true });
+    restoreAfterReload();
     ui.refresh();
     labels.refresh(scene);
     syncURL();

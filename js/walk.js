@@ -1,15 +1,11 @@
 // Režim chodce: WASD / šipky, rozhlížení tažením myši (nebo prstu), výška očí 1,2 m (dítě) / 1,7 m (dospělý).
-// Kamera se drží terénu; do budov z RÚIAN se nevchází.
+// Kamera se drží terénu. Chodec je kruh o poloměru 0,32 m, který klouže po pevných prvcích světa kolizí
+// (js/camguard.js: budovy, zídky, ploty, zábradlí, brány s křídly podle `open`, auta a lidé, kmeny stromů, sloupy):
+// do budov ani skrz ploty se nedostane, korunami stromů ano.
 import * as THREE from 'three';
+import { WALK_RADIUS } from './camguard.js';
 
-function pointInPolygon(x, y, poly) {
-  let inside = false;
-  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-    const xi = poly[i][0], yi = poly[i][1], xj = poly[j][0], yj = poly[j][1];
-    if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / ((yj - yi) || 1e-12) + xi)) inside = !inside;
-  }
-  return inside;
-}
+const WALK_R = 260;   // procházka: nejvýš tolik metrů od středu areálu
 
 export function createWalk({ camera, dom, getH, onChange, onExit, onClose }) {
   const state = {
@@ -20,8 +16,9 @@ export function createWalk({ camera, dom, getH, onChange, onExit, onClose }) {
     eye: 1.7,
     eyeCur: 1.7,
     keys: new Set(),
-    blockers: [],
     touchMove: 0,
+    pad: new Set(),   // tlačítka ▲ ▼ držená prstem
+    padHold: 0,       // jak dlouho je drží (s): po chvíli chůze zrychlí
   };
 
   const look = new THREE.Vector3();
@@ -77,7 +74,7 @@ export function createWalk({ camera, dom, getH, onChange, onExit, onClose }) {
     if (a) state.keys.delete(a);
     if (e.key === 'Shift') state.keys.delete('run');
   });
-  window.addEventListener('blur', () => state.keys.clear());
+  window.addEventListener('blur', () => { state.keys.clear(); state.pad.clear(); });
 
   // ---- dotyková tlačítka ----
   const pad = document.createElement('div');
@@ -93,19 +90,58 @@ export function createWalk({ camera, dom, getH, onChange, onExit, onClose }) {
   });
   for (const b of pad.querySelectorAll('button[data-a]')) {
     const a = b.dataset.a;
-    b.addEventListener('pointerdown', (e) => { state.keys.add(a); e.preventDefault(); });
-    for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, () => state.keys.delete(a));
+    b.addEventListener('pointerdown', (e) => { state.keys.add(a); state.pad.add(a); e.preventDefault(); });
+    for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, () => { state.keys.delete(a); state.pad.delete(a); });
   }
 
-  function blocked(x, y) {
-    for (const poly of state.blockers) if (pointInPolygon(x, y, poly)) return true;
-    return false;
+  // ---- kolize ----
+  let world = null, worldState = null, lastKey = '';
+  const pa = new THREE.Vector3(), pb = new THREE.Vector3(), cpt = new THREE.Vector3();
+  const rangeAt = (x, y) => { const g = getH(x, y); return [g + 0.3, g + state.eyeCur + 0.1]; };
+  // vytlačit chodce z těles (start, změna varianty); vrací true, když se pohnul
+  function pushOutHere(maxStep = Infinity) {
+    if (!world) return false;
+    const s = worldState(), mask = world.mask(s.v);
+    const [lo, hi] = rangeAt(state.x, state.y);
+    pa.set(state.x, (lo + hi) / 2, -state.y);
+    const m = world.pushOut(pa, WALK_RADIUS, mask, s.life, true, lo, hi, maxStep);
+    if (m > 0) { state.x = pa.x; state.y = -pa.z; }
+    return m > 0;
+  }
+  // posun z (x, y) do (nx, ny) s klouzáním po tělesech
+  function moveTo(nx, ny) {
+    if (!world) { state.x = nx; state.y = ny; return; }
+    const s = worldState(), mask = world.mask(s.v);
+    const [lo, hi] = rangeAt(state.x, state.y);
+    const ym = (lo + hi) / 2;
+    pa.set(state.x, ym, -state.y); pb.set(nx, ym, -ny);
+    let px = 0, pz = 0;   // normála předchozího nárazu
+    for (let it = 0; it < 3; it++) {
+      const h = world.sweep(pa, pb, WALK_RADIUS, mask, s.life, true, lo, hi);
+      if (!h) { pa.copy(pb); break; }
+      // chodec už je v tělese (nemělo by nastat): vytlačit a tento krok nepokračovat
+      if (h.inside) { world.pushOut(pa, WALK_RADIUS, mask, s.life, true, lo, hi); break; }
+      cpt.lerpVectors(pa, pb, Math.max(0, h.t - 1e-4));
+      // zbytek pohybu podél stěny (vodorovně)
+      let rx = pb.x - cpt.x, rz = pb.z - cpt.z;
+      const L = Math.hypot(h.nx, h.nz) || 1, ux = h.nx / L, uz = h.nz / L;
+      const dn = rx * ux + rz * uz;
+      if (dn < 0) { rx -= ux * dn; rz -= uz * dn; }
+      // vnitřní roh: podél druhé stěny by vedl zpět do první, tak se chodec zastaví
+      if (it > 0 && rx * px + rz * pz < -1e-9) { rx = 0; rz = 0; }
+      px = ux; pz = uz;
+      pa.copy(cpt);
+      pb.set(cpt.x + rx, ym, cpt.z + rz);
+      if (it === 2 || (rx === 0 && rz === 0)) { pb.copy(pa); break; }
+    }
+    state.x = pa.x; state.y = -pa.z;
   }
 
   const api = {
     get active() { return state.active; },
     get eye() { return state.eye; },
-    setBlockers(polys) { state.blockers = polys || []; },
+    // svět kolizí (js/camguard.js) a funkce vracející { v: '0'|'A'|'B'|'cmp', life: bool }
+    setWorld(w, getState) { world = w; worldState = getState; },
     enter({ x, y, heading = 0, eye, fov }) {
       state.active = true;
       state.x = x; state.y = y;
@@ -115,12 +151,15 @@ export function createWalk({ camera, dom, getH, onChange, onExit, onClose }) {
       state.eyeCur = state.eye;
       if (fov) { camera.fov = fov; camera.updateProjectionMatrix(); }
       pad.hidden = !matchMedia('(pointer: coarse)').matches;
+      pushOutHere();
+      if (world) lastKey = (() => { const s = worldState(); return world.mask(s.v) + ':' + s.life; })();
       apply();
     },
     exit(silent) {
       if (!state.active) return;
       state.active = false;
       state.keys.clear();
+      state.pad.clear();
       pad.hidden = true;
       if (!silent && onExit) onExit();
     },
@@ -133,7 +172,10 @@ export function createWalk({ camera, dom, getH, onChange, onExit, onClose }) {
       if (!state.active) return false;
       let moved = false;
       const K = state.keys;
-      const speed = K.has('run') ? 4.2 : 1.5;
+      // Telefon nemá Shift: po 1,2 s držení ▲ / ▼ chůze plynule zrychlí na rychlost běhu (za další 1,5 s).
+      state.padHold = state.pad.size ? state.padHold + dt : 0;
+      const ramp = THREE.MathUtils.smoothstep(state.padHold, 1.2, 2.7);
+      const speed = K.has('run') ? 4.2 : 1.5 + (4.2 - 1.5) * ramp;
       let f = 0, s = 0;
       if (K.has('f')) f += 1;
       if (K.has('b')) f -= 1;
@@ -148,12 +190,16 @@ export function createWalk({ camera, dom, getH, onChange, onExit, onClose }) {
         const len = Math.hypot(f, s);
         const nx = state.x + (fx * f + rx * s) / len * speed * dt;
         const ny = state.y + (fy * f + ry * s) / len * speed * dt;
-        if (!blocked(nx, ny)) { state.x = nx; state.y = ny; }
-        else if (!blocked(nx, state.y)) state.x = nx;
-        else if (!blocked(state.x, ny)) state.y = ny;
-        state.x = THREE.MathUtils.clamp(state.x, -580, 580);
-        state.y = THREE.MathUtils.clamp(state.y, -580, 580);
+        moveTo(nx, ny);
+        // procházka jen po škole a blízkém okolí (dál terén mizí v oparu, js/terrain.js)
+        const ox = state.x - 12, oy = state.y - 6, oL = Math.hypot(ox, oy);
+        if (oL > WALK_R) { state.x = 12 + ox * WALK_R / oL; state.y = 6 + oy * WALK_R / oL; }
         moved = true;
+      }
+      // jiná varianta nebo vrstva aut a lidí: chodec nesmí zůstat v nově viditelném prvku
+      if (world) {
+        const ws = worldState(), k = world.mask(ws.v) + ':' + ws.life;
+        if (k !== lastKey) { lastKey = k; if (pushOutHere()) moved = true; }
       }
       if (Math.abs(state.eyeCur - state.eye) > 0.001) {
         state.eyeCur += (state.eye - state.eyeCur) * Math.min(1, dt * 6);

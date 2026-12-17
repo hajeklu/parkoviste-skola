@@ -400,6 +400,8 @@ export function genBroadleaf(o) {
   const cr = o.cr, ry = ch / 2, cy = cb + ry;
   const center = new THREE.Vector3(0, cy, 0);
   const low = o.low;
+  // lite (jednotlivé stromy na nízké kvalitě): méně segmentů kůry a bez větviček ke shlukům listí; listí i náhoda jako u plné kvality
+  const lite = low || o.lite;
   // laloky koruny
   const lobes = []; const nl = 5 + Math.floor(r() * 4);
   for (let i = 0; i < nl; i++) { const d = randDir(r); d.y = Math.abs(d.y) * 0.7 + 0.1; d.normalize(); lobes.push([d, rr(r, 0.1, 0.28)]); }
@@ -417,12 +419,12 @@ export function genBroadleaf(o) {
     tp.push(new THREE.Vector3(lean.x * t * t + Math.sin(t * 5 + r()) * 0.02 * h * 0.1, y, lean.z * t * t));
     trd.push(r0 * (1 - t * 0.45) * (t < 0.08 ? 1.25 - t * 3 : 1));
   }
-  tube(wood, tp, trd, low ? 6 : 9);
+  tube(wood, tp, trd, lite ? 6 : 9);
   // kořenový náběh: jedna uzavřená rotační plocha s 5–6 laloky (u země až 1,6× poloměr kmene), kůra a UV jako kmen
   if (!low && kind !== 'young') {
     const segH = trunkTop / nseg;
     const rAt = (y) => { const f = Math.max(0, y) / segH; const i = Math.min(nseg - 1, Math.floor(f)); return trd[i] + (trd[i + 1] - trd[i]) * (f - i); };
-    rootFlare(wood, tp[0], rAt, Math.min(0.6, trunkTop * 0.5), r, 18);
+    rootFlare(wood, tp[0], rAt, Math.min(0.6, trunkTop * 0.5), r, lite ? 10 : 18);
   }
   // hlavní větve
   const limbs = [];
@@ -445,14 +447,14 @@ export function genBroadleaf(o) {
     const mid = start.clone().addScaledVector(dir, L * 0.5); mid.y += L * 0.08; mid.x += rr(r, -1, 1) * L * 0.08; mid.z += rr(r, -1, 1) * L * 0.08;
     const pts = [start, start.clone().lerp(mid, 0.5), mid, mid.clone().lerp(end, 0.5), end];
     const lr = r0 * (kind === 'birch' ? 0.4 : 0.55);
-    tube(wood, pts, [lr, lr * 0.8, lr * 0.6, lr * 0.42, lr * 0.25], low ? 4 : 6);
+    tube(wood, pts, [lr, lr * 0.8, lr * 0.6, lr * 0.42, lr * 0.25], lite ? 4 : 6);
     limbs.push({ pts, dir, lr });
   }
   // vrcholový výhon
   if (kind !== 'fruit') {
     const tt = tp[tp.length - 1];
     const top = new THREE.Vector3(tt.x + rr(r, -0.3, 0.3), cb + ch * 0.92, tt.z + rr(r, -0.3, 0.3));
-    tube(wood, [tt, tt.clone().lerp(top, 0.5), top], [trd[trd.length - 1], trd[trd.length - 1] * 0.5, 0.01], low ? 4 : 6);
+    tube(wood, [tt, tt.clone().lerp(top, 0.5), top], [trd[trd.length - 1], trd[trd.length - 1] * 0.5, 0.01], lite ? 4 : 6);
     limbs.push({ pts: [tt, tt.clone().lerp(top, 0.5), top], dir: new THREE.Vector3(0, 1, 0), lr: trd[trd.length - 1] * 0.6 });
   }
   // shluky listí
@@ -475,10 +477,12 @@ export function genBroadleaf(o) {
     for (const L of limbs) { const ld = L.pts[L.pts.length - 1].clone().sub(center).normalize(); const s = ld.dot(d); if (s > bd) { bd = s; best = L; } }
     if (best && !low) {
       const sIdx = 1 + Math.floor(r() * (best.pts.length - 2));
-      const s0 = best.pts[sIdx].clone();
-      const e = s0.clone().lerp(cpos, 0.9);
-      const m = s0.clone().lerp(e, 0.5); m.y += 0.1 * cs;
-      tube(wood, [s0, m, e], [best.lr * 0.35, best.lr * 0.2, 0.008], 4);
+      if (!lite) {
+        const s0 = best.pts[sIdx].clone();
+        const e = s0.clone().lerp(cpos, 0.9);
+        const m = s0.clone().lerp(e, 0.5); m.y += 0.1 * cs;
+        tube(wood, [s0, m, e], [best.lr * 0.35, best.lr * 0.2, 0.008], 4);
+      }
     }
   }
   const tint = o.tint || [1, 1, 1];
@@ -691,7 +695,7 @@ export function buildTree(f) {
     const kind = sp === 'young' ? 'young' : sp === 'birch' ? 'birch' : sp === 'fruit' ? 'fruit' : 'deciduous';
     const cr = f.crown_r || (kind === 'young' ? 0.7 : kind === 'birch' ? h * 0.2 : kind === 'fruit' ? h * 0.45 : h * 0.33);
     const cb = f.crown_base ?? (kind === 'young' ? h * 0.6 : kind === 'fruit' ? Math.min(1.4, h * 0.3) : kind === 'birch' ? h * 0.35 : h * 0.3);
-    gen = genBroadleaf({ h, cr, cb, seed, kind, tint: f.tint });
+    gen = genBroadleaf({ h, cr, cb, seed, kind, tint: f.tint, lite: getQuality() === 'low' });
   }
   const leafKind = sp === 'conifer' ? 'conifer' : sp === 'larch' ? 'larch' : sp === 'birch' ? 'birch' : sp === 'fruit' ? 'fruit' : sp === 'young' ? 'young' : 'deciduous';
   const w = new THREE.Mesh(gen.wood, barkMaterial(sp)); w.castShadow = true; w.receiveShadow = true;

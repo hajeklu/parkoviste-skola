@@ -86,9 +86,10 @@ function makeSky(sunDir, showSunDisc) {
 }
 
 // Obloha převedená do malé ekvirektangulární textury (azimut × výška). Slouží k měření jasu
-// oblohy (kalibrace slunce) a jako barva oparu pro vzdálený terén.
-function cubeToEquirect(renderer, cubeTex, w = 128, h = 64) {
-  const rt = new THREE.WebGLRenderTarget(w, h, {
+// oblohy (kalibrace slunce) a jako barva oparu pro vzdálený terén. S `target` jen znovu vykreslí do
+// existujícího cíle (po obnově kontextu WebGL), bez měření.
+function cubeToEquirect(renderer, cubeTex, w = 128, h = 64, target = null) {
+  const rt = target || new THREE.WebGLRenderTarget(w, h, {
     type: THREE.HalfFloatType, depthBuffer: false,
     minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false,
   });
@@ -117,6 +118,7 @@ function cubeToEquirect(renderer, cubeTex, w = 128, h = 64) {
   renderer.setRenderTarget(prev);
   quad.geometry.dispose();
   mat.dispose();
+  if (target) return { texture: rt.texture, rt, stats: null };
   let stats = null;
   try {
     const buf = new Uint16Array(w * h * 4);
@@ -145,7 +147,7 @@ function cubeToEquirect(renderer, cubeTex, w = 128, h = 64) {
   } catch (e) {
     console.warn('Měření oblohy selhalo', e);
   }
-  return { texture: rt.texture, stats };
+  return { texture: rt.texture, rt, stats };
 }
 
 export function createSky(renderer, scene, quality) {
@@ -203,12 +205,13 @@ export function createSky(renderer, scene, quality) {
   const look = { ...LOOK };
   const envTintOf = () => new THREE.Color(...look.envTint).multiply(wb);
   let envRT2 = null;
-  function rebuildEnv() {
+  // lost = po ztrátě kontextu WebGL: staré cíle patří zaniklému kontextu, neuvolňovat (jen zahodit)
+  function rebuildEnv(lost = false) {
     tintSky(envSky, envTintOf(), look.envSat);
     const pm = new THREE.PMREMGenerator(renderer);
     const rt2 = pm.fromScene(envScene, 0, 0.1, 100000);
-    if (scene.environment) scene.environment.dispose();
-    if (envRT2) envRT2.dispose();
+    if (scene.environment && !lost) scene.environment.dispose();
+    if (envRT2 && !lost) envRT2.dispose();
     envRT2 = rt2;
     scene.environment = rt2.texture;
     pm.dispose();
@@ -294,6 +297,13 @@ export function createSky(renderer, scene, quality) {
       return { ...look, lightScale };
     },
     setQuality,
+    // Po obnově kontextu WebGL: obsah vykreslený při startu (obloha pro odrazy, krychle a ekvirektangulární
+    // obloha pro opar terénu) je pryč, vykreslit znovu do stejných cílů (terén drží odkaz na skyEquirect).
+    restore() {
+      cubeCam.update(renderer, envScene);
+      cubeToEquirect(renderer, cubeRT.texture, eq.rt.width, eq.rt.height, eq.rt);
+      rebuildEnv(true);
+    },
     // Vzdálenost stínů podle pohledu (dál = hrubší kaskády).
     setShadowDistance(d) {
       sun.shadow.camera.far = d;

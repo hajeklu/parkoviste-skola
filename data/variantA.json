@@ -10,7 +10,7 @@
    "Nové zpevněné plochy": "≈ 410 m² (parkoviště ≈ 240 m²)",
    "Kácení stromů": "1 strom + rododendron (dle studie); navíc modřín ≈ 14 m a strom ≈ 5,5 m (studie neuvádí)",
    "Nová výsadba": "8 stromů",
-   "Přechod pro chodce": "nový, 3,0 m, mimo osu vchodu, se zábradlím",
+   "Přechod pro chodce": "nový, 3,0 m, ≈ 4 m mimo osu vchodu, osvětlený, se zábradlím",
    "Zásobování": "z vozovky el. bránou 4,0 m vedle přechodu",
    "Zábor zahrady školy": "≈ 360 m² z p. č. 235/2 (z toho zpevněno ≈ 330 m²)",
    "Dotčené pozemky": "235/2, 2180/1; 238/1 ≈ 5 m² (souhlas vlastníka nebo výkup); u silnice souhlas KSS LK a PČR",
@@ -25,8 +25,15 @@
    "Minus: výjezd z parkoviště potřebuje kácení stromu kvůli rozhledu a zákaz vjezdu B 1 s výjimkou; úprava hrany silnice (zálivy K+R, nová obruba) vyžaduje souhlas kraje (KSS LK) a Policie ČR.",
    "Minus: zásobovací vozidlo za bránou (plocha hluboká jen ≈ 2,3 m) pokračuje přes chodník a po cestě ke vchodu, kterou chodí děti.",
    "Stávající zpomalovací semafor u jižního okraje silnice stojí v rozhledovém poli přechodu; studie ho nekreslí, musel by se přemístit.",
-   "Studie u jižního okraje vozovky západně od zálivů K+R vyznačuje místo pro případnou výhybnu na navazujícím úseku směrem k Frýdlantu (mimo rozsah studie, orientačně).",
+   "Západně od vjezdu se vozovka zužuje z ≈ 6,1 m na stávajících ≈ 5,0 m. Studie tu dává značku A 6b pro řidiče od Dolní Řasnice (význam odvozený z výkresu) a u jižního okraje vyznačuje místo pro případnou výhybnu směrem k Frýdlantu (mimo rozsah studie, orientačně).",
+   "Ověřit: sítě. Podle výkresu C.1 vede pod uličkou a stáními 2–4 parkoviště plynovodní přípojka PE DN 32 a pod uličkou a stáním 2 dva kabely nn z trafostanice ke škole; ochranu, přeložky ani chráničky studie neřeší. Tři nové stromy podél chodníku stojí ≈ 1,6–1,7 m od osy přípojky (≈ 0,6–0,7 m za ochranným pásmem 1 m) a ≈ 1,8–1,9 m od kabelů nn. Od školy vede pod chodníkem a silnicí potrubí PVC DN 80 (podle značky ve výkresu plynovod): jeden nový strom je od něj ≈ 1,9 m; západní svítidlo přechodu stojí ve výkresu přímo nad ním. Polohu sítí je potřeba ověřit vytyčením a se správci sítí.",
+   "Ověřit: stanice ČHMÚ zůstává podle studie na místě, ≈ 1,0 m od nového zeleného pásu a ≈ 1,5 m od stání. Vliv parkujících aut a shrnutého sněhu na měření studie neřeší; zda stanice u parkoviště může zůstat, je potřeba projednat s ČHMÚ.",
+   "Studie neřeší: nové oplocení. Plot a zídka podél silnice se odstraní a výkres nový plot nekreslí, takže zahrada školy i se sportovním hřištěm bude otevřená k novému chodníku a zálivům K+R; zábradlí odděluje od silnice jen chodník mezi K+R a přechodem.",
+   "Studie neřeší: odvodnění. Parkoviště a zálivy K+R mají vsakovací dlažbu; vpusti, žlaby ani vsakovací objekty výkres nekreslí (ve vizualizaci nejsou). Vsakování navrhne a ověří projektant.",
+   "Studie neřeší: sníh. Místo na shrnutý sníh z parkoviště, chodníku a K+R výkres neuvádí; kolem parkoviště je jen úzký zelený pás (≈ 0,4 m), za ním trávník zahrady.",
+   "Osvětlení přechodu: studie požaduje úpravu veřejného osvětlení včetně adaptačních zón. Vizualizace ukazuje jen dvě svítidla u jižního nástupiště v místě značek výkresu; typ a výška svítidel jsou orientační.",
    "Jde o studii (stupeň TST): prvky varianty A jsou převzaté z výkresů studie s přesností cca ±0,1 m. Vozovka, stromy a okolí jsou z ortofota, DMP a katastru (±1–3 m); jižní okraj vozovky je doplněný podle výkresu studie.",
+   "Předpoklady vizualizace (studie je neuvádí): náběhy u snížených obrub (přechod, stání č. 1, ponechaný sjezd) jsou kreslené jako plynulý sklon přes varovný a hladký pás, skutečný sklon navrhne projektant podle vyhlášky 398/2009 Sb.; pruh ≈ 0,6 m mezi novým pásem u silnice a stávajícím plotem východně od brány je doplněný dlažbou ve výšce chodníku (plot je podle ortofota ≈ 0,2 m dál od silnice než ve výkresu; do výměr se nepočítá); vodicí čáry V 4 pokračují za okrajem výkresu po okraji stávající vozovky.",
    "Orientační cena je jen hrubý odhad z výměr (studie cenu neuvádí); výměry jsou orientační.",
    "Kácení: studie uvádí 1 strom kvůli rozhledu (jedna koruna ≈ Ø 10 m u sjezdu k trafostanici) a rododendron. Podle leteckých dat (DMP 1G a ortofoto) stojí v ploše stavby ještě 2 stromy, které by stavba odstranila také: modřín ≈ 14 m v zálivu K+R a strom ≈ 5,5 m u jižního nástupiště; dále 3 keře u původního plotu.",
    "Pozemky: stavba zasahuje i na 238/1 ≈ 5 m² (jižní nástupiště). Vlastník neověřen; podmínkou je jeho souhlas nebo výkup části pozemku.",
@@ -961,6 +968,18 @@
     ]
    ],
    "offset": 0.08,
+   "ramp": {
+    "from": [
+     3.77,
+     -9.26
+    ],
+    "to": [
+     4.29,
+     -9.85
+    ],
+    "offset_from": 0.03,
+    "offset_to": 0.14
+   },
    "holes": [
     [
      [
@@ -981,7 +1000,7 @@
      ]
     ]
    ],
-   "note": "Bezbariérový přístup ze stání č. 1 na chodník (snížená obruba), dlažba bez zkosených hran"
+   "note": "Bezbariérový přístup ze stání č. 1 na chodník (snížená obruba), dlažba bez zkosených hran; sklon náběhu je předpoklad vizualizace"
   },
   {
    "id": "a-access-st1-tactile",
@@ -1006,6 +1025,18 @@
     ]
    ],
    "offset": 0.04,
+   "ramp": {
+    "from": [
+     3.77,
+     -9.26
+    ],
+    "to": [
+     4.29,
+     -9.85
+    ],
+    "offset_from": 0.03,
+    "offset_to": 0.14
+   },
    "note": "Varovný pás u snížené obruby"
   },
   {
@@ -1324,7 +1355,19 @@
      3.89
     ]
    ],
-   "offset": 0.08
+   "offset": 0.08,
+   "ramp": {
+    "from": [
+     25.27,
+     3.78
+    ],
+    "to": [
+     24.78,
+     4.35
+    ],
+    "offset_from": 0.03,
+    "offset_to": 0.145
+   }
   },
   {
    "id": "a-cross-n-smooth-r",
@@ -1445,7 +1488,19 @@
      2.58
     ]
    ],
-   "offset": 0.08
+   "offset": 0.08,
+   "ramp": {
+    "from": [
+     25.27,
+     3.78
+    ],
+    "to": [
+     24.78,
+     4.35
+    ],
+    "offset_from": 0.03,
+    "offset_to": 0.145
+   }
   },
   {
    "id": "a-cross-n-smooth-b2",
@@ -1469,7 +1524,19 @@
      4.41
     ]
    ],
-   "offset": 0.08
+   "offset": 0.08,
+   "ramp": {
+    "from": [
+     25.27,
+     3.78
+    ],
+    "to": [
+     24.78,
+     4.35
+    ],
+    "offset_from": 0.03,
+    "offset_to": 0.145
+   }
   },
   {
    "id": "a-cross-n-warning",
@@ -1494,7 +1561,19 @@
     ]
    ],
    "offset": 0.04,
-   "note": "Varovný pás 0,40 m podél snížené obruby přechodu a vjezdu"
+   "ramp": {
+    "from": [
+     25.27,
+     3.78
+    ],
+    "to": [
+     24.78,
+     4.35
+    ],
+    "offset_from": 0.03,
+    "offset_to": 0.145
+   },
+   "note": "Varovný pás 0,40 m podél snížené obruby přechodu a vjezdu; sklon náběhu je předpoklad vizualizace"
   },
   {
    "id": "a-strip-east-1",
@@ -1518,7 +1597,19 @@
      7.72
     ]
    ],
-   "note": "Zpevněný pás 0,6 m mezi novou obrubou a stávajícím oplocením (vozovka zúžena na ~6 m)"
+   "ramp": {
+    "from": [
+     38.12,
+     14.97
+    ],
+    "to": [
+     38.89,
+     15.64
+    ],
+    "offset_from": 0.14,
+    "offset_to": 0.04
+   },
+   "note": "Zpevněný pás 0,6 m mezi novou obrubou a stávající hranou vozovky (vozovka zúžena na ~6 m)"
   },
   {
    "id": "a-strip-east-2",
@@ -1565,7 +1656,91 @@
      42.3,
      18.61
     ]
-   ]
+   ],
+   "ramp": {
+    "from": [
+     43.07,
+     19.28
+    ],
+    "to": [
+     42.3,
+     18.61
+    ],
+    "offset_from": 0.14,
+    "offset_to": 0.04
+   }
+  },
+  {
+   "id": "a-strip-east-back-1",
+   "kind": "surface",
+   "material": "paving-sidewalk-smooth",
+   "polygon": [
+    [
+     28.82,
+     8.84
+    ],
+    [
+     37.97,
+     16.69
+    ],
+    [
+     38.43,
+     16.16
+    ],
+    [
+     29.24,
+     8.37
+    ]
+   ],
+   "ramp": {
+    "from": [
+     38.12,
+     14.97
+    ],
+    "to": [
+     38.89,
+     15.64
+    ],
+    "offset_from": 0.14,
+    "offset_to": 0.04
+   },
+   "note": "Pruh mezi novým pásem a stávajícím plotem: studie ho neřeší, ve vizualizaci doplněný ve výšce chodníku (předpoklad)"
+  },
+  {
+   "id": "a-strip-east-back-2",
+   "kind": "surface",
+   "material": "paving-sidewalk-smooth",
+   "polygon": [
+    [
+     41.44,
+     19.61
+    ],
+    [
+     45.85,
+     23.3
+    ],
+    [
+     46.27,
+     22.81
+    ],
+    [
+     41.89,
+     19.09
+    ]
+   ],
+   "ramp": {
+    "from": [
+     43.07,
+     19.28
+    ],
+    "to": [
+     42.3,
+     18.61
+    ],
+    "offset_from": 0.14,
+    "offset_to": 0.04
+   },
+   "note": "Pruh mezi novým pásem a stávajícím plotem: studie ho neřeší, ve vizualizaci doplněný ve výšce chodníku (předpoklad)"
   },
   {
    "id": "a-oldsjezd-smooth",
@@ -1590,7 +1765,19 @@
     ]
    ],
    "offset": 0.08,
-   "note": "Před ponechaným stávajícím sjezdem"
+   "ramp": {
+    "from": [
+     40.59,
+     17.13
+    ],
+    "to": [
+     40.05,
+     17.76
+    ],
+    "offset_from": 0.03,
+    "offset_to": 0.05
+   },
+   "note": "Před ponechaným stávajícím sjezdem (sklon náběhu je předpoklad vizualizace)"
   },
   {
    "id": "a-oldsjezd-warning",
@@ -1615,6 +1802,18 @@
     ]
    ],
    "offset": 0.04,
+   "ramp": {
+    "from": [
+     40.59,
+     17.13
+    ],
+    "to": [
+     40.05,
+     17.76
+    ],
+    "offset_from": 0.03,
+    "offset_to": 0.05
+   },
    "note": "Varovný pás u snížené obruby stávajícího sjezdu"
   },
   {
@@ -1640,7 +1839,19 @@
     ]
    ],
    "offset": 0.04,
-   "note": "Varovný pás jižního nástupiště"
+   "ramp": {
+    "from": [
+     29.27,
+     -0.81
+    ],
+    "to": [
+     29.8,
+     -1.41
+    ],
+    "offset_from": 0.03,
+    "offset_to": 0.14
+   },
+   "note": "Varovný pás jižního nástupiště; sklon náběhu je předpoklad vizualizace"
   },
   {
    "id": "a-cross-s-smooth-b1",
@@ -1664,7 +1875,19 @@
      -2.39
     ]
    ],
-   "offset": 0.14
+   "offset": 0.14,
+   "ramp": {
+    "from": [
+     29.27,
+     -0.81
+    ],
+    "to": [
+     29.8,
+     -1.41
+    ],
+    "offset_from": 0.03,
+    "offset_to": 0.14
+   }
   },
   {
    "id": "a-cross-s-smooth-b2",
@@ -1688,7 +1911,19 @@
      -1.15
     ]
    ],
-   "offset": 0.14
+   "offset": 0.14,
+   "ramp": {
+    "from": [
+     29.27,
+     -0.81
+    ],
+    "to": [
+     29.8,
+     -1.41
+    ],
+    "offset_from": 0.03,
+    "offset_to": 0.14
+   }
   },
   {
    "id": "a-cross-s-signal-low",
@@ -1712,7 +1947,19 @@
      -1.68
     ]
    ],
-   "offset": 0.14
+   "offset": 0.14,
+   "ramp": {
+    "from": [
+     29.27,
+     -0.81
+    ],
+    "to": [
+     29.8,
+     -1.41
+    ],
+    "offset_from": 0.03,
+    "offset_to": 0.14
+   }
   },
   {
    "id": "a-cross-s-walk-w",
@@ -3183,12 +3430,21 @@
      7.72
     ],
     [
+     38.12,
+     14.97
+    ],
+    [
      38.89,
      15.64
     ]
    ],
    "width": 0.15,
-   "height": 0.13
+   "height": [
+    0.13,
+    0.13,
+    0.02
+   ],
+   "note": "Obrubník 150 mm, před sjezdem náběhový obrubník na sníženou obrubu"
   },
   {
    "id": "a-curb-oldsjezd",
@@ -3214,6 +3470,10 @@
     [
      42.3,
      18.61
+    ],
+    [
+     43.07,
+     19.28
     ],
     [
      46.26,
@@ -3245,8 +3505,18 @@
     ]
    ],
    "width": 0.15,
-   "height": 0.13,
-   "note": "Konec nové obruby, R 0,50 na stávající hranu vozovky"
+   "height": [
+    0.02,
+    0.13,
+    0.13,
+    0.13,
+    0.13,
+    0.13,
+    0.13,
+    0.13,
+    0.13
+   ],
+   "note": "Náběhový obrubník za sjezdem, konec nové obruby R 0,50 na stávající hranu vozovky"
   },
   {
    "id": "a-curb-crossing-s",
@@ -3491,6 +3761,338 @@
    "note": "Vodicí čára V 4 (dle výkresů studie; dnes na silnici není)"
   },
   {
+   "id": "a-v4-n-ext-w",
+   "kind": "marking",
+   "type": "line-solid",
+   "width": 0.125,
+   "color": "white",
+   "line": [
+    [
+     -41.77,
+     -56.2
+    ],
+    [
+     -40.71,
+     -55.12
+    ],
+    [
+     -39.62,
+     -54.05
+    ],
+    [
+     -38.53,
+     -53.0
+    ],
+    [
+     -37.43,
+     -51.96
+    ],
+    [
+     -36.32,
+     -50.94
+    ],
+    [
+     -35.2,
+     -49.93
+    ],
+    [
+     -34.08,
+     -48.93
+    ],
+    [
+     -32.95,
+     -47.93
+    ],
+    [
+     -31.82,
+     -46.94
+    ],
+    [
+     -30.69,
+     -45.94
+    ],
+    [
+     -29.56,
+     -44.96
+    ],
+    [
+     -28.44,
+     -43.97
+    ],
+    [
+     -27.3,
+     -42.98
+    ],
+    [
+     -26.17,
+     -42.0
+    ],
+    [
+     -25.03,
+     -41.03
+    ],
+    [
+     -23.86,
+     -40.08
+    ],
+    [
+     -22.68,
+     -39.15
+    ],
+    [
+     -21.49,
+     -38.23
+    ],
+    [
+     -20.31,
+     -37.3
+    ],
+    [
+     -19.15,
+     -36.35
+    ],
+    [
+     -18.0,
+     -35.38
+    ],
+    [
+     -16.85,
+     -34.41
+    ],
+    [
+     -15.71,
+     -33.44
+    ]
+   ],
+   "note": "Vodicí čára V 4 za okrajem výkresu studie: pokračování po okraji stávající vozovky je předpoklad vizualizace"
+  },
+  {
+   "id": "a-v4-s-ext-w",
+   "kind": "marking",
+   "type": "line-solid",
+   "width": 0.125,
+   "color": "white",
+   "line": [
+    [
+     -38.6,
+     -59.39
+    ],
+    [
+     -37.57,
+     -58.34
+    ],
+    [
+     -36.54,
+     -57.31
+    ],
+    [
+     -35.47,
+     -56.29
+    ],
+    [
+     -34.4,
+     -55.28
+    ],
+    [
+     -33.31,
+     -54.28
+    ],
+    [
+     -32.21,
+     -53.29
+    ],
+    [
+     -31.09,
+     -52.28
+    ],
+    [
+     -29.98,
+     -51.31
+    ],
+    [
+     -28.85,
+     -50.31
+    ],
+    [
+     -27.73,
+     -49.32
+    ],
+    [
+     -26.6,
+     -48.34
+    ],
+    [
+     -25.48,
+     -47.35
+    ],
+    [
+     -24.35,
+     -46.37
+    ],
+    [
+     -23.21,
+     -45.38
+    ],
+    [
+     -22.07,
+     -44.41
+    ],
+    [
+     -20.91,
+     -43.47
+    ],
+    [
+     -19.72,
+     -42.54
+    ],
+    [
+     -18.53,
+     -41.62
+    ],
+    [
+     -17.36,
+     -40.68
+    ],
+    [
+     -16.19,
+     -39.73
+    ],
+    [
+     -15.05,
+     -38.77
+    ],
+    [
+     -13.9,
+     -37.8
+    ],
+    [
+     -12.76,
+     -36.83
+    ]
+   ],
+   "note": "Vodicí čára V 4 za okrajem výkresu studie: pokračování po okraji stávající vozovky je předpoklad vizualizace"
+  },
+  {
+   "id": "a-v4-n-ext-e",
+   "kind": "marking",
+   "type": "line-solid",
+   "width": 0.125,
+   "color": "white",
+   "line": [
+    [
+     60.52,
+     34.05
+    ],
+    [
+     61.64,
+     35.03
+    ],
+    [
+     62.73,
+     36.03
+    ],
+    [
+     63.76,
+     37.07
+    ],
+    [
+     64.73,
+     38.17
+    ],
+    [
+     65.67,
+     39.34
+    ],
+    [
+     66.6,
+     40.55
+    ],
+    [
+     67.6,
+     41.76
+    ],
+    [
+     68.7,
+     42.91
+    ],
+    [
+     69.9,
+     43.96
+    ],
+    [
+     71.19,
+     44.89
+    ]
+   ],
+   "note": "Vodicí čára V 4 za okrajem výkresu studie: pokračování po okraji stávající vozovky je předpoklad vizualizace"
+  },
+  {
+   "id": "a-v4-s-ext-e",
+   "kind": "marking",
+   "type": "line-solid",
+   "width": 0.125,
+   "color": "white",
+   "line": [
+    [
+     64.13,
+     29.9
+    ],
+    [
+     65.26,
+     30.89
+    ],
+    [
+     66.38,
+     31.93
+    ],
+    [
+     67.46,
+     33.01
+    ],
+    [
+     68.48,
+     34.16
+    ],
+    [
+     69.42,
+     35.34
+    ],
+    [
+     70.31,
+     36.51
+    ],
+    [
+     71.18,
+     37.62
+    ],
+    [
+     72.11,
+     38.62
+    ],
+    [
+     73.11,
+     39.51
+    ],
+    [
+     74.2,
+     40.31
+    ],
+    [
+     75.39,
+     41.07
+    ],
+    [
+     76.63,
+     41.83
+    ],
+    [
+     77.89,
+     42.57
+    ]
+   ],
+   "note": "Vodicí čára V 4 za okrajem výkresu studie: pokračování po okraji stávající vozovky je předpoklad vizualizace"
+  },
+  {
    "id": "a-text-kr-9",
    "kind": "marking",
    "type": "text",
@@ -3589,237 +4191,6 @@
    "note": "Symbol vozíčkáře V 10f, stání č. 1"
   },
   {
-   "id": "a-text-stall-1",
-   "kind": "marking",
-   "type": "text",
-   "text": "1",
-   "color": "white",
-   "pos": [
-    0.79,
-    -9.59
-   ],
-   "polygon": [
-    [
-     0.49,
-     -9.62
-    ],
-    [
-     0.72,
-     -9.89
-    ],
-    [
-     1.09,
-     -9.56
-    ],
-    [
-     0.86,
-     -9.29
-    ]
-   ],
-   "heading": 48.9,
-   "size": 0.5,
-   "text_width": 0.35,
-   "note": "Číslo stání dle výkresu (ve skutečnosti nemusí být vyznačeno)"
-  },
-  {
-   "id": "a-text-stall-2",
-   "kind": "marking",
-   "type": "text",
-   "text": "2",
-   "color": "white",
-   "pos": [
-    -1.24,
-    -7.26
-   ],
-   "polygon": [
-    [
-     -1.54,
-     -7.29
-    ],
-    [
-     -1.31,
-     -7.56
-    ],
-    [
-     -0.94,
-     -7.23
-    ],
-    [
-     -1.17,
-     -6.96
-    ]
-   ],
-   "heading": 48.9,
-   "size": 0.5,
-   "text_width": 0.35,
-   "note": "Číslo stání dle výkresu (ve skutečnosti nemusí být vyznačeno)"
-  },
-  {
-   "id": "a-text-stall-3",
-   "kind": "marking",
-   "type": "text",
-   "text": "3",
-   "color": "white",
-   "pos": [
-    -2.88,
-    -5.38
-   ],
-   "polygon": [
-    [
-     -3.18,
-     -5.41
-    ],
-    [
-     -2.95,
-     -5.68
-    ],
-    [
-     -2.58,
-     -5.35
-    ],
-    [
-     -2.81,
-     -5.08
-    ]
-   ],
-   "heading": 48.9,
-   "size": 0.5,
-   "text_width": 0.35,
-   "note": "Číslo stání dle výkresu (ve skutečnosti nemusí být vyznačeno)"
-  },
-  {
-   "id": "a-text-stall-4",
-   "kind": "marking",
-   "type": "text",
-   "text": "4",
-   "color": "white",
-   "pos": [
-    -4.52,
-    -3.49
-   ],
-   "polygon": [
-    [
-     -4.82,
-     -3.52
-    ],
-    [
-     -4.59,
-     -3.79
-    ],
-    [
-     -4.22,
-     -3.46
-    ],
-    [
-     -4.45,
-     -3.19
-    ]
-   ],
-   "heading": 48.9,
-   "size": 0.5,
-   "text_width": 0.35,
-   "note": "Číslo stání dle výkresu (ve skutečnosti nemusí být vyznačeno)"
-  },
-  {
-   "id": "a-text-stall-5",
-   "kind": "marking",
-   "type": "text",
-   "text": "5",
-   "color": "white",
-   "pos": [
-    -6.16,
-    -1.61
-   ],
-   "polygon": [
-    [
-     -6.46,
-     -1.64
-    ],
-    [
-     -6.23,
-     -1.91
-    ],
-    [
-     -5.86,
-     -1.58
-    ],
-    [
-     -6.09,
-     -1.31
-    ]
-   ],
-   "heading": 48.9,
-   "size": 0.5,
-   "text_width": 0.35,
-   "note": "Číslo stání dle výkresu (ve skutečnosti nemusí být vyznačeno)"
-  },
-  {
-   "id": "a-text-stall-6",
-   "kind": "marking",
-   "type": "text",
-   "text": "6",
-   "color": "white",
-   "pos": [
-    -7.8,
-    0.27
-   ],
-   "polygon": [
-    [
-     -8.1,
-     0.24
-    ],
-    [
-     -7.87,
-     -0.03
-    ],
-    [
-     -7.5,
-     0.3
-    ],
-    [
-     -7.73,
-     0.57
-    ]
-   ],
-   "heading": 48.9,
-   "size": 0.5,
-   "text_width": 0.35,
-   "note": "Číslo stání dle výkresu (ve skutečnosti nemusí být vyznačeno)"
-  },
-  {
-   "id": "a-text-stall-7",
-   "kind": "marking",
-   "type": "text",
-   "text": "7",
-   "color": "white",
-   "pos": [
-    -9.59,
-    2.33
-   ],
-   "polygon": [
-    [
-     -9.89,
-     2.3
-    ],
-    [
-     -9.66,
-     2.03
-    ],
-    [
-     -9.29,
-     2.36
-    ],
-    [
-     -9.52,
-     2.63
-    ]
-   ],
-   "heading": 48.9,
-   "size": 0.5,
-   "text_width": 0.35,
-   "note": "Číslo stání dle výkresu (ve skutečnosti nemusí být vyznačeno)"
-  },
-  {
    "id": "a-sign-ip12",
    "kind": "sign",
    "pos": [
@@ -3858,7 +4229,7 @@
    "codes": [
     "A6b"
    ],
-   "note": "A 6b Zúžená vozovka z jedné strany; natočení líce převzato z výkresu dopravního značení (pro směr od Dolní Řasnice), smysl značky v tomto směru je nejistý"
+   "note": "A 6b Zúžená vozovka z jedné strany pro řidiče od Dolní Řasnice: upozornění na zúžení vozovky západně od vjezdu (z ≈ 6,1 m na stávajících ≈ 5,0 m; význam odvozený z výkresu C.1, studie ho nepopisuje)"
   },
   {
    "id": "a-sign-kr",
@@ -3909,7 +4280,7 @@
     -3.29
    ],
    "heading": 48.9,
-   "note": "Osvětlení přechodu (dle výkresu; nutná úprava veřejného osvětlení vč. adaptačních zón)"
+   "note": "Osvětlení přechodu (poloha dle výkresu); studie požaduje úpravu veřejného osvětlení včetně adaptačních zón, typ a výška svítidla ve vizualizaci jsou orientační"
   },
   {
    "id": "a-lamp-crossing-e",
@@ -3920,7 +4291,7 @@
     -0.2
    ],
    "heading": 228.9,
-   "note": "Osvětlení přechodu (dle výkresu)"
+   "note": "Osvětlení přechodu (poloha dle výkresu); studie požaduje úpravu veřejného osvětlení včetně adaptačních zón, typ a výška svítidla ve vizualizaci jsou orientační"
   },
   {
    "id": "a-tree-new-1",
@@ -5433,7 +5804,7 @@
     27.32,
     1.43
    ],
-   "text": "Nový přechod",
+   "text": "Nový přechod 3 m, osvětlený",
    "z": 3.0
   },
   {
@@ -5453,7 +5824,7 @@
     17.32,
     1.14
    ],
-   "text": "Chodník 2,0 m",
+   "text": "Chodník 2,0 m místo plotu a zídky",
    "z": 2.2
   },
   {
@@ -5475,6 +5846,36 @@
    ],
    "text": "Kácení stromu (rozhled)",
    "z": 3.5
+  },
+  {
+   "id": "a-label-trees-new",
+   "kind": "label",
+   "pos": [
+    12.58,
+    2.24
+   ],
+   "text": "Nová výsadba (8 stromů)",
+   "z": 5.6
+  },
+  {
+   "id": "a-label-b1",
+   "kind": "label",
+   "pos": [
+    3.55,
+    -12.53
+   ],
+   "text": "Zákaz vjezdu s výjimkou (B 1)",
+   "z": 3.4
+  },
+  {
+   "id": "a-label-access-st1",
+   "kind": "label",
+   "pos": [
+    4.06,
+    -9.57
+   ],
+   "text": "Bezbariérový přístup ze stání 1",
+   "z": 1.4
   },
   {
    "id": "a-label-vyhybna",

@@ -13,6 +13,9 @@ const R_EFF = 6371000 / (1 - 0.13);       // poloměr Země s refrakcí
 const EDGE_BAND = { near: 14, mid: 70, far: 700 };   // pás navázání na vnější úroveň (m)
 const HOLE_DROP = { mid: 0.8, far: 6, hor: 30 };     // snížení vnějších vrcholů pod vnitřní úrovní
 const SKIRT = { near: 1.5, mid: 6, far: 40 };
+// Scéna je jen škola a blízké okolí: terén mezi těmito vzdálenostmi od středu (m) přejde do oparu
+// a dál leží jen plochá „mlha“ v barvě oblohy u obzoru (hazeRing), žádné údolí ani horizont.
+const EDGE_FADE = [360, 585];
 
 // teplý posun zeleně z ortofota (stejný v js/grass.js)
 export const VEG_TINT = [1.18, 1.02, 0.66];
@@ -204,6 +207,7 @@ uniform float uSkyGain;
 uniform float uSkyPow;
 uniform float uHaze;
 uniform float uHazeMax;
+uniform vec2 uEdge;
 uniform float uSat;
 uniform float uGain;
 uniform float uIndSpec;
@@ -333,6 +337,8 @@ const FRAG_HAZE = `
   // stejná úprava jako viditelná obloha (js/sky.js tintSky), aby opar navazoval na obzor
   hz = skyGrade( hz, uSkySat, uSkyGain, uSkyPow );
   float hf = ( 1.0 - exp( - dd * uHaze ) ) * uHazeMax;
+  // model končí kousek za obcí: terén od uEdge.x do uEdge.y (m od středu) plynule zmizí v oparu
+  hf = max( hf, smoothstep( uEdge.x, uEdge.y, length( vTWorld.xz ) ) );
   gl_FragColor.rgb = mix( gl_FragColor.rgb, hz, hf );
 }
 `;
@@ -362,6 +368,7 @@ function makeMaterial(opts) {
     uSkyPow: { value: opts.skyPow ?? 1 },
     uHaze: { value: 5.2e-5 },
     uHazeMax: { value: 0.96 },
+    uEdge: { value: new THREE.Vector2(EDGE_FADE[0], EDGE_FADE[1]) },
     uSat: { value: 1.08 },
     uGain: { value: 1.0 },
     uIndSpec: { value: 0.3 },
@@ -599,6 +606,47 @@ export async function createTerrain({ renderer, quality, skyTexture, skyScale = 
     mesh.renderOrder = -10 - k;
     group.add(mesh);
     materials[n] = mat;
+  }
+
+  // Plochý prstenec za okrajem terénu v barvě oblohy u obzoru, aby pod obzorem nebyla vidět
+  // spodní polovina oblohy. Sdílí uniformy oblohy s terénem (setLook mění obojí).
+  const outer = names[names.length - 1];
+  if (outer && outer !== 'near') {
+    let hMin = Infinity;
+    const R = info[outer].x1 - 12;
+    for (let a = 0; a < 360; a += 2) {
+      const r = THREE.MathUtils.degToRad(a);
+      hMin = Math.min(hMin, getH(Math.cos(r) * R, Math.sin(r) * R));
+    }
+    const tu = materials[outer].userData.terrainUniforms;
+    const ringMat = new THREE.ShaderMaterial({
+      name: 'terrain-haze-ring',
+      uniforms: { tSky: tu.tSky, uSkyScale: tu.uSkyScale, uSkySat: tu.uSkySat, uSkyGain: tu.uSkyGain, uSkyPow: tu.uSkyPow },
+      vertexShader: `varying vec3 vW;
+void main() { vec4 w = modelMatrix * vec4( position, 1.0 ); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+      fragmentShader: `uniform sampler2D tSky; uniform float uSkyScale; uniform float uSkySat; uniform float uSkyGain; uniform float uSkyPow;
+varying vec3 vW;
+` + SKY_GRADE_GLSL + `
+void main() {
+  vec3 vd = normalize( vW - cameraPosition );
+  float el = asin( clamp( max( vd.y, 0.003 ), - 1.0, 1.0 ) );
+  float az = atan( vd.x, - vd.z );
+  vec3 hz = texture2D( tSky, vec2( fract( az / 6.2831853 ), 0.5 + el / 3.14159265 ) ).rgb * uSkyScale;
+  gl_FragColor = vec4( skyGrade( hz, uSkySat, uSkyGain, uSkyPow ), 1.0 );
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+}`,
+    });
+    const ring = new THREE.Mesh(new THREE.RingGeometry(info[outer].x1 - 10, 40000, 96, 1), ringMat);
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = (isFinite(hMin) ? hMin : 0) - 1.5;
+    ring.updateMatrix();
+    ring.matrixAutoUpdate = false;
+    ring.name = 'terrain-haze-ring';
+    ring.userData.kind = 'haze';
+    ring.raycast = () => {};
+    ring.renderOrder = -20;
+    group.add(ring);
   }
 
   if (materials.near) {

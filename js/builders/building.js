@@ -1,7 +1,7 @@
 // Budovy: stěny s otvory (okna s ostěním, rámy, parapety, odrazné sklo), sokl, dveře, střechy s přesahem,
 // podbitím, okapy a svody. Obdélník (4 body) umí hip/gable/shed/pyramid/flat, jiný půdorys plochou střechu s atikou.
 import * as THREE from 'three';
-import { getMaterial } from '../materials.js';
+import { getMaterial, getQuality } from '../materials.js';
 import { H, Parts, box, cyl, cleanRing, ringArea, DEG, extrudeAlong } from './util.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -54,6 +54,22 @@ function windowAt(parts, m, u0, v0, w, h, o) {
   if (!o.door) {
     const s = box(w + 0.08, 0.025, 0.2); parts.add('sill', s, new THREE.Matrix4().multiplyMatrices(m, new THREE.Matrix4().compose(V(u0 + w / 2, v0 - 0.012, 0.02), new THREE.Quaternion().setFromAxisAngle(V(1, 0, 0), 0.08), V(1, 1, 1))));
   }
+}
+
+// Zjednodušené okno pro nízkou kvalitu (telefon) u budov mimo školu: bez otvoru ve stěně a ostění, parapet jen dvě plochy.
+// Rám je jeden obdélník těsně před fasádou, sklo a příčky o kousek před ním (≈ 10–14 trojúhelníků místo ≈ 110).
+function flatWindow(parts, m, u0, v0, w, h, o) {
+  const fw = o.frameW || 0.075, z = 0.015;
+  const R = (key, a0, b0, a1, b1, zz) => quad(parts, key, [V(a0, b0, zz), V(a1, b0, zz), V(a1, b1, zz), V(a0, b1, zz)], m);
+  R('frame', u0, v0, u0 + w, v0 + h, z);
+  R('glass', u0 + fw, v0 + fw, u0 + w - fw, v0 + h - fw, z + 0.01);
+  const nm = Number.isFinite(o.mullions) ? Math.max(1, Math.round(o.mullions)) : (w > 1.05 ? (w > 2.2 ? 3 : 2) : 1);
+  for (let k = 1; k < nm; k++) { const uc = u0 + w * k / nm, hw = fw * 0.6; R('frame', uc - hw, v0 + fw, uc + hw, v0 + h - fw, z + 0.02); }
+  if (h > 1.55) { const vc = v0 + h * (Number.isFinite(o.mullions) ? 0.75 : 0.72); R('frame', u0 + fw, vc - fw / 2, u0 + w - fw, vc + fw / 2, z + 0.02); }
+  // parapet jen horní a čelní plocha (4 trojúhelníky)
+  const s0 = u0 - 0.04, s1 = u0 + w + 0.04, sd = 0.12, st = 0.025;
+  quad(parts, 'sill', [V(s0, v0, 0), V(s0, v0, sd), V(s1, v0, sd), V(s1, v0, 0)], m);
+  quad(parts, 'sill', [V(s0, v0 - st, sd), V(s1, v0 - st, sd), V(s1, v0, sd), V(s0, v0, sd)], m);
 }
 
 // obdélník v rovině stěny s UV v metrech (u podél stěny, v výška) – navazuje na spáry rustiky
@@ -125,8 +141,11 @@ function woodDoor(parts, m, u0, v0, w, h, d, key) {
     parts.add(key, box(lw, lh, 0.05), T(cxl, v0 + lh / 2, lz));
     // kazety: spodní obdélníková, nad oknem menší
     parts.add(key, box(lw - 0.16, lh * 0.34, 0.025), T(cxl, v0 + 0.1 + lh * 0.17, lz + 0.035));
-    const yo = Math.min(v0 + 1.6, v0 + lh - 0.28);
-    if (vt - yo > 0.45) parts.add(key, box(lw - 0.16, Math.min(0.4, vt - yo - 0.42), 0.025), T(cxl, (yo + 0.24 + vt - 0.14) / 2, lz + 0.035));
+    // okénka ve 2/3 výšky dveří (jako na škole), mezi spodní kazetou a okénky další kazeta
+    const yo = Math.min(v0 + h * 0.66, v0 + lh - 0.28);
+    if (vt - yo > 0.62) parts.add(key, box(lw - 0.16, Math.min(0.4, vt - yo - 0.42), 0.025), T(cxl, (yo + 0.24 + vt - 0.14) / 2, lz + 0.035));
+    const k0 = v0 + 0.1 + lh * 0.34 + 0.12, k1 = yo - 0.19 - 0.12;
+    if (k1 - k0 > 0.3) parts.add(key, box(lw - 0.16, k1 - k0, 0.025), T(cxl, (k0 + k1) / 2, lz + 0.035));
     // osmiboké okénko Ø 0,3 m s lištou
     const oct = new THREE.CircleGeometry(0.15, 8); oct.rotateZ(Math.PI / 8);
     parts.add('doorGlass', oct, T(cxl, yo, lz + 0.026));
@@ -135,9 +154,35 @@ function woodDoor(parts, m, u0, v0, w, h, d, key) {
     parts.add('handle', box(0.03, 0.16, 0.03), T(k ? cxl - lw / 2 + 0.08 : cxl + lw / 2 - 0.08, v0 + 1.05, lz + 0.05));
   }
 }
-// korunní římsa: profil (předsazení, výška od okapu) obtažený kolem půdorysu s pokosy v rozích
+// korunní římsa: profil [předsazení, výška od horní hrany římsy] obtažený kolem půdorysu s pokosy v rozích.
+// Výrazná římsa jako na škole: pás architrávu, podložní lišta, vyložená deska (korona) se zubořezem a horní lišta.
+const CORNICE_PROF = [[0, -0.62], [0.03, -0.62], [0.03, -0.56], [0.05, -0.54], [0.05, -0.44], [0.08, -0.42], [0.08, -0.36], [0.12, -0.33],
+  [0.15, -0.3], [0.15, -0.26], [0.3, -0.24], [0.3, -0.1], [0.33, -0.08], [0.33, -0.04], [0.28, 0], [0, 0]];
+const CORNICE_H = 0.62;
+// O kolik římsu spustit pod okap, aby celá ležela pod podhledem střechy (sklon k = převýšení / vodorovně,
+// tloušťka střešní desky t kolmo na rovinu). Dřív horní lišta prorážela krytinu: z ptačího pohledu světlá linka na střeše.
+function corniceDrop(k, t) {
+  if (!(t > 0)) return 0;
+  let m = -Infinity;
+  for (const [sx, v] of CORNICE_PROF) m = Math.max(m, v + k * sx);
+  return Math.max(0, m + t * Math.sqrt(1 + k * k) + 0.02);
+}
+// zubořez pod vyloženou deskou římsy (jen vysoká kvalita): kvádříky 7 × 8 × 10 cm po 16 cm, kus od rohů
+function dentils(parts, ring, Ytop, key) {
+  const n = ring.length;
+  for (let i = 0; i < n; i++) {
+    const a = ring[i], b = ring[(i + 1) % n];
+    const L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 1) continue;
+    const dx = (b[0] - a[0]) / L, dy = (b[1] - a[1]) / L, nx = dy, ny = -dx;
+    const th = Math.atan2(dy, dx);
+    for (let t = 0.35; t < L - 0.3; t += 0.16) {
+      const x = a[0] + dx * t + nx * 0.2, y = a[1] + dy * t + ny * 0.2;
+      parts.add(key, box(0.07, 0.08, 0.1), new THREE.Matrix4().makeRotationY(th).setPosition(x, Ytop - 0.28, -y));
+    }
+  }
+}
 function cornice(parts, ring, Ytop, key) {
-  const prof = [[0, -0.5], [0.04, -0.5], [0.04, -0.44], [0.08, -0.4], [0.1, -0.33], [0.13, -0.31], [0.13, -0.25], [0.21, -0.17], [0.25, -0.13], [0.25, -0.04], [0.2, 0], [0, 0]];
+  const prof = CORNICE_PROF;
   const n = ring.length;
   const nrm = []; // vnější normály hran (CCW půdorys)
   for (let i = 0; i < n; i++) { const a = ring[i], b = ring[(i + 1) % n]; const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; nrm.push([(b[1] - a[1]) / L, -(b[0] - a[0]) / L]); }
@@ -209,6 +254,13 @@ export function buildBuilding(f) {
   const parapet = rtype === 'flat' ? (roof.parapet ?? 0.35) : 0;
   const doors = (f.doors || []).map(d => ({ ...d }));
   const decor = fac.decor || null; // { color, panel, basement, rustic }
+  // nízká kvalita: okna budov mimo školu jen jako ploché obdélníky (škola, hlavní předmět pohledů, zůstává s ostěním)
+  const low = getQuality() === 'low';
+  const flatWin = low && !String(f.id || '').startsWith('building-school');
+  // sklon střechy u okapu a spuštění korunní římsy pod podhled (střešní deska 0,22 m, viz roofPlane)
+  const roofK = (rect && fr && rtype !== 'flat') ? (rtype === 'shed' ? (ridge - eave) / (2 * fr.b) : (ridge - eave) / fr.b) : 0;
+  const cDrop = decor ? corniceDrop(roofK, rtype === 'flat' ? 0 : 0.22) : 0;
+  const cTop = eave - CORNICE_H - cDrop; // spodní hrana korunní římsy (nad základnou)
   // ---------------------------------------------------------------- stěny
   for (let i = 0; i < ring.length; i++) {
     const a = ring[i], b = ring[(i + 1) % ring.length];
@@ -271,12 +323,15 @@ export function buildBuilding(f) {
       grid = { n, start, sp, ww, wh, fh, floors, sill };
       for (let fl = 0; fl < floors; fl++) {
         const v0 = base + fl * fh + sill;
-        if (v0 + wh > eave - (decor ? 0.55 : 0.25)) continue;
+        if (v0 + wh > (decor ? cTop - 0.05 : eave - 0.25)) continue;
         for (let k = 0; k < n; k++) {
           const uc = start + k * sp, u0 = uc - ww / 2;
           if (doorRects.some(dr => u0 < dr.u0 + dr.w + 0.3 && u0 + ww > dr.u0 - 0.3 && v0 < dr.v0 + dr.h + 0.6)) continue;
-          holes.push([[u0, v0], [u0 + ww, v0], [u0 + ww, v0 + wh], [u0, v0 + wh]]);
-          windowAt(parts, m, u0, v0, ww, wh, { depth: 0.16, mullions: win.mullions });
+          if (flatWin) flatWindow(parts, m, u0, v0, ww, wh, { mullions: win.mullions });
+          else {
+            holes.push([[u0, v0], [u0 + ww, v0], [u0 + ww, v0 + wh], [u0, v0 + wh]]);
+            windowAt(parts, m, u0, v0, ww, wh, { depth: 0.16, mullions: win.mullions });
+          }
           placed.push({ fl, k, uc, u0, v0 });
         }
       }
@@ -284,7 +339,6 @@ export function buildBuilding(f) {
     // štukový dekor fasády (facade.decor): lizény, zapuštěná pole pod okny patra, vlysy nad okny, sklepní okénka
     if (decor && grid && grid.n > 0) {
       const { n, start, sp, ww, wh } = grid;
-      const cTop = eave - 0.5; // spodní hrana korunní římsy
       const lw = 0.45, lz = 0.03;
       const axes = []; for (let k = 0; k < n; k++) axes.push(start + k * sp);
       const lesU = [0, L - lw]; // nárožní lizény
@@ -320,9 +374,10 @@ export function buildBuilding(f) {
         if (p.fl === 0 && decor.basement !== false) {
           const wx = a[0] + (b[0] - a[0]) * p.uc / L, wy = a[1] + (b[1] - a[1]) * p.uc / L;
           const tl = H(wx, wy) - y0; // terén u fasády (nad základnou)
-          const bv0 = Math.max(tl + 0.1, plinthH - 0.62), bv1 = bv0 + 0.4;
+          // sklepní okénko zhruba čtvercové (0,50 × 0,46 m) jako na škole
+          const bv0 = Math.max(tl + 0.1, plinthH - 0.68), bv1 = bv0 + 0.46;
           if (bv1 <= plinthH - 0.07) {
-            const bu0 = p.uc - 0.3, bu1 = p.uc + 0.3;
+            const bu0 = p.uc - 0.25, bu1 = p.uc + 0.25;
             plHoles.push([[bu0, bv0], [bu1, bv0], [bu1, bv1], [bu0, bv1]]);
             cellarWindow(parts, m, bu0, bu1, bv0, bv1);
           }
@@ -341,7 +396,10 @@ export function buildBuilding(f) {
     for (const [s0, s1] of spans) parts.add('sill', box(s1 - s0, 0.02, 0.05), new THREE.Matrix4().multiplyMatrices(m, new THREE.Matrix4().makeTranslation((s0 + s1) / 2, plinthH, 0.0)));
   }
   // korunní římsa pod okapem (jen se štukovým dekorem)
-  if (decor) cornice(parts, ring, y0 + eave, 'decor');
+  if (decor) {
+    cornice(parts, ring, y0 + eave - cDrop, 'decor');
+    if (!low) dentils(parts, ring, y0 + eave - cDrop, 'decor');
+  }
   // ---------------------------------------------------------------- střecha
   const roofParts = new Parts();
   const Ye = y0 + eave;
@@ -438,16 +496,21 @@ export function buildBuilding(f) {
     cellar: getMaterial('matte', '#15181a'), grille: getMaterial('steel-dark'), handle: getMaterial('sheet', '#b9a46a'), plinth: getMaterial('plaster', fac.plinth_color || '#8a8780'),
     glass: getMaterial('glass'), doorGlass: getMaterial('glass'), frame: getMaterial('pvc', win.frame || '#f4f4f0'), doorFrame: getMaterial('powder', (f.doors && f.doors[0] && f.doors[0].color) || 'RAL7016'),
     sill: getMaterial('sheet', '#7b7e80'), concrete: getMaterial('concrete'), canopy: getMaterial('plaster', '#f0f0ec'), chimney: getMaterial('matte', '#8a4a36'),
-    roof: getMaterial('roof-' + (roof.material || (rtype === 'flat' ? 'flat' : 'tiles')), roof.color), soffit: getMaterial('wood', roof.soffit || '#c9a77c'),
+    roof: getMaterial('roof-' + (roof.material || (rtype === 'flat' ? 'flat' : 'tiles')), roof.color), soffit: decor && !roof.soffit ? getMaterial('plaster', decor.color || '#e4ded6') : getMaterial('wood', roof.soffit || '#c9a77c'),
     fascia: getMaterial('sheet', roof.fascia || '#4b4f52'), ridge: getMaterial('roof-' + (roof.material || 'tiles'), roof.color), gutter: getMaterial('sheet', roof.gutter || '#6b6f72'),
   };
   const grp = new THREE.Group();
   const walls = parts.build(k => mats[k] || (k.startsWith('doorWood:') ? getMaterial('paint', k.slice(9)) : getMaterial('matte')));
   const roofG = roofParts.build(k => mats[k]);
   grp.add(walls, roofG);
-  grp.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; if (o.name === 'glass' || o.name === 'doorGlass') o.castShadow = false; } });
+  // drobné části oken a dveří na nízké kvalitě stín nevrhají (stín otvoru dává stěna sama)
+  const noCast = low ? LOW_NO_CAST : GLASS;
+  grp.traverse(o => { if (o.isMesh) { o.castShadow = !noCast.has(o.name); o.receiveShadow = true; } });
   return grp;
 }
+
+const GLASS = new Set(['glass', 'doorGlass']);
+const LOW_NO_CAST = new Set(['glass', 'doorGlass', 'frame', 'doorFrame', 'reveal', 'sill', 'grille', 'handle']);
 
 function cylAlong(parts, key, a, b, r) {
   const d = b.clone().sub(a); const L = d.length(); if (L < 0.01) return;

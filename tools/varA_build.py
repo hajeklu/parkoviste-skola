@@ -159,6 +159,22 @@ def curb(id_, pts, width, height, **kw):
     return add(f)
 
 
+# Náběhy (surface.ramp): offset se mění lineárně podél osy from → to, mimo úsečku zůstává krajní hodnota.
+# Studie kreslí sníženou obrubu (+2 cm) s varovným a hladkým pásem, sklon náběhu neuvádí (předpoklad vizualizace).
+# 0,03 = horní hrana snížené obruby (výška 0,02 nad vozovkou s offsetem 0,01).
+CURB_LOW_TOP = 0.03
+
+
+def ramp_v(u, v0, v1, o0, o1):
+    """Náběh kolmo k silnici ve sloupci U výkresu: offset o0 na V = v0 -> o1 na V = v1."""
+    return {'from': P(u, v0), 'to': P(u, v1), 'offset_from': o0, 'offset_to': o1}
+
+
+def ramp_u(u0, u1, v, o0, o1):
+    """Náběh podél silnice: offset o0 na U = u0 -> o1 na U = u1."""
+    return {'from': P(u0, v), 'to': P(u1, v), 'offset_from': o0, 'offset_to': o1}
+
+
 # --- parkoviště zaměstnanců -------------------------------------------------
 isl_arc_aisle = arc(*ISL_C, ISL_R, 180, 100)
 r5_aisle = arc(*R5_C, R5_R, 82, 0)
@@ -199,11 +215,14 @@ sidewalk = ([(U_AS, V_ST1_B), (ACC[0], V_ST1_B), (ACC[0], ACC[2]), (ACC[1], ACC[
             [(ISL_C[0], 2293)] + arc(*ISL_C, ISL_R, 90, 180))
 surf('a-sidewalk', sidewalk, 'paving-sidewalk-grey',
      note='Nový chodník 2,0 m podél školy a ostrůvek u vjezdu, betonová dlažba 200×100 šedá')
+# náběh od snížené obruby stání č. 1 (V_ST1_B) na výšku chodníku na horní hraně hladké plochy (ACC[2])
+RAMP_ACC = ramp_v((ACC[0] + ACC[1]) / 2, V_ST1_B, ACC[2], CURB_LOW_TOP, 0.14)
 surf('a-access-st1', [(ACC[0], V_ST1_B), (U_CURB_R, V_ST1_B), (U_CURB_R, V_SW_T), (ACC[1], V_SW_T), (ACC[1], ACC[2]),
-                      (ACC[0], ACC[2])], 'paving-sidewalk-smooth', offset=0.08,
+                      (ACC[0], ACC[2])], 'paving-sidewalk-smooth', offset=0.08, ramp=RAMP_ACC,
      holes=[poly(rect(ACC_T[0], ACC_T[2], ACC_T[1], ACC_T[3]))],
-     note='Bezbariérový přístup ze stání č. 1 na chodník (snížená obruba), dlažba bez zkosených hran')
-surf('a-access-st1-tactile', rect(ACC_T[0], ACC_T[2], ACC_T[1], ACC_T[3]), 'paving-tactile-red', offset=0.04,
+     note='Bezbariérový přístup ze stání č. 1 na chodník (snížená obruba), dlažba bez zkosených hran; '
+          'sklon náběhu je předpoklad vizualizace')
+surf('a-access-st1-tactile', rect(ACC_T[0], ACC_T[2], ACC_T[1], ACC_T[3]), 'paving-tactile-red', offset=0.04, ramp=RAMP_ACC,
      note='Varovný pás u snížené obruby')
 
 # --- zálivy K+R -------------------------------------------------------------
@@ -221,39 +240,72 @@ surf('a-cross-n-cap', rect(U_SIG[0], V_TB[0], U_SIG[1], V_TB[1]), 'paving-sidewa
 surf('a-cross-n-smooth-l', rect(U_SM_L, V_SW_T, U_SIG[0], V_SM_B), 'paving-sidewalk-smooth', offset=LO)
 surf('a-cross-n-signal', rect(U_SIG[0], V_TB[1], U_SIG[1], V_SM_B), 'paving-tactile-red', offset=LO,
      note='Signální pás přechodu 0,80 m')
-surf('a-cross-n-signal-low', rect(U_SIG[0], V_SM_B, U_SIG[1], V_WB), 'paving-tactile-red', offset=0.08)
+# náběh nástupiště: od snížené obruby (V_ROAD_N) přes varovný a hladký pás na výšku nástupiště (V_SM_B)
+RAMP_N = ramp_v(U_ZEB, V_ROAD_N, V_SM_B, CURB_LOW_TOP, LO)
+surf('a-cross-n-signal-low', rect(U_SIG[0], V_SM_B, U_SIG[1], V_WB), 'paving-tactile-red', offset=0.08, ramp=RAMP_N)
 surf('a-cross-n-smooth-r', rect(U_SIG[1], V_TB[1], U_SM_R, V_SM_B), 'paving-sidewalk-smooth', offset=LO)
 surf('a-cross-n-smooth-t', rect(U_SM_R, V_TB[1], U_END, V_TB2), 'paving-sidewalk-smooth', offset=LO)
 surf('a-cross-n-walk', rect(U_SM_R, V_TB2, U_DRIVE, V_SM_B), 'paving-sidewalk-grey', offset=LO)
 surf('a-supply-drive', rect(U_DRIVE, V_TB2, U_END, V_SM_B), 'paving-drive-anthracite', offset=LO,
      note='Zásobovací sjezd za elektrickou bránou, dlažba 200×100 antracit')
-surf('a-cross-n-smooth-b1', rect(U_SM_B0, V_SM_B, U_SIG[0], V_WB), 'paving-sidewalk-smooth', offset=0.08)
-surf('a-cross-n-smooth-b2', rect(U_SIG[1], V_SM_B, U_END, V_WB), 'paving-sidewalk-smooth', offset=0.08)
-surf('a-cross-n-warning', rect(U_WB0, V_WB, U_END, V_ROAD_N), 'paving-tactile-red', offset=0.04,
-     note='Varovný pás 0,40 m podél snížené obruby přechodu a vjezdu')
+surf('a-cross-n-smooth-b1', rect(U_SM_B0, V_SM_B, U_SIG[0], V_WB), 'paving-sidewalk-smooth', offset=0.08, ramp=RAMP_N)
+surf('a-cross-n-smooth-b2', rect(U_SIG[1], V_SM_B, U_END, V_WB), 'paving-sidewalk-smooth', offset=0.08, ramp=RAMP_N)
+surf('a-cross-n-warning', rect(U_WB0, V_WB, U_END, V_ROAD_N), 'paving-tactile-red', offset=0.04, ramp=RAMP_N,
+     note='Varovný pás 0,40 m podél snížené obruby přechodu a vjezdu; sklon náběhu je předpoklad vizualizace')
 
 # --- pás podél silnice východně od brány (zúžení vozovky na ~6 m) -----------
+# U ponechaného sjezdu je obruba snížená a ve výkresu jsou po obou stranách náběhové obrubníky (klíny ≈ 1,0 m = 48 px):
+# pásy podél silnice v nich klesají z výšky chodníku na úroveň sjezdu, plocha před sjezdem stoupá jen mírně ke stávajícímu
+# betonu sjezdu (offset 0,03 v site.json), aby vozidla nepřejížděla hrb.
+U_TRANS = 48.0
+OSJ_TOP = 0.05
+RAMP_E1 = ramp_u(U_OLDSJ[0] - U_TRANS, U_OLDSJ[0], V_ROAD_N, 0.14, 0.04)
+RAMP_E2 = ramp_u(U_OLDSJ[1] + U_TRANS, U_OLDSJ[1], V_ROAD_N, 0.14, 0.04)
+RAMP_OSJ = ramp_v((U_OLDSJ[0] + U_OLDSJ[1]) / 2, V_ROAD_N, 2253.0, CURB_LOW_TOP, OSJ_TOP)
 e1 = [(U_END, V_EXIST(U_END)), (U_OLDSJ[0], V_EXIST(U_OLDSJ[0])), (U_OLDSJ[0], V_ROAD_N), (U_END, V_ROAD_N)]
-surf('a-strip-east-1', e1, 'paving-sidewalk-smooth',
-     note='Zpevněný pás 0,6 m mezi novou obrubou a stávajícím oplocením (vozovka zúžena na ~6 m)')
+surf('a-strip-east-1', e1, 'paving-sidewalk-smooth', ramp=RAMP_E1,
+     note='Zpevněný pás 0,6 m mezi novou obrubou a stávající hranou vozovky (vozovka zúžena na ~6 m)')
 r05 = arc(U_E_END, V_ROAD_N - 23.6, 23.6, 90, 0, step=15)
 e2 = [(U_OLDSJ[1], V_EXIST(U_OLDSJ[1])), (U_E_END + 23.6, V_EXIST(U_E_END + 23.6))] + list(reversed(r05)) + \
      [(U_OLDSJ[1], V_ROAD_N)]
-surf('a-strip-east-2', e2, 'paving-sidewalk-smooth')
-surf('a-oldsjezd-smooth', rect(U_OLDSJ[0], 2253.0, U_OLDSJ[1], V_WB), 'paving-sidewalk-smooth', offset=0.08,
-     note='Před ponechaným stávajícím sjezdem')
-surf('a-oldsjezd-warning', rect(U_OLDSJ[0], V_WB, U_OLDSJ[1], V_ROAD_N), 'paving-tactile-red', offset=0.04,
+surf('a-strip-east-2', e2, 'paving-sidewalk-smooth', ramp=RAMP_E2)
+# Pruh mezi stávající hranou vozovky (V_EXIST) a stávajícím plotem studie neřeší. Plot v site.json je podle ortofota
+# ≈ 0,2 m dál od silnice než ve výkresu (V ≈ 2225–2238 px), takže by za novým pásem zůstal ≈ 0,6 m široký pruh
+# asfaltu ve výšce vozovky („příkop“). Vizualizace ho doplňuje dlažbou ve výšce pásu, 2 px pod plot (předpoklad);
+# do výměr zpevněných ploch se nepočítá.
+_SITE_F = {f['id']: f for f in json.load(open(W('data/site.json')))['features']}
+
+
+def fence_v(fid, u, seg=0):
+    (u1, v1), (u2, v2) = [loc2px(*p[:2]) for p in _SITE_F[fid]['line'][seg:seg + 2]]
+    return float(v1 + (u - u1) * (v2 - v1) / (u2 - u1))
+
+
+ASSUMED = set()   # plochy doplněné vizualizací mimo studii: nepočítají se do výměr ani ceny
+U_E2_END = U_E_END + 23.6
+eb1 = [(U_END, fence_v('fence-school-road-east', U_END) - 2), (U_OLDSJ[0], fence_v('fence-school-road-east', U_OLDSJ[0]) - 2),
+       (U_OLDSJ[0], V_EXIST(U_OLDSJ[0])), (U_END, V_EXIST(U_END))]
+eb2 = [(U_OLDSJ[1], fence_v('fence-school-ne', U_OLDSJ[1]) - 2), (U_E2_END, fence_v('fence-school-ne', U_E2_END) - 2),
+       (U_E2_END, V_EXIST(U_E2_END)), (U_OLDSJ[1], V_EXIST(U_OLDSJ[1]))]
+for id_, pts, rmp in (('a-strip-east-back-1', eb1, RAMP_E1), ('a-strip-east-back-2', eb2, RAMP_E2)):
+    surf(id_, pts, 'paving-sidewalk-smooth', ramp=rmp,
+         note='Pruh mezi novým pásem a stávajícím plotem: studie ho neřeší, ve vizualizaci doplněný ve výšce chodníku (předpoklad)')
+    ASSUMED.add(id_)
+surf('a-oldsjezd-smooth', rect(U_OLDSJ[0], 2253.0, U_OLDSJ[1], V_WB), 'paving-sidewalk-smooth', offset=0.08, ramp=RAMP_OSJ,
+     note='Před ponechaným stávajícím sjezdem (sklon náběhu je předpoklad vizualizace)')
+surf('a-oldsjezd-warning', rect(U_OLDSJ[0], V_WB, U_OLDSJ[1], V_ROAD_N), 'paving-tactile-red', offset=0.04, ramp=RAMP_OSJ,
      note='Varovný pás u snížené obruby stávajícího sjezdu')
 
 # --- jižní nástupiště přechodu, dopojení na související chodník -------------
-# Sníženo je jen u obruby (a-curb-crossing-s +2 cm, varovný pás 0,04). Vše za varovným pásem má jednu výšku jako
-# navazující chodník (výchozí offset dlažby 0,14), aby nástupiště nebylo schodovitou deskou s několika hranami.
+# Sníženo je jen u obruby (a-curb-crossing-s +2 cm). Varovný a hladký pás tvoří náběh od obruby na výšku navazujícího
+# chodníku (výchozí offset dlažby 0,14, V_S_SM); vše dál má jednu výšku, aby nástupiště nebylo schodovitou deskou.
 S_LO = 0.14
-surf('a-cross-s-warning', rect(U_NECK[0], V_S_EDGE, U_NECK[1], V_S_WB), 'paving-tactile-red', offset=0.04,
-     note='Varovný pás jižního nástupiště')
-surf('a-cross-s-smooth-b1', rect(U_NECK[0], V_S_WB, U_SIG[0], V_S_SM), 'paving-sidewalk-smooth', offset=S_LO)
-surf('a-cross-s-smooth-b2', rect(U_SIG[1], V_S_WB, U_NECK[1], V_S_SM), 'paving-sidewalk-smooth', offset=S_LO)
-surf('a-cross-s-signal-low', rect(U_SIG[0], V_S_WB, U_SIG[1], V_S_SM), 'paving-tactile-red', offset=S_LO)
+RAMP_S = ramp_v(U_ZEB, V_S_EDGE, V_S_SM, CURB_LOW_TOP, S_LO)
+surf('a-cross-s-warning', rect(U_NECK[0], V_S_EDGE, U_NECK[1], V_S_WB), 'paving-tactile-red', offset=0.04, ramp=RAMP_S,
+     note='Varovný pás jižního nástupiště; sklon náběhu je předpoklad vizualizace')
+surf('a-cross-s-smooth-b1', rect(U_NECK[0], V_S_WB, U_SIG[0], V_S_SM), 'paving-sidewalk-smooth', offset=S_LO, ramp=RAMP_S)
+surf('a-cross-s-smooth-b2', rect(U_SIG[1], V_S_WB, U_NECK[1], V_S_SM), 'paving-sidewalk-smooth', offset=S_LO, ramp=RAMP_S)
+surf('a-cross-s-signal-low', rect(U_SIG[0], V_S_WB, U_SIG[1], V_S_SM), 'paving-tactile-red', offset=S_LO, ramp=RAMP_S)
 surf('a-cross-s-walk-w', rect(U_NECK[0], V_S_SM, U_S_SM[0], 2717.0), 'paving-sidewalk-grey', offset=S_LO)
 surf('a-cross-s-walk-e', rect(U_S_SM[1], V_S_SM, U_NECK[1], 2717.0), 'paving-sidewalk-grey', offset=S_LO)
 surf('a-cross-s-smooth-l', rect(U_S_SM[0], V_S_SM, U_SIG[0], 2717.0), 'paving-sidewalk-smooth', offset=S_LO)
@@ -320,9 +372,13 @@ curb('a-curb-kr-back', SC + BD[1:] + [(U_WB0, V_ROAD_N)], 0.15, 0.13,
      note='Obrubník 150 mm mezi chodníkem a zálivy K+R a podél chodníku k přechodu')
 curb('a-curb-kr-road', [(1490, V_ROAD_N), (2262, V_ROAD_N)], 0.10, 0.02, note='Obrubník 100 mm zálivů K+R (v úrovni vozovky)')
 curb('a-curb-crossing-n', [(U_WB0, V_ROAD_N), (U_END, V_ROAD_N)], 0.15, 0.02, note='Snížená obruba přechodu a zásobovacího vjezdu')
-curb('a-curb-east-1', [(U_END, V_ROAD_N), (U_OLDSJ[0], V_ROAD_N)], 0.15, 0.13)
+# náběhové obrubníky ≈ 1,0 m před a za sníženou obrubou sjezdu (klíny ve výkresu); height jako pole = výška ve vrcholech
+curb('a-curb-east-1', [(U_END, V_ROAD_N), (U_OLDSJ[0] - U_TRANS, V_ROAD_N), (U_OLDSJ[0], V_ROAD_N)], 0.15, [0.13, 0.13, 0.02],
+     note='Obrubník 150 mm, před sjezdem náběhový obrubník na sníženou obrubu')
 curb('a-curb-oldsjezd', [(U_OLDSJ[0], V_ROAD_N), (U_OLDSJ[1], V_ROAD_N)], 0.15, 0.02, note='Snížená obruba u stávajícího sjezdu')
-curb('a-curb-east-2', [(U_OLDSJ[1], V_ROAD_N)] + r05, 0.15, 0.13, note='Konec nové obruby, R 0,50 na stávající hranu vozovky')
+_ce2 = poly([(U_OLDSJ[1], V_ROAD_N), (U_OLDSJ[1] + U_TRANS, V_ROAD_N)] + r05)
+add({'id': 'a-curb-east-2', 'kind': 'curb', 'line': _ce2, 'width': 0.15, 'height': [0.02] + [0.13] * (len(_ce2) - 1),
+     'note': 'Náběhový obrubník za sjezdem, konec nové obruby R 0,50 na stávající hranu vozovky'})
 curb('a-curb-crossing-s', [(U_NECK[0], V_S_EDGE), (U_NECK[1], V_S_EDGE)], 0.15, 0.02, note='Snížená obruba jižního nástupiště')
 
 # ---------------------------------------------------------------- zábradlí, brána
@@ -343,6 +399,97 @@ for side, L in (('n', V4_N), ('s', V4_S)):
     for k, l in enumerate(L):
         add({'id': 'a-v4-%s-%d' % (side, k + 1), 'kind': 'marking', 'type': 'line-solid', 'width': 0.125, 'color': 'white',
              'line': poly(l), 'note': 'Vodicí čára V 4 (dle výkresů studie; dnes na silnici není)'})
+
+# Pokračování V 4 za okrajem výkresu (předpoklad): čáry by jinak končily uprostřed silnice. Mimo výkres leží jen asfalt
+# současného stavu (site.json, z ortofota), jehož jižní okraj je o 0,2–0,8 m severněji než ve výkresu. Jižní čára proto
+# během 12 m přejde na 0,25 m od jižního okraje asfaltu, severní drží šířku jízdního pásu ze studie (západ 4,5 m,
+# východ 5,5 m). Na západě 35 m, na východě do 20 m a vždy aspoň 1 m před ústím místní komunikace k severu.
+_RP = np.asarray(_ROAD, float)
+assert len(_RP) % 2 == 0
+_RL, _RR = _RP[:len(_RP) // 2], _RP[len(_RP) // 2:][::-1]      # levý (SZ) a pravý (JV) okraj, stejné stanice
+_RC = (_RL + _RR) / 2
+_RS = np.r_[0, np.cumsum(np.hypot(*np.diff(_RC, axis=0).T))]
+
+
+def _road_frame(s):
+    i = int(np.clip(np.searchsorted(_RS, s, side='right') - 1, 0, len(_RS) - 2))
+    t = (s - _RS[i]) / (_RS[i + 1] - _RS[i])
+    c = _RC[i] + (_RC[i + 1] - _RC[i]) * t
+    d = (_RC[i + 1] - _RC[i]) / np.hypot(*(_RC[i + 1] - _RC[i]))
+    n = np.array([d[1], -d[0]])                                    # doprava = k JV (jižní okraj)
+    hw = np.hypot(*((_RR[i] + (_RR[i + 1] - _RR[i]) * t) - (_RL[i] + (_RL[i + 1] - _RL[i]) * t))) / 2
+    return c, n, hw
+
+
+def _road_proj(p):
+    p = np.asarray(p, float)
+    best = None
+    for i in range(len(_RC) - 1):
+        a, b = _RC[i], _RC[i + 1]
+        dd = b - a
+        t = float(np.clip(np.dot(p - a, dd) / np.dot(dd, dd), 0, 1))
+        q = a + t * dd
+        dist = float(np.hypot(*(p - q)))
+        if best is None or dist < best[0]:
+            n = np.array([dd[1], -dd[0]]) / np.hypot(*dd)
+            best = (dist, _RS[i] + t * np.hypot(*dd), float(np.dot(p - q, n)))
+    return best[1], best[2]
+
+
+def _in_poly(pt, pg):
+    x, y = pt; ins = False
+    for i in range(len(pg)):
+        x1, y1 = pg[i]; x2, y2 = pg[i - 1]
+        if (y1 > y) != (y2 > y) and x < (x2 - x1) * (y - y1) / (y2 - y1) + x1:
+            ins = not ins
+    return ins
+
+
+_MOUTH = [f['polygon'] for f in _SITE_F.values() if f['id'] in ('road-local-north', 'road-local-junction')]
+
+
+def v4_ext(pn_px, ps_px, dir_px, sgn, length):
+    """dir_px: směr čar studie na jejich konci (px); pokračování z něj plynule přejde na sledování silnice."""
+    sN, latN0 = _road_proj(P(*pn_px))
+    sS, latS0 = _road_proj(P(*ps_px))
+    d0 = np.asarray(P(*dir_px[1]), float) - np.asarray(P(*dir_px[0]), float)
+    d0 /= np.hypot(*d0)
+    s0 = (sN + sS) / 2
+    lane = latS0 - latN0
+    out_n, out_s = [P(*pn_px)], [P(*ps_px)]
+    stop_n = False
+    for k in np.arange(1.5, length + 0.01, 1.5):
+        s = s0 + sgn * k
+        if s < _RS[0] + 1 or s > _RS[-1] - 1:
+            break
+        c, n, hw = _road_frame(s)
+        t = min(1.0, k / 12.0); t = t * t * (3 - 2 * t)
+        latS = (1 - t) * latS0 + t * (hw - 0.25)
+        latN = latS - lane
+        pn = c + n * latN; ps = c + n * latS
+        b = min(1.0, k / 15.0); b = b * b * (3 - 2 * b)          # přechod z přímého pokračování na oblouk silnice
+        pn = (1 - b) * (np.asarray(P(*pn_px), float) + d0 * k) + b * pn
+        ps = (1 - b) * (np.asarray(P(*ps_px), float) + d0 * k) + b * ps
+        # severní čára končí 1 m před ústím místní komunikace (zkouška 1 m dopředu)
+        ahead = _road_frame(s + sgn * 1.0)
+        if not stop_n and any(_in_poly(ahead[0] + ahead[1] * latN, m) for m in _MOUTH):
+            stop_n = True
+        if not stop_n:
+            out_n.append([round(float(pn[0]), 2), round(float(pn[1]), 2)])
+        out_s.append([round(float(ps[0]), 2), round(float(ps[1]), 2)])
+    if sgn < 0:
+        out_n.reverse(); out_s.reverse()
+    return out_n, out_s
+
+
+V4_EXT_NOTE = 'Vodicí čára V 4 za okrajem výkresu studie: pokračování po okraji stávající vozovky je předpoklad vizualizace'
+for tag, (pn, ps), dpx, sgn, length in (('w', (V4_N[0][0], V4_S[0][0]), (V4_S[0][1], V4_S[0][0]), -1, 35.0),
+                                       ('e', (V4_N[1][-1], V4_S[1][-1]), (V4_S[1][-2], V4_S[1][-1]), 1, 20.0)):
+    ln, ls = v4_ext(pn, ps, dpx, sgn, length)
+    for side, l in (('n', ln), ('s', ls)):
+        if len(l) >= 2:
+            add({'id': 'a-v4-%s-ext-%s' % (side, tag), 'kind': 'marking', 'type': 'line-solid', 'width': 0.125, 'color': 'white',
+                 'line': l, 'note': V4_EXT_NOTE})
 for id_, u in (('a-text-kr-9', 1719.0), ('a-text-kr-8', 2038.0)):
     add({'id': id_, 'kind': 'marking', 'type': 'text', 'text': 'K+R', 'color': 'white', 'pos': P(u, 2240.0),
          'polygon': text_poly(P(u, 2240.0), H_W, 1.0, 1.3),
@@ -354,11 +501,7 @@ stall_mid = {7: (V_CURB_T + DIV[0] - DIV_HW) / 2}
 for k in range(1, 6):
     stall_mid[7 - k] = (DIV[k - 1] + DIV[k]) / 2
 stall_mid[1] = (DIV[5] + DIV_HW + V_ST1_B) / 2
-for n in range(1, 8):
-    add({'id': 'a-text-stall-%d' % n, 'kind': 'marking', 'type': 'text', 'text': str(n), 'color': 'white',
-         'pos': P(1408.0, stall_mid[n]), 'polygon': text_poly(P(1408.0, stall_mid[n]), H_E, 0.5, 0.35),
-         'heading': H_E, 'size': 0.5, 'text_width': 0.35,
-         'note': 'Číslo stání dle výkresu (ve skutečnosti nemusí být vyznačeno)'})
+# Čísla stání 1–7 (a 8, 9 u K+R) jsou ve výkresu jen červený popis kótování, ne vodorovné značení: nemalují se.
 
 # ---------------------------------------------------------------- svislé značení (výkres dopravního značení)
 SIGNS = [
@@ -367,8 +510,8 @@ SIGNS = [
     ('a-sign-b1', (1415, 2200), H_S, ['B1'], 'MIMO ZÁSOBOVÁNÍ A ZAMĚSTNANCŮ ZŠ KRÁSNÝ LES',
      'B 1 Zákaz vjezdu všech vozidel + E 13 „Mimo zásobování a zaměstnanců ZŠ Krásný Les“ na vjezdu na parkoviště'),
     ('a-sign-a6b', (1482, 2248), H_E, ['A6b'], None,
-     'A 6b Zúžená vozovka z jedné strany; natočení líce převzato z výkresu dopravního značení (pro směr od Dolní Řasnice), '
-     'smysl značky v tomto směru je nejistý'),
+     'A 6b Zúžená vozovka z jedné strany pro řidiče od Dolní Řasnice: upozornění na zúžení vozovky západně od vjezdu '
+     '(z ≈ 6,1 m na stávajících ≈ 5,0 m; význam odvozený z výkresu C.1, studie ho nepopisuje)'),
     ('a-sign-kr', (2257, 2272), H_E, ['IP13e'], '2×',
      'IP 13e Parkoviště K+R (ve výkresu modrá čtvercová značka s nápisem K+R bez kódu) + dodatková tabulka „2×“ (E 1 Počet)'),
     ('a-sign-ip6-n', (2765, 2265), H_E, ['IP6'], None, 'IP 6 Přechod pro chodce (pro směr od Dolní Řasnice)'),
@@ -383,10 +526,10 @@ for id_, (u, v), h, codes, text, note in SIGNS:
     add(f)
 
 # ---------------------------------------------------------------- osvětlení přechodu (zelené symboly ve výkresu)
-add({'id': 'a-lamp-crossing-w', 'kind': 'equipment', 'type': 'lamp', 'pos': P(2583, 2638), 'heading': H_E,
-     'note': 'Osvětlení přechodu (dle výkresu; nutná úprava veřejného osvětlení vč. adaptačních zón)'})
-add({'id': 'a-lamp-crossing-e', 'kind': 'equipment', 'type': 'lamp', 'pos': P(2805, 2638), 'heading': H_W,
-     'note': 'Osvětlení přechodu (dle výkresu)'})
+LAMP_NOTE = ('Osvětlení přechodu (poloha dle výkresu); studie požaduje úpravu veřejného osvětlení včetně adaptačních zón, '
+             'typ a výška svítidla ve vizualizaci jsou orientační')
+add({'id': 'a-lamp-crossing-w', 'kind': 'equipment', 'type': 'lamp', 'pos': P(2583, 2638), 'heading': H_E, 'note': LAMP_NOTE})
+add({'id': 'a-lamp-crossing-e', 'kind': 'equipment', 'type': 'lamp', 'pos': P(2805, 2638), 'heading': H_W, 'note': LAMP_NOTE})
 
 # ---------------------------------------------------------------- nová výsadba stromů
 TREES = [(1675.0, 1391.5), (990.5, 1628.5), (1675.5, 1628.5), (990.5, 1953.5),
@@ -481,11 +624,17 @@ def label(id_, xy, text, z=3.0, local=False):
 
 label('a-label-parking', (1330, 1640), 'Parkoviště zaměstnanců (7 stání)', 3.5)
 label('a-label-kr', (1880, 2240), 'K+R (2 stání)', 2.8)
-label('a-label-crossing', (2695, 2440), 'Nový přechod', 3.0)
+label('a-label-crossing', (2695, 2440), 'Nový přechod 3 m, osvětlený', 3.0)
 label('a-label-gate', (2872, 2200), 'Zábradlí + elektrická brána (zásobování)', 3.2)
-label('a-label-sidewalk', (2330, 2140), 'Chodník 2,0 m', 2.2)
+label('a-label-sidewalk', (2330, 2140), 'Chodník 2,0 m místo plotu a zídky', 2.2)
 label('a-label-entrance', (1180, 2230), 'Vjezd na parkoviště', 2.5)
 label('a-label-tree-cut', (920, 2270), 'Kácení stromu (rozhled)', 3.5)
+# další opatření studie (popisky jako u varianty B): výsadba, zákaz vjezdu, bezbariérový přístup. Osvětlení je v popisku
+# přechodu a odstraněný plot v popisku chodníku; samostatné popisky svítidel a rododendronu by v ptačím pohledu (i na
+# telefonu) vytlačily popisek brány a chodníku (jádro skrývá překrývající se popisky, bližší vyhrává).
+label('a-label-trees-new', TREES[5], 'Nová výsadba (8 stromů)', 5.6)
+label('a-label-b1', (1415, 2200), 'Zákaz vjezdu s výjimkou (B 1)', 3.4)
+label('a-label-access-st1', (1525, 2110), 'Bezbariérový přístup ze stání 1', 1.4)
 # poznámka ve výkresu C.1 „místo teoretické výhybny pro následující úsek směr Frýdlant“ (šipka na jižní okraj
 # vozovky u U ≈ 1610); mimo rozsah studie, jen orientačně
 label('a-label-vyhybna', (1610, 2640), 'Místo pro případnou výhybnu (dle studie, orientačně)', 2.2)
@@ -538,7 +687,7 @@ paved_mats = {'paving-perm-anthracite', 'paving-perm-grey', 'paving-perm-red', '
 paved = np.zeros((GH, GW), bool)
 green_m = np.zeros((GH, GW), bool)
 for f in F:
-    if f['kind'] != 'surface' or f.get('status') == 'related':
+    if f['kind'] != 'surface' or f.get('status') == 'related' or f['id'] in ASSUMED:
         continue
     m = rast([f['polygon']])
     if f['material'] in paved_mats:
@@ -646,7 +795,8 @@ def parcel_parts(lab):
     m_par = rast(parc[lab])
     names = []
     for f in F:
-        if f['kind'] != 'surface' or f.get('status') == 'related' or f['material'] not in paved_mats | {'grass'}:
+        if (f['kind'] != 'surface' or f.get('status') == 'related' or f['id'] in ASSUMED
+                or f['material'] not in paved_mats | {'grass'}):
             continue
         if (rast([f['polygon']]) & m_par).sum() * A_PX > 0.2:
             n = ('jižní nástupiště' if f['id'].startswith('a-cross-s') else 'parkoviště' if 'park' in f['id'] or 'stall' in f['id']
@@ -671,6 +821,88 @@ if plots_unv:
 SEM_IN_SIGHT = 'semafor-vchod' in SID and any(pip(SID['semafor-vchod']['pos'], f['polygon']) for f in F
                                               if f['kind'] == 'zone' and f.get('type') == 'sight')
 
+# ---------------------------------------------------------------- souvislosti, které studie neřeší (poznámky)
+def line_dist(p, line):
+    return min(seg_dist(p, line[i], line[i + 1]) for i in range(len(line) - 1))
+
+
+def sample_line(line, step=0.1):
+    out = []
+    for i in range(len(line) - 1):
+        a, b = np.asarray(line[i], float), np.asarray(line[i + 1], float)
+        n = max(1, int(np.hypot(*(b - a)) / step))
+        out += [a + (b - a) * k / n for k in range(n + 1)]
+    return out
+
+
+def under_parking(line):
+    """Ulička a čísla stání, pod kterými vede osa sítě."""
+    pts = sample_line(line)
+    aisle = any(pip(q, FID['a-park-aisle']['polygon']) for q in pts)
+    st = [n for n in range(1, 8) if any(pip(q, FID['a-stall-%d' % n]['polygon']) for q in pts)]
+    return aisle, st
+
+
+def stalls_txt(st):
+    if not st:
+        return ''
+    if len(st) == 1:
+        return 'stáním %d' % st[0]
+    if st == list(range(st[0], st[-1] + 1)) and len(st) > 2:
+        return 'stáními %d–%d' % (st[0], st[-1])
+    return 'stáními ' + joined([str(n) for n in st])
+
+
+def rng(vals, nd=1):
+    lo, hi = fnum(min(vals), nd), fnum(max(vals), nd)
+    return lo if lo == hi else '%s–%s' % (lo, hi)
+
+
+N_TREES = {1: 'jeden nový strom', 2: 'dva nové stromy', 3: 'tři nové stromy', 4: 'čtyři nové stromy'}
+L_PE = _SITE_F['util-plyn-pe32']['line']
+L_PVC = _SITE_F['util-plyn-pvc80']['line']
+L_NN = _SITE_F['util-nn-ts']['line']          # osa mezi dvěma kabely ≈ 0,4 m od sebe
+NN_HALF = 0.2
+pe_aisle, pe_st = under_parking(L_PE)
+nn_aisle, nn_st = under_parking(L_NN)
+assert pe_aisle and nn_aisle and pe_st and nn_st, (pe_st, nn_st)
+TPOS = [FID['a-tree-new-%d' % (i + 1)]['pos'] for i in range(len(TREES))]
+near_pe = [i for i, t in enumerate(TPOS) if line_dist(t, L_PE) < 2.0]
+near_pvc = [i for i, t in enumerate(TPOS) if line_dist(t, L_PVC) < 2.5]
+d_pe = [line_dist(TPOS[i], L_PE) for i in near_pe]
+d_nn = [line_dist(TPOS[i], L_NN) - NN_HALF for i in near_pe]
+d_pvc = [line_dist(TPOS[i], L_PVC) for i in near_pvc]
+lamp_pvc = line_dist(FID['a-lamp-crossing-w']['pos'], L_PVC)
+assert near_pe and 1 <= len(near_pe) <= 4 and lamp_pvc < 0.5, (near_pe, lamp_pvc)
+util_note = ('Ověřit: sítě. Podle výkresu C.1 vede pod uličkou a %s parkoviště plynovodní přípojka PE DN 32 a pod uličkou '
+             'a %s dva kabely nn z trafostanice ke škole; ochranu, přeložky ani chráničky studie neřeší. %s podél chodníku '
+             'stojí ≈ %s m od osy přípojky (≈ %s m za ochranným pásmem 1 m) a ≈ %s m od kabelů nn. Od školy vede pod chodníkem '
+             'a silnicí potrubí PVC DN 80 (podle značky ve výkresu plynovod)%s; západní svítidlo přechodu stojí ve výkresu '
+             'přímo nad ním. Polohu sítí je potřeba ověřit vytyčením a se správci sítí.'
+             % (stalls_txt(pe_st), stalls_txt(nn_st), N_TREES[len(near_pe)].capitalize(), rng(d_pe), rng([d - 1 for d in d_pe]),
+                rng(d_nn), (': %s je od něj ≈ %s m' % (N_TREES[len(near_pvc)], rng(d_pvc))) if near_pvc else ''))
+
+# stanice ČHMÚ vedle parkoviště (studie ji ponechává na místě)
+_met = _SITE_F['meteo-chmi']['pos'][:2]
+d_met_green = poly_dist([_met], FID['a-green-park']['polygon'])
+d_met_park = min(poly_dist([_met], FID[k]['polygon']) for k in ['a-park-aisle'] + ['a-stall-%d' % n for n in range(1, 8)])
+meteo_note = ('Ověřit: stanice ČHMÚ zůstává podle studie na místě, ≈ %s m od nového zeleného pásu a ≈ %s m od stání. Vliv '
+              'parkujících aut a shrnutého sněhu na měření studie neřeší; zda stanice u parkoviště může zůstat, je potřeba '
+              'projednat s ČHMÚ.' % (fnum(d_met_green, 1), fnum(d_met_park, 1)))
+
+# zúžení vozovky západně od vjezdu (A 6b) a místo pro výhybnu
+V_ROAD_N_OLD_W = 2340.0     # stávající severní okraj vozovky západně od vjezdu (černá čára ve výkresu, U 450–800)
+w_new = (v_s_study(1600) - V_ROAD_N) * PX
+w_old = (v_s_study(600) - V_ROAD_N_OLD_W) * PX
+narrow_note = ('Západně od vjezdu se vozovka zužuje z ≈ %s m na stávajících ≈ %s m. Studie tu dává značku A 6b pro řidiče '
+               'od Dolní Řasnice (význam odvozený z výkresu) a u jižního okraje vyznačuje místo pro případnou výhybnu směrem '
+               'k Frýdlantu (mimo rozsah studie, orientačně).' % (fnum(w_new, 1), fnum(w_old, 1)))
+
+# přechod: odsazení osy zebry od osy vchodu (dveře školy, path-school-door)
+_door = np.mean(np.asarray(_SITE_F['path-school-door']['polygon'], float), axis=0)
+cross_off = abs(float(loc2px(*_door)[0]) - U_ZEB) * PX
+green_w = (U_CURB_L - U_OUT_L) * PX
+
 stats = {
     'Stání pro zaměstnance': '7 (1 vyhrazené)',
     'Stání K+R': '2 (podélná, 7,75 × 2,25 m)',
@@ -678,7 +910,7 @@ stats = {
     'Nové zpevněné plochy': '≈ %s m² (parkoviště ≈ %s m²)' % (fnum(round(paved_area, -1)), fnum(round(park_area, -1))),
     'Kácení stromů': cut_text,
     'Nová výsadba': '8 stromů',
-    'Přechod pro chodce': 'nový, 3,0 m, mimo osu vchodu, se zábradlím',
+    'Přechod pro chodce': 'nový, 3,0 m, ≈ %s m mimo osu vchodu, osvětlený, se zábradlím' % fnum(cross_off),
     'Zásobování': 'z vozovky el. bránou 4,0 m vedle přechodu',
     'Zábor zahrady školy': '≈ %s m² z p. č. 235/2 (z toho zpevněno ≈ %s m²)' % (fnum(round(garden, -1)), fnum(round(garden_paved, -1))),
     'Dotčené pozemky': plots_text,
@@ -708,10 +940,25 @@ meta = {
         'kterou chodí děti.' % fnum((V_SM_B - V_TB2) * PX, 1),
     ] + (['Stávající zpomalovací semafor u jižního okraje silnice stojí v rozhledovém poli přechodu; studie ho nekreslí, '
           'musel by se přemístit.'] if SEM_IN_SIGHT else []) + [
-        'Studie u jižního okraje vozovky západně od zálivů K+R vyznačuje místo pro případnou výhybnu na navazujícím úseku '
-        'směrem k Frýdlantu (mimo rozsah studie, orientačně).',
+        narrow_note,
+        util_note,
+        meteo_note,
+        'Studie neřeší: nové oplocení. Plot a zídka podél silnice se odstraní a výkres nový plot nekreslí, takže zahrada '
+        'školy i se sportovním hřištěm bude otevřená k novému chodníku a zálivům K+R; zábradlí odděluje od silnice jen '
+        'chodník mezi K+R a přechodem.',
+        'Studie neřeší: odvodnění. Parkoviště a zálivy K+R mají vsakovací dlažbu; vpusti, žlaby ani vsakovací objekty výkres '
+        'nekreslí (ve vizualizaci nejsou). Vsakování navrhne a ověří projektant.',
+        'Studie neřeší: sníh. Místo na shrnutý sníh z parkoviště, chodníku a K+R výkres neuvádí; kolem parkoviště je jen '
+        'úzký zelený pás (≈ %s m), za ním trávník zahrady.' % fnum(green_w, 1),
+        'Osvětlení přechodu: studie požaduje úpravu veřejného osvětlení včetně adaptačních zón. Vizualizace ukazuje jen dvě '
+        'svítidla u jižního nástupiště v místě značek výkresu; typ a výška svítidel jsou orientační.',
         'Jde o studii (stupeň TST): prvky varianty A jsou převzaté z výkresů studie s přesností cca ±0,1 m. Vozovka, stromy '
         'a okolí jsou z ortofota, DMP a katastru (±1–3 m); jižní okraj vozovky je doplněný podle výkresu studie.',
+        'Předpoklady vizualizace (studie je neuvádí): náběhy u snížených obrub (přechod, stání č. 1, ponechaný sjezd) jsou '
+        'kreslené jako plynulý sklon přes varovný a hladký pás, skutečný sklon navrhne projektant podle vyhlášky 398/2009 Sb.; '
+        'pruh ≈ 0,6 m mezi novým pásem u silnice a stávajícím plotem východně od brány je doplněný dlažbou ve výšce chodníku '
+        '(plot je podle ortofota ≈ 0,2 m dál od silnice než ve výkresu; do výměr se nepočítá); vodicí čáry V 4 pokračují '
+        'za okrajem výkresu po okraji stávající vozovky.',
         'Orientační cena je jen hrubý odhad z výměr (studie cenu neuvádí); výměry jsou orientační.',
     ] + ([cut_note] if cut_note else []) + ([plots_note] if plots_note else []) + SM.note_texts(DIST),
 }
