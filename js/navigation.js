@@ -97,7 +97,7 @@ export function createNavigation(app, canvas, { flyTo, interruptFlight, inFlight
     const target = controls.target.clone();
     const pos = new THREE.Vector3().setFromSpherical(sph).add(target);
     pos.y = Math.max(pos.y, app.getH(pos.x, -pos.z) + ORBIT_MIN_H);
-    setMode(plan);
+    setMode(true);
     syncTilt(plan);
     flyTo({ pos, target, fov: camera.fov }, { duration: .5, arcRatio: .1 });
     showCenter(750);
@@ -235,7 +235,7 @@ export function createNavigation(app, canvas, { flyTo, interruptFlight, inFlight
       return { l: r.left, r: r.right, t: r.top, b: r.bottom };
     },
     preset(id) {
-      setMode(id === 'plan');
+      setMode(true);
       syncTilt(id === 'plan');
       previousTilt = Math.PI / 4;
     },

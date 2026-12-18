@@ -79,56 +79,34 @@ def car(key, u, v, heading, model, color):
     add('auto-' + key, 'car', layer='life', type=model, pos=xy(u, v), heading=heading, color=color)
 
 
-# Hlavní vstup a záliv zůstávají na straně školy. U sjezdu pokračuje nový chodník.
+# Vlevo od vstupu se zachová původní plot, zídka i celá předzahrádka.
 remove = [
-    'fence-school-road-west', 'wall-school-road-west', 'fence-school-road-east', 'gate-school-entrance',
-    'fence-school-path-west-south', 'fence-school-path-west-north', 'wall-school-path-west-south',
-    'wall-school-path-west-north', 'fence-school-path-east', 'wall-school-path-east',
-    'bin-school-1', 'bin-school-2', 'shrub-road-1', 'shrub-road-2', 'shrub-road-3', 'shrub-rhododendron',
-    'sign-a12-rasnice', 'path-school-entrance', 'gate-sjezd-east', 'fence-school-ne',
-    'board-obec', 'mailbox-sjezd', 'sjezd-east',
+    'fence-school-road-east', 'gate-school-entrance', 'fence-school-path-east', 'wall-school-path-east',
+    'bin-school-1', 'bin-school-2', 'sign-a12-rasnice', 'path-school-entrance', 'gate-sjezd-east',
+    'fence-school-ne', 'board-obec', 'mailbox-sjezd', 'sjezd-east',
 ]
-reuse('plot-zapad-ponechany', 'zidka-zapad-ponechana', 'plot-zapad-novy', 'zivy-plot-zapad',
-      'rododendron-maly', 'rododendron-velky', 'clear-rododendron', 'plot-cesta-zapad', 'zidka-cesta-zapad',
-      'plot-cesta-vychod', 'zidka-cesta-vychod', 'popelnice-1', 'popelnice-2', 'v12c-zapad',
+reuse('plot-cesta-vychod', 'zidka-cesta-vychod', 'popelnice-1', 'popelnice-2',
       'zn-a12-rasnice', 'zn-b20a-frydlant')
 
-# Původní chodník o 5 cm nad terénem by protínal náběh i pruh K+R. Zachovat
-# jeho zadní část a u branky plynule navázat na novou dlažbu.
+# Původní přístupová cesta za novou brankou plynule navazuje na dlažbu.
 old_path = present['path-school-entrance']['polygon']
 surface('puvodni-cesta', [old_path[0], old_path[1], xy(2.6, 6), xy(-2.55, 6)], 'asphalt', .05,
         ramp={'from': xy(0, 6), 'to': xy(0, 7.8), 'offset_from': .14, 'offset_to': .05})
 
-# K+R. Záliv pokračuje do levé části původní široké vstupní cesty, zásobování má vlastní bránu.
-lip, back, walk = -.30, 2.15, 4.15
-bay = [(-18.2, lip), (-16.8, back), (-1.6, back), (-.2, lip)]
-surface('kr-zaliv', path(*bay), 'paving-anthracite-smooth', .022)
-surface('chodnik-kr', path(*bay, (-.2, walk), (-18.2, walk)))
-surface('travnik-plyn', rect(-18.2, -2.55, walk, 6), 'grass', .03)
-curb('kr-zapad', *bay[:2], height=[.02, .12])
-curb('kr-hrana', *bay[1:])
-for i, a in enumerate((-16.8, -9.2), 1):
-    paint('kr-stani-' + str(i), 'stall-lines', polygon=rect(a, a+7.6, lip, back), width=.1)
-    paint('kr-napis-' + str(i), 'text', pos=xy(a+3.8, .93), text='K+R', heading=WEST, size=1.1, text_width=1.45)
-sign('kr', -3.2, 5.55, EAST, ['K+R'], text='Po–Pá 6–17 h|max. 2 min')
-car('kr', -13.6, .99, WEST, 'estate', '#376557')
-person('rodic', -12.8, 2.8, EAST, 'adult', '#3c5788')
-person('skolak', -10.6, 3.2, EAST, 'child', '#ce4d33')
-label('kr', -10.6, .8, 3.5, '2× K+R u chodníku')
-
+lip = -.30
 # Vstup s posunutou brankou, zalomeným zábradlím a samostatnou plochou pro kola a čekání. Přechod pro chodce návrh
 # nemá (obec ho zatím neplánuje), předprostor má u silnice běžnou obrubu.
-surface('predprostor', path((-2.55, walk), (-.2, walk), (-.2, lip), (7, lip), (7, 2.15), (7, 3.3), (6.2, 4.15),
+surface('predprostor', path((-2.55, lip), (7, lip), (7, 2.15), (7, 3.3), (6.2, 4.15),
                             (5.4, 4.15), (5.4, 6), (-2.55, 6)), 'paving-sidewalk-smooth')
 add('branka', 'gate', type='swing-double', height=1.45, open=.9, swing_side=1, color='#375746',
     line=path((-1.7, 6), (.1, 6)), note='Pěší branka se samozavíračem.')
-for side, points in [('zapad', [(-2.55, 6), (-1.7, 6)]),
+for side, points in [('zapad', [(-2.43, 6), (-1.7, 6)]),
                      ('vychod', [(.1, 6), (7.35, 6), (7.35, 2.45), (9, 2.45), (9.5, 3.25),
                                  (12.7, 3.25), (13.35, 2.45), (14.36, 2.45)])]:
     add('plot-' + side, 'fence', type='panel', height=1.45, posts=2.4, color='#375746', line=path(*points))
 add('zabradli', 'railing', type='school', height=1.05, color='galvanized',
     line=path((-1.6, 2.4), (-1.38, 2.4), (-.45, .8), (.2, .8)))
-curb('ob-predprostor', (-.2, lip), (7, lip))
+curb('ob-predprostor', (-2.55, lip), (7, lip))
 add('lavicka', 'equipment', type='bench', pos=xy(6.45, 3.0), heading=ROAD)
 add('stojan', 'equipment', type='bike-rack', pos=xy(4.05, 5.45), size=[2.5, .6, .8], heading=ROAD)
 person('vchod', -.85, 4.5, SCHOOL, 'child', '#e3a331')
@@ -152,7 +130,7 @@ curb('ulice-2', (18.95, lip), (20.65, lip), (24.3, lip), height=[.045, .12, .12]
 add('brana-dvur', 'gate', type='swing-double', height=1.5, open=0, color='#457754',
     line=path((14.36, 2.45), (18.36, 2.45)))
 add('v12c-vychod', 'marking', type='line-solid', color='yellow', width=.125, line=path((.1, -.42), (12.3, -.42)),
-    note='V 12c zákaz zastavení od zálivu K+R ke sjezdu: auta nezastavují v jízdním pruhu před předprostorem.')
+    note='V 12c zákaz zastavení před vstupem ke sjezdu: auta nezastavují v jízdním pruhu před předprostorem.')
 add('v12c-vyjezd', 'marking', type='line-solid', color='yellow', width=.125,
     line=path((19.5, -.43), (24.1, -.43)))
 
@@ -392,8 +370,8 @@ for idx, route in enumerate(routes):
 
 
 # Plocha před novým oplocením, bez původní přístupové cesty a sjezdu do dvora.
-forecourt = Polygon(path((-18.2, -.5), (24.3, -.5), (24.3, 2.45), (13.35, 2.45), (12.7, 3.25),
-                     (9.5, 3.25), (9, 2.45), (7.35, 2.45), (7.35, 6), (-18.2, 6)))
+forecourt = Polygon(path((-2.55, -.5), (24.3, -.5), (24.3, 2.45), (13.35, 2.45), (12.7, 3.25),
+                     (9.5, 3.25), (9, 2.45), (7.35, 2.45), (7.35, 6), (-2.55, 6)))
 edge = Polygon(path(*fence[1:-1], (25.6, 19.2), (25.6, 2.45)))
 garden = parcels['235/2'].intersection(forecourt.union(edge))
 garden_loss = garden.difference(Polygon(old_path).union(Polygon(present['sjezd-east']['polygon'])))
@@ -407,11 +385,11 @@ def sqm(geom):
 
 stats = {
     'Stání pro zaměstnance': '7 šikmých stání pod úhlem 60° (6 běžných a 1 ZTP)',
-    'Stání K+R': '2 u školy, každé 7,6 × 2,45 m, návrh na 2 minuty',
+    'Stání K+R': '0 (beze změny)',
     **metrics.stat_texts(distances),
     'Nové zpevněné plochy': f'{sqm(paved)} včetně předláždění (parkoviště {sqm(park)})',
-    'Kácení stromů': '0 stromů. Lípa zůstává, oba rododendrony se přesadí.',
-    'Nová výsadba': 'Živý plot u školy, plocha pod lípou zůstane zelená.',
+    'Kácení stromů': '0 stromů. Lípa i keře u silnice zůstávají.',
+    'Nová výsadba': 'Bez nové výsadby. Plocha pod lípou zůstane zelená.',
     'Přechod pro chodce': 'ne – obec ho zatím neplánuje',
     'Zásobování': 'Vlastní bránou za chodníkem, mimo příchod dětí a pobyt na zahradě.',
     'Zábor zahrady školy': f'{sqm(garden_loss)} u vstupu a podél plotu, z toho {sqm(garden_loss.intersection(paved))} zpevněno. Stání a průjezd jsou mimo zahradu.',
@@ -436,9 +414,8 @@ notes = [
     f'Na parcelu 2189/5 zasahují u prvního stání asi {round(park.intersection(parcels["2189/5"]).area)} m² parkoviště. '
     'Nejdřív ověřit hranice, vlastníky a právo průjezdu na 237/2, 2189/5 a 2479. '
     'Pokračování prašné cesty se u prvního místa mírně posouvá k potoku. Trasa vychází z ortofota. Je třeba zaměřit břeh, ověřit průjezd k dalším pozemkům a vyřešit odvodnění i místo pro sníh mimo kořeny.',
-    'Z Dolní Řasnice řidič zastaví v zálivu K+R. Dítě vystoupí pravými dveřmi na chodník. Z opačného směru záliv přímo přístupný není. Prověřit rozhled přes stojící auta a prostor pro manévrování.',
-    'U vstupu se přesadí rododendrony a odstraní dva malé keře. Před výkopy vytyčit plyn a kabely. Plocha dlažby zahrnuje i obnovu stávajících povrchů. Nezpevněné pokračování prašné cesty do ní nepočítáme.',
-    'Od nejbližšího okraje stání nebo uličky, bez příjezdu, výjezdu a zálivu K+R, '
+    'Před výkopy vytyčit plyn a kabely. Plocha dlažby zahrnuje i obnovu stávajících povrchů. Nezpevněné pokračování prašné cesty do ní nepočítáme.',
+    'Od nejbližšího okraje stání nebo uličky, bez příjezdu a výjezdu, '
     f'je to k parcele sportovního hřiště {metrics.fmt_m(distances["court"])}, k pískovišti MŠ '
     f'{metrics.fmt_m(distances["play_all"]["pískoviště MŠ"])} a k dětskému hřišti za školou '
     f'{metrics.fmt_m(distances["play_all"]["dětské hřiště za školou"])}.',
@@ -451,7 +428,7 @@ def camera(pos, target, fov):
 
 meta = dict(
     title='Varianta C – za lípou',
-    summary='Po opravené prašné cestě se jede rovně až za lípu. Vpravo je sedm šikmých stání s nájezdem po směru jízdy. Jediná zatáčka vlevo vede k výjezdu před školou. K brance vede chodník, u školy zůstávají dvě místa K+R. Lípa zůstává, ochranu kořenů musí prověřit arborista.',
+    summary='Po opravené prašné cestě se jede rovně až za lípu. Vpravo je sedm šikmých stání s nájezdem po směru jízdy. Jediná zatáčka vlevo vede k výjezdu před školou. K brance vede chodník. Vlevo od vstupu zůstává dnešní plot a zeleň. Lípa zůstává, ochranu kořenů musí prověřit arborista.',
     stats=stats, notes=notes, cameras={
         'ptaci': dict(camera((6, -23, 80), (23, 14, 0), 47),
                       portrait=camera((-39, -5, 84), (22, 14, 0), 59)),

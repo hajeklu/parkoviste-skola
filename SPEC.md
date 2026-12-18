@@ -23,6 +23,9 @@ index.html, css/style.css           jádro (core)
 js/main.js      renderer, scéna, světla, obloha, kamera, ovládání, postprocessing, smyčka
 js/terrain.js   terén z data/terrain.json (LOD near/mid/far/hor), export getH(x,y)
 js/loader.js    načte data/*.json, staví vrstvy přes builders/index.js, přepínání variant
+js/start.js     výběr interaktivního modelu nebo náhledu
+js/preview.js   rychlý náhled snímků bez WebGL
+js/labels.js    promítání a viditelnost popisků 3D modelu
 js/ui.js        panel, přepínač variant, kamery, přepínače vrstev, srovnání, texty
 js/materials.js procedurální PBR materiály (builders)
 js/builders/*.js stavitelé prvků podle `kind` (builders); index.js = registr
@@ -147,16 +150,17 @@ Plochy (`surface`) musí sledovat terén: rozdělit na síť ~0,5 m a výšku br
 - Přechody pro chodce žádná varianta nezobrazuje (obec je zatím neplánuje); ve variantě A je vynechaný i přechod ze studie.
 - Kamery (předvolby): ptačí pohled, shora (plán), řidič od Frýdlantu, řidič od Dolní Řasnice, dítě u silnice (`prechod`),
   od vchodu do školy, ze sportovního hřiště směrem k parkovišti, chodec (WASD/šipky, výška oka 1,2 m dítě / 1,7 m dospělý).
-- Interaktivní kamera (`js/navigation.js`) používá pro výběr bodu po dvojkliku či dvojím klepnutí výškový model a nejbližší zásah pevného tělesa. Přepnutí 2D/3D zachovává střed a azimut, předvolba Shora na panelu vrací plán celého areálu. V pohledu shora je výchozím nástrojem posun. Domeček a Home vrací ptačí pohled aktivní varianty. Lišta a značka středu jsou při chůzi a pro `ui=0` skryté.
+- Interaktivní kamera (`js/navigation.js`) používá pro výběr bodu po dvojkliku či dvojím klepnutí výškový model a nejbližší zásah pevného tělesa. Přepnutí 2D/3D zachovává střed a azimut, předvolba Shora na panelu vrací plán celého areálu. Po otevření stránky, výběru předvolby i přepnutí 2D/3D je výchozím nástrojem posun myší nebo jedním prstem. Domeček a Home vrací ptačí pohled aktivní varianty. Lišta a značka středu jsou při chůzi a pro `ui=0` skryté.
 - Kolečko a tlačítka přiblížení používají společné tlumení v čase a stejnou kontrolu kolizí jako dotyk. Při výběru předvolby se předchozí pohyb zahodí. Dotyk, stisk tlačítka myši nebo kolečko během přeletu vrátí ovládání uživateli v aktuálním místě. Při `prefers-reduced-motion: reduce` jsou přechody okamžité.
 - Přepínače vrstev: popisky, hranice parcel (z base.json), rozhledy, vlečné křivky a sítě (`zone`), auta a lidé.
 - Panel varianty: `meta.title`, `meta.summary`, `meta.stats` (tabulka), `meta.notes`.
-- Kvalita: `high` (stíny 4096, AO, antialias) / `low` (mobil). Automaticky podle zařízení, ruční přepnutí.
+- Interaktivní režim má vysokou kvalitu `high` se stíny a AO nebo nízkou `low` bez dynamických stínů s limitem 1,1 milionu pixelů. Podporuje automatickou i ruční volbu.
+- Rychlý náhled `q=lite` se otevře i při chybějícím WebGL 2 nebo rozpoznání softwarové grafiky. Nabízí tři pohledy na každý stav, posun, zoom, srovnávací tabulku a poznámky. Při změnách geometrie se snímky obnoví pomocí `tools/previews.cjs`.
 - Patička: „Neoficiální vizualizace pro diskusi. Podklady © ČÚZK (ortofoto, DMR 5G, DMP 1G, RÚIAN), CC BY 4.0.
   Varianta A převzata z architektonické studie (12/2026) orientačně.“
 - **Automatizace (pro screenshoty):** URL parametry `?v=0|A|B|C&cam=<id>&ui=0&q=high|low`;
   `window.__app = { ready, setVariant(v), setCamera(id), look(pos[3], target[3], fov), setLayer(name,on) }`;
-  `window.__ready = true` až po načtení všech dat a ~10 vykreslených snímcích. Chyby do `console.error`.
+  `window.__ready = true` až po načtení dat a zahřívacích snímcích (10 ve vysoké a 3 v nízké kvalitě) nebo po načtení rychlého náhledu. Chyby do `console.error`.
 - **Kamera a kolize (`js/camguard.js`, jádro).** Kamera se nedostane pod terén, do budov ani skrz pevné prvky:
   - Terén: `getH()` je přesně vykreslená síť (ověřeno raycastem proti všem LOD, rozdíl pod 1e-9 m), výška nad zemí se měří z ní.
   - Tělesa se staví z dat po načtení (`collision.build(app.data, app.hiddenIn)`) jako konvexní mnohostěny: budovy (stěny

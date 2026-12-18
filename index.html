@@ -18,11 +18,6 @@
   <meta name="theme-color" content="#1d2b36">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/style.css">
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <!-- jádro three.js je až ve třetí úrovni importů: stahovat ho hned, souběžně s ostatními moduly -->
-  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.core.js" crossorigin>
-  <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js" crossorigin>
-  <link rel="modulepreload" href="js/materials.js">
   <script type="importmap">
   {
     "imports": {
@@ -41,11 +36,11 @@
     <div id="camera-center" hidden aria-hidden="true"></div>
     <div id="camera-tools" role="group" aria-label="Ovládání kamery">
       <div class="cam-set">
-        <button data-nav="orbit" aria-label="Otáčet" title="Tažením otáčet kolem středu" aria-pressed="true">
+        <button data-nav="orbit" aria-label="Otáčet" title="Tažením otáčet kolem středu" aria-pressed="false">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.5"/><path d="M7 6.8C3.9 7.8 2 9.6 2 12c0 3.2 4.5 6 10 6s10-2.8 10-6c0-3-4.1-5.7-9-6M16 3l-3.5 3 3.5 3"/></svg>
           <span>Otáčet</span>
         </button>
-        <button data-nav="pan" aria-label="Posouvat" title="Tažením posouvat pohled" aria-pressed="false">
+        <button data-nav="pan" aria-label="Posouvat" title="Tažením posouvat pohled" aria-pressed="true">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3"/></svg>
           <span>Posouvat</span>
         </button>
@@ -92,9 +87,10 @@
         <div class="bar" role="progressbar" aria-label="Průběh načítání" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
         <div class="load-row"><span class="status">Načítám…</span><span class="pct">0 %</span></div>
         <div class="load-note">Stahuje se asi 3–5&nbsp;MB (terén, ortofoto a&nbsp;model okolí). První návštěva trvá déle, prohlížeč připravuje 3D grafiku.</div>
+        <a class="quick-link" href="?q=lite">Rychlý náhled pro pomalejší zařízení</a>
       </div>
     </div>
-    <noscript><div class="noscript">Vizualizace potřebuje zapnutý JavaScript a prohlížeč s podporou WebGL 2.</div></noscript>
+    <noscript><div class="noscript">Vizualizace potřebuje zapnutý JavaScript.</div></noscript>
   </div>
 
   <dialog id="about" aria-labelledby="about-title">
@@ -143,7 +139,7 @@
     </div>
   </dialog>
 
-  <script type="module" src="js/main.js"></script>
+  <script type="module" src="js/start.js"></script>
   <script>
     (function () {
       function fail(msg) {
@@ -152,13 +148,6 @@
         l.className = 'error';
         var s = l.querySelector('.status');
         if (s) s.textContent = msg;
-      }
-      // Import map (načtení three.js) umí Safari až od 16.4; starší iPhone (iOS 15) by čekal 25 s a pak hlásil síť.
-      // Prohlížeč bez HTMLScriptElement.supports je starší než Safari 16; kdyby aplikace přesto naběhla, chybu smaže main.js.
-      var S = window.HTMLScriptElement;
-      if (!(S && S.supports && S.supports('importmap'))) {
-        fail('Tento prohlížeč je pro 3D zobrazení příliš starý. Je potřeba iOS / Safari 16.4 nebo novější, případně aktuální Chrome, Firefox či Edge.');
-        return;
       }
       // Knihovna three.js se stahuje z cdn.jsdelivr.net. Na pomalém připojení to chvíli trvá: po 15 s jen vysvětlit,
       // že se čeká; chybu ukázat až po minutě (např. blokovaný jsDelivr).

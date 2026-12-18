@@ -529,3 +529,24 @@ body.touch #camera-help { top: calc(var(--nav-top) + 60px); }
   #camera-tools { max-width: calc(50% - var(--nav-right) - 6px); flex-wrap: wrap; justify-content: flex-end; }
   #camera-help { width: min(300px, calc(50% - 18px)); }
 }
+
+.quick-link { display: inline-block; margin-top: 12px; color: var(--accent); font-weight: 600; }
+body.preview #viewport {
+  overflow: hidden; background: #20302e; touch-action: none; user-select: none; cursor: move;
+}
+body.preview #viewport img {
+  position: absolute; top: 0; left: 0; transform-origin: 0 0; will-change: transform;
+  pointer-events: none; border-radius: 9px;
+}
+body.preview #viewport[aria-busy="true"] img { visibility: hidden; }
+body.preview #viewport[aria-busy="true"]::after {
+  content: "Načítám pohled…"; position: absolute; top: 50%; left: 50%; color: white;
+}
+body.preview :is(#panel, .cam-set, #attrib) { -webkit-backdrop-filter: none; backdrop-filter: none; }
+body.preview .cam-set [data-nav="tilt"] { background: var(--accent); color: white; }
+
+.quick-view { margin: 8px 0; color: var(--accent); }
+body.preview #panel.collapsed .panel-body > .views { display: block; margin-top: 8px; }
+body.preview #panel.collapsed .views > :not(.cams) { display: none; }
+body.preview #panel.collapsed .cams { justify-content: center; gap: 5px; }
+body.preview #panel.collapsed .chip { font-size: 12px; padding: 5px 8px; }

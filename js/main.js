@@ -7,7 +7,8 @@ import { createSky } from './sky.js';
 import { createTerrain, getH } from './terrain.js';
 import { createGrass } from './grass.js';
 import { loadScene, prefetchScene, warmSurfaceMaterials } from './loader.js';
-import { initUI, LabelLayer } from './ui.js';
+import { initUI } from './ui.js';
+import { LabelLayer } from './labels.js';
 import { VARIANTS } from './variants.js';
 import { createNavigation } from './navigation.js';
 import { createWalk } from './walk.js';
@@ -133,13 +134,16 @@ const gpuName = (() => {
   } catch (e) { return ''; }
 })();
 const softwareGL = /swiftshader|llvmpipe|softpipe|software|basic render/i.test(gpuName);
-if (qSource === 'auto' && softwareGL) quality = 'low';
+// Na starších procesorech a integrovaných grafikách nezačínat náročným HDR průchodem.
+const olderPC = !mobileDevice && (navigator.hardwareConcurrency <= 4 || navigator.deviceMemory <= 4 ||
+  /Intel.*(?:HD Graphics|UHD Graphics|Iris Plus)/i.test(gpuName));
+if (qSource === 'auto' && (softwareGL || olderPC)) quality = 'low';
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 // Neutral (Khronos PBR Neutral) drží sytost světlých omítek a trávy; ACES je proti fotkám místa odbarvoval.
 // Jas scény se ladí intenzitou světel (js/sky.js, LOOK.calib), expozice zůstává 1.
 renderer.toneMapping = THREE.NeutralToneMapping;
 renderer.toneMappingExposure = 1.0;
-renderer.shadowMap.enabled = true;
+renderer.shadowMap.enabled = quality === 'high';
 renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.setClearColor(0xbfd3e6, 1);
 
@@ -227,7 +231,9 @@ function setupPost() {
 function resize() {
   const w = canvas.clientWidth || window.innerWidth;
   const h = canvas.clientHeight || window.innerHeight;
-  pixelRatio = Math.min(window.devicePixelRatio || 1, quality === 'high' ? 2 : 1.5);
+  // Omezit počet pixelů i na velkém monitoru. Ovládání a text jsou v nativním rozlišení.
+  const maxRatio = quality === 'high' ? 2 : Math.min(1.5, Math.sqrt(1100000 / Math.max(1, w*h)));
+  pixelRatio = Math.min(window.devicePixelRatio || 1, maxRatio);
   renderer.setPixelRatio(pixelRatio);
   renderer.setSize(w, h, false);
   applyViewOffset();
@@ -763,6 +769,7 @@ app.setQuality = (q, opts = {}) => {
   }
   if (q === quality) { app.ui && app.ui.onQuality(q); return true; }
   quality = app.quality = q;
+  renderer.shadowMap.enabled = q === 'high';
   sky.setQuality(q);
   if (app.terrain && app.terrain.setQuality) app.terrain.setQuality(q);
   if (app.grass) app.grass.setQuality(q);
@@ -803,11 +810,11 @@ function autoQualityTest() {
     last = now;
     requestRender(2);
     if (now - t0 < 1800 && dts.length < 150) { requestAnimationFrame(tick); return; }
-    const s = dts.slice(2).sort((a, b) => a - b);
+    const s = (dts.length > 3 ? dts.slice(2) : dts).sort((a, b) => a - b);
     const med = s.length ? s[Math.floor(s.length / 2)] : 0;
     const fps = med ? Math.round(1000 / med) : 0;
     const minFps = parseFloat(P.get('autoqmin')) || 24;   // autoqmin= jen pro kontrolu přepnutí
-    const slow = fps > 0 && fps < minFps;
+    const slow = med > 1000 / minFps;
     app.autoQuality = { tested: true, fps, frames: s.length, switched: false, quality };
     if (slow && quality === 'high' && qSource === 'auto') {
       app.setQuality('low');
@@ -1048,12 +1055,12 @@ function finish(fromWatchdog = false) {
   ui.progress(0.98, 'Vykresluji první snímek…');
   const programsBefore = renderer.info.programs ? renderer.info.programs.length : 0;
   requestAnimationFrame(() => requestAnimationFrame(frame));
-  // připraveno: data + ~10 vykreslených snímků + dočtené textury
+  // V nízké kvalitě stačí po dočtení textur tři zahřívací snímky.
   const mgr = THREE.DefaultLoadingManager;
   const t0 = performance.now();
   const waitReady = () => {
     const texBusy = mgr.isLoading === true;
-    if ((frames >= 10 && !texBusy) || performance.now() - t0 > 20000) {
+    if ((frames >= (quality === 'high' ? 10 : 3) && !texBusy) || performance.now() - t0 > 20000) {
       requestRender(4);
       requestAnimationFrame(() => requestAnimationFrame(() => {
         app.ready = true;

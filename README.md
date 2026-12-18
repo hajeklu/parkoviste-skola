@@ -11,12 +11,12 @@ Neoficiální 3D vizualizace pro diskusi v obci. Ukazuje čtyři stavy prostoru 
   Do 3D je převzatá orientačně podle výkresů studie.
 - **Varianta B, alternativní návrh k diskusi:**
   - parkoviště u stávajícího východního sjezdu, dál od sportovního hřiště;
-  - záliv K+R na straně školy;
+  - vlevo od vstupu zůstává původní plot a zeleň u silnice;
   - žádné kácení stromů.
 
   Není to projekt. Rizika a co je potřeba ověřit (pozemky, souhlasy správce silnice a policie, sítě) jsou v poznámkách varianty.
 
-- **[Varianta C, parkoviště za lípou](https://hajeklu.github.io/parkoviste-skola/?v=C&cam=parkoviste)** má přímý jednosměrný příjezd po opravené a prodloužené cestě. Vpravo se parkuje předem pod úhlem 60° na šesti běžných místech a jednom vyhrazeném. Po vycouvání do uličky řidič pokračuje jediným levým obloukem k výjezdu před školou podél plotu školky. Pěší jdou k brance po chodníku, dvě stání K+R jsou přímo u školy. Návrh zachovává všechny stromy. U prvního stání zasahuje parkoviště na parcelu 2189/5 a pokračování prašné cesty se mírně posouvá k potoku. Je nutné zaměřit břeh, ověřit přístup k dalším pozemkům, kořeny lípy a rozhled při výjezdu.
+- **[Varianta C, parkoviště za lípou](https://hajeklu.github.io/parkoviste-skola/?v=C&cam=parkoviste)** má přímý jednosměrný příjezd po opravené a prodloužené cestě. Vpravo se parkuje předem pod úhlem 60° na šesti běžných místech a jednom vyhrazeném. Po vycouvání do uličky řidič pokračuje jediným levým obloukem k výjezdu před školou podél plotu školky. Pěší jdou k brance po chodníku. Vlevo od vstupu zůstává původní plot a zeleň u silnice. Návrh zachovává všechny stromy. U prvního stání zasahuje parkoviště na parcelu 2189/5 a pokračování prašné cesty se mírně posouvá k potoku. Je nutné zaměřit břeh, ověřit přístup k dalším pozemkům, kořeny lípy a rozhled při výjezdu.
 
 Přechod pro chodce žádná varianta neukazuje, obec ho zatím neplánuje. Studie A ho navrhuje, ve vizualizaci je vynechaný.
 
@@ -24,10 +24,16 @@ Přechod pro chodce žádná varianta neukazuje, obec ho zatím neplánuje. Stud
 
 Stránka přepíná varianty velkými tlačítky Dnes / A / B / C, nabízí předem nastavené pohledy (ptačí, od Frýdlantu, od Dolní Řasnice, dítě u silnice, vchod, hřiště, parkoviště, chodec) a srovnávací tabulku čísel.
 
+## Pomalejší počítače
+
+[Rychlý náhled](https://hajeklu.github.io/parkoviste-skola/?q=lite) používá předem vykreslené snímky. Přepnete mezi všemi čtyřmi variantami, ptačím pohledem, plánem a detailem. Plán při změně varianty zachová polohu i přiblížení. Tlačítko **3D** načte interaktivní model v nízké kvalitě, pokud zařízení podporuje WebGL 2.
+
+Při rozpoznání softwarového vykreslování nebo nedostupnosti WebGL 2 se náhled otevře automaticky. V interaktivním modelu je odkaz na náhled také při načítání a v panelu. Pro volné otáčení, chůzi a přepínání vrstev použijte 3D.
+
 ## Ovládání kamery
 
 - Dvojklikem nebo dvojím klepnutím přiblížíte vybrané místo. Kamera se pak otáčí kolem něj.
-- Na horní liště vyberte **Otáčet** nebo **Posouvat** a táhněte myší či jedním prstem. Pravé tlačítko myši dočasně použije druhý nástroj.
+- Tažením myší nebo jedním prstem ve výchozím nastavení **posouváte** pohled. Pro otáčení vyberte na horní liště **Otáčet**. Pravé tlačítko myši dočasně použije druhý nástroj.
 - Kolečko přiblíží místo pod kurzorem. Na telefonu roztáhněte dva prsty nebo použijte tlačítka **+** a **−**.
 - **2D / 3D** mění náklon nad vybraným bodem. V pohledu shora se jedním prstem posouvá plán. **Domeček** vrátí ptačí pohled na celou školu. Přelet kdykoliv přerušíte dotykem či tažením v modelu.
 - Šipky posouvají pohled, se Shiftem jej otáčejí a naklánějí. Home vrací ptačí pohled. Klávesy při procházce slouží dál k chůzi. Další nápověda je pod otazníkem na liště.
@@ -46,7 +52,7 @@ Pak otevřete `http://localhost:8000/`. Parametry v URL:
 - `cam=ptaci|plan|frydlant|rasnice|prechod|vchod|hriste|parkoviste|chodec`: výchozí pohled;
 - starší odkazy s `cmp=` (porovnání na rozdělené obrazovce, zrušené 12/2026) otevřou jen variantu z `v=`;
 - `lay=labels` zapne popisky, které jsou při běžném otevření skryté. Přepínají se i v panelu **Zobrazit → Popisky**.
-- `q=low|high`: kvalita vykreslení;
+- `q=lite` otevře rychlý náhled, `q=low` a `q=high` určí kvalitu 3D.
 - `ui=0`: skryté ovládání.
 
 ## Struktura
@@ -62,6 +68,10 @@ Pak otevřete `http://localhost:8000/`. Parametry v URL:
 - `SPEC.md`: datový formát prvků a rozhraní mezi moduly.
 
 Souřadnice: S-JTSK (EPSG:5514) posunuté do lokálního počátku E −680 750, N −955 580, výšky Bpv mínus 336 m.
+
+## Obnovení rychlých náhledů
+
+Po úpravě dat nebo vzhledu modelu spusťte nad místním webem `node tools/previews.cjs http://localhost:8000/` (vyžaduje Node.js s balíčkem Playwright a Chrome). Skript uloží tři pohledy na každý stav do `assets/preview/`. Web načítá vždy jen zvolený snímek.
 
 ## Kontrola varianty C
 
