@@ -158,13 +158,36 @@ add('v12c-vyjezd', 'marking', type='line-solid', color='yellow', width=.125,
 
 # Pěší cesta vede po straně u školy, za plotem zůstává dětský domeček i hřiště.
 # U kmene ustupuje do úzkého pruhu zahrady, aby bylo více místa pro kořeny.
-fence = [(18.36, 2.45), (23.55, 2.45), (23.55, 8), (25.05, 14), (25.05, 17),
+fence = [(18.36, 2.45), (23.55, 2.45), (23.55, 8), (24.65, 14), (24.75, 17.45),
          (25.45, 19.2), (25.35, 36.31)]
 add('plot-ms', 'fence', type='mesh', height=1.5, posts=2.4, color='#3f5e3a', line=path(*fence))
-exit_left = [(24.3, lip), (25.35, 1.65), (25.75, 4), (25.75, 8), (27, 14), (27, 17), (27.45, 19.2)]
-exit_right = [(32, -.55), (30.15, 1.7), (29.55, 4), (29.55, 10), (30.3, 14),
-              (30.78, 16), (31.4, 18), (32.35, 19.2)]
-foot = [(18.95, lip), *exit_left, (25.55, 19.2), (25.15, 17), (25.15, 14),
+# Osa jednosměrky. Vjezd a výjezd spojuje jediný kružnicový oblouk
+# tečný k oběma přímkám. Úhly v půdorysu měříme od osy u proti směru hodin.
+entry_u, entry_v = 62.5, 21
+exit_u = 27.55
+angle_in, angle_out = 180, 266
+radius = 6.35
+t0, t1 = map(math.radians, (angle_in, angle_out))
+slope = math.cos(t1)/math.sin(t1)
+cy = entry_v - radius
+cx = exit_u + slope*(cy-radius*math.cos(t1)) - radius*math.sin(t1)
+straight = entry_u - cx
+
+
+def lane(a, h=0):
+    """a podél příjezdu od vedlejší silnice, h kolmo doprava ke stáním."""
+    return entry_u-a, entry_v+h
+
+
+def bend(degree, offset=0):
+    t = math.radians(degree)
+    return cx+(radius+offset)*math.sin(t), cy-(radius+offset)*math.cos(t)
+
+
+half, exit_half = 2.15, 1.95
+exit_left = [(24.3, lip), (25.35, 1.65), (25.75, 4), (25.95, 8), (26.4, 14), (26.55, 17.45)]
+exit_right = [(32, -.55), (30.15, 1.7), (29.8, 4), (30.05, 10), (30.32, 14), bend(angle_out, -exit_half)]
+foot = [(18.95, lip), *exit_left, (24.85, 17.45), (24.75, 14),
         (23.65, 8), (23.65, 2.15), (18.95, 2.15)]
 surface('chodnik-ms', path(*foot), ramp={'from': xy(18.95, 0), 'to': xy(20.65, 0),
                                          'offset_from': .085, 'offset_to': .14})
@@ -178,76 +201,89 @@ label('spojka', 24.9, 11.6, 1.3, 'Pěšky k brance')
 person('pesky', 24.75, 9, ROAD, 'adult', '#347891')
 person('u-skoly', 10.1, 1.1, WEST, 'adult', '#bd5d3b')
 
-# Natočená řada kopíruje volný prostor mezi skupinou stromů a prašnou cestou.
-# a roste podél řady směrem k příjezdu, h od uličky k čelu auta.
-tilt = 13
-ca, sa = math.cos(math.radians(tilt)), math.sin(math.radians(tilt))
-
-
-def row(a, h):
-    return 27.55 + a*ca + h*sa, 27 - a*sa + h*ca
-
-
-def strip(a, b, low, high):
-    return path(row(a, low), row(b, low), row(b, high), row(a, high))
-
-
-depth = 5.25
-cuts = [0, 3.6] + [3.6 + i*2.55 for i in range(1, 7)]
+# Šířky jsou kolmé k bokům aut. Čela i ústí řady jsou rovnoběžná s vjezdem.
+angle = 60
+beta = math.radians(angle)
+width, length = 2.5, 5.1
+depth = length*math.sin(beta) + width*math.cos(beta)
+cuts = [0, 3.6] + [3.6 + i*width for i in range(1, 7)]
 end = cuts[-1]
+front = entry_u - 26.1  # čelo vyhrazeného stání u chodníku
+heading = (EAST - angle_in + angle) % 360
+
+
+def station(i, h):
+    return front - i/math.sin(beta) + (h-depth)/math.tan(beta)
+
+
+def stall(i, h):
+    """i od krajní čáry ZTP napříč stáními, h od uličky kolmo k řadě."""
+    return lane(station(i, h), half+h)
+
+
 # Číslování od vjezdu, vyhrazené stání na konci u pěší trasy.
 parked = {1: ('estate', '#7b8290'), 2: ('hatch', '#96382f'), 4: ('suv', '#294966'),
           5: ('sedan', '#dddeda'), 6: ('hatch', '#3f5361')}
+centers = []
 for i, (a, b) in enumerate(zip(cuts, cuts[1:])):
     n = len(cuts)-1-i
     material = 'paving-anthracite-smooth' if i == 0 else 'paving-perm-grey'
-    bay = strip(a, b, 0, depth)
+    bay = path(stall(a, 0), stall(b, 0), stall(b, depth), stall(a, depth))
     surface(f'park-stani-{n}', bay, material, .03)
     paint(f'stani-{n}', 'stall-lines', polygon=bay, width=.1)
     center = (a+b)/2 + (.6 if i == 0 else 0)
-    curb(f'doraz-{n}', row(center-.77, 4.43), row(center+.77, 4.43), height=.135, width=.16)
+    centers.append(center)
+    # Doraz je kolmý k podélné ose vozidla.
+    stop = depth/2 + 1.55*math.sin(beta)
+    curb(f'doraz-{n}', *(stall(center+d, stop+d*math.cos(beta)) for d in (-.77, .77)),
+         height=.135, width=.16)
     if n in parked:
-        car(str(n), *row(center, 2.58), SCHOOL+tilt, *parked[n])
-paint('ztp', 'symbol', symbol='wheelchair', pos=xy(*row(2.4, 2.1)), size=1.45, heading=SCHOOL+tilt)
-paint('ztp-okraj', 'line-solid', line=path(row(1.2, 0), row(1.2, depth)), width=.1)
-for i in range(5):
-    paint(f'ztp-sraf-{i}', 'line-solid', line=path(row(.07, i+.1), row(1.14, i+1.06)), width=.09)
-sign('ztp', *row(2.6, 7.35), ROAD+tilt, ['IP12', 'O1'])
-label('parkoviste', *row(8.7, 5.45), 2.65, 'Parkoviště · 6 + 1 ZTP')
-# Chodník kolem čel vozů od nejvzdálenějšího stání, bez obruby u ZTP.
-west = [(27.45, 19.2), (27.45, 26.55), row(0, 0)]
-surface('chodnik-park', path(*west, row(0, depth), row(17.4, depth), row(17.4, 7.05),
-                             row(0, 7.05), (25.55, 34.05), (25.55, 19.2)),
+        car(str(n), *stall(center, depth/2), heading, *parked[n])
+paint('ztp', 'symbol', symbol='wheelchair', pos=xy(*stall(2.4, 2.55)), size=1.45, heading=heading)
+paint('ztp-okraj', 'line-solid', line=path(stall(1.2, 0), stall(1.2, depth)), width=.1)
+for i in range(6):
+    paint(f'ztp-sraf-{i}', 'line-solid', line=path(stall(.07, i*.92+.1), stall(1.14, i*.92+1.01)), width=.09)
+sign('ztp', *stall(2.4, depth+1.97), (heading+180) % 360, ['IP12', 'O1'])
+label('parkoviste', *stall(9, depth), 2.65, 'Šikmá stání · 6 + 1 ZTP')
+
+# Souvislý chodník podél plotu a čel aut. Snížený okraj u bočního pásu ZTP.
+west = [exit_left[-1], (26.72, 18.8), (27.13, 20.25), (27.85, 21.75), stall(0, 0)]
+walk_corner = (45.1, entry_v+half+depth)
+walk_end = (walk_corner[0], walk_corner[1]+1.7)
+walk_start = (25.55, walk_end[1])
+surface('chodnik-park', path(*west, *(stall(i, depth) for i in cuts[:-1]), walk_corner,
+                             walk_end, walk_start, (25.55, 19.2), (24.85, 17.45)),
         'paving-sidewalk-smooth', .05, ramp={'from': xy(26, 19.2), 'to': xy(26, 21.45),
                                            'offset_from': .14, 'offset_to': .05})
-curb('ulicka-zapad', west[0], (27.45, 21.45), *west[1:], height=[.12, .03, .03, .02])
-curb('okraj-chodniku', row(0, 7.05), row(17.4, 7.05), height=.075, width=.1)
-person('od-auta', *row(9.5, 6.09), WEST+tilt, 'adult', '#9c3c39', .05)
-# Ulička průjezdná i při obsazení všech stání. Na západě přechází do samostatného výjezdu.
-island = [exit_right[-1], (33.65, 19.49), (35.4, 19.1), row(12, -6), row(end, -6)]
-surface('park-ulicka', path(*west, row(end, 0), *reversed(island)), 'asphalt-new', .025)
-curb('lem-ostrova', *island, height=.09)
-curb('konec-rady', row(end, 0), row(end, depth), height=.08)
+curb('ulicka-zapad', *west, height=[.12, .12, .09, .03, .02])
+curb('okraj-chodniku', walk_start, walk_end, height=.075, width=.1)
+person('od-auta', *stall(9.5, depth+.85), (EAST-angle_in) % 360, 'adult', '#9c3c39', .05)
 
-# Prvních asi 10 m větve od místní silnice obnovit. Dál původní stopa pokračuje
-# za řadou aut. Modeluje se jen viditelná část podle ortofota, bez započtení do obnovy.
-fork = [(53, 25.5), (55.35, 28.1)]
-surface('prasna-cesta', path(*fork, (52.1, 30), (49, 30.95), (46.4, 32.5), (43, 34.25),
+# Vnitřní obruba opisuje soustředný oblouk a přechází do rovné uličky.
+start = station(end, 0)
+island = [bend(d, -half+(half-exit_half)*(d-angle_in)/(angle_out-angle_in))
+          for d in range(angle_out, angle_in, -3)]
+island += [bend(angle_in, -half), lane(start, -half)]
+surface('park-ulicka', path(*west, *(stall(i, 0) for i in cuts[1:]), *reversed(island)), 'asphalt-new', .025)
+curb('lem-ostrova', *island, height=.09)
+curb('konec-rady', stall(end, 0), stall(end, depth), walk_corner, height=.08)
+
+# Pokračování prašné cesty se odděluje vpravo a obchází čelo prvního místa.
+# Jeho poloha podle ortofota je orientační, štěrková část se do dlažby nepočítá.
+fork = [(52, 25.7), (54.6, 27.3)]
+surface('prasna-cesta', path(*fork, (51.18, 29.16), (48.5, 31.32), (46.4, 33.02), (43, 34.45),
                              (39.9, 35.1), (37.8, 35.45), (33.4, 39.9), (30.1, 41.75),
                              (27.5, 43.25), (25.7, 44.4), (25.4, 43.57), (27, 41.55),
                              (31.7, 38.3), (35.4, 34.7), (37.4, 33.25), (41.35, 32.4),
-                             (46.6, 30.08), (49.3, 28.15)), 'gravel', .018,
-        note='Pokračování cesty bez stavebních úprav. Průchod a průjezd k dalším pozemkům ověřit.')
-outside = [row(end, 0), (47.85, 22.42), (49.1, 22.85), (50.5, 24), (51.8, 24.78), *fork,
-           (59.5, 24.35), (61.3, 23), (62.55, 22.55), (64.65, 22.75)]
-inside = [row(end, -6), (47, 16.55), (48.5, 16.63), (50.18, 17.12), (51.7, 18.46),
-          (53.5, 19.9), (54.65, 20.42), (55.9, 20.51), (57.1, 20.16), (58.45, 19.13),
-          (59.95, 17.52), (61.1, 15.55)]
+                             (43.15, 31.95), (46, 30.48), (47.7, 29), (49.7, 27.42)), 'gravel', .018,
+        note='U prvního stání je navržený posun cesty. Zaměřit břeh a ověřit průjezd k dalším pozemkům.')
+outside = [stall(end, 0), (51.12, 24.3), *fork, (57.6, 24.9), (59.6, 23.8), (61.5, 23.15), (65.2, 23.45)]
+inside = [island[-1], lane(6, -half), (58.5, 18.69), (60.1, 17.63), (61.4, 15.7)]
 surface('prijezd', path(*outside, *reversed(inside)), 'paving-drive-anthracite', .025)
 curb('prijezd-u-stromu', *inside, height=.07)
-curb('prijezd-odboceni', *outside[:6], height=.07)
-sign('park', 50.1, 24.45, EAST+32, ['IP12'], ip12_text='ZŠ a MŠ', text='Po–Pá 6–17 h')
-label('vjezd', 59.05, 24.7, 2.5, 'Vjezd po opravené cestě')
+curb('prijezd-odboceni', *outside[:3], height=.07)
+sign('park', 50.83, 24.8, (EAST-angle_in+180) % 360, ['IP12'], ip12_text='ZŠ a MŠ', text='Po–Pá 6–17 h')
+label('vjezd', 59, 23.7, 2.5, 'Vjezd po opravené cestě')
 label('pokracovani', 36.7, 35, 2.45, 'Prašná cesta pokračuje')
 
 
@@ -261,49 +297,38 @@ def arrow(key, u, v, degrees):
         path(at(-1.55, 0), at(1.34, 0)), path(at(.21, -.71), at(1.45, 0), at(.21, .71))])
 
 
-arrow('vjezd', 58.9, 21.67, 144)
-arrow('odbocka', 51.3, 20.98, 221)
-arrow('park', *row(12.2, -3), 180-tilt)
-arrow('oblouk', 30.85, 20.48, 224)
-arrow('vyjezd', 27.65, 6.35, 270)
+arrow('vjezd', *lane(4.5), angle_in)
+arrow('park', *lane(15.8), angle_in)
+arrow('rada', *lane(24.2), angle_in)
+arrow('oblouk', *bend(224), 224)
+arrow('vyjezd', exit_u+6.35*slope, 6.35, angle_out)
 add('snih', 'zone', type='snow', polygon=rect(38.2, 44.8, 14.45, 16.15))
-for direction, lane, delta in [('rasnice', -1.95, 50), ('frydlant', -5.24, -50)]:
+for direction, side, delta in [('rasnice', -1.95, 50), ('frydlant', -5.24, -50)]:
     add('rozhled-vyjezd-'+direction, 'zone', type='sight',
-        polygon=path((27.7, 2.8), (27.7, lane), (27.7+delta, lane)))
+        polygon=path((27.7, 2.8), (27.7, side), (27.7+delta, side)))
 
 
 def paving(keys):
     return union_all([Polygon(features[k]['polygon']) for k in keys])
 
 
-# Stopa zadní nápravy. Dva protisměrné oblouky odbočky, přímá ulička,
-# oblouk okolo stromu a dorovnání před napojením na hlavní silnici.
-poses = []
+# Orientační obálka pohybu osobního vozu podle polohy zadní nápravy.
+def body(u, v, t):
+    return Polygon([xy(u+l*math.cos(t)-w*math.sin(t), v+l*math.sin(t)+w*math.cos(t))
+                    for l, w in [(-1.05, -.925), (3.65, -.925), (3.65, .925), (-1.05, .925)]])
 
 
-def arc(u, v, r, start, end):
-    t = math.radians(start)
-    step = 1 if r > 0 else -1
-    for degree in range(start, end+step, step):
-        a = math.radians(degree)
-        poses.append((u+r*(math.sin(a)-math.sin(t)), v-r*(math.cos(a)-math.cos(t)), a))
+def envelope(poses):
+    boxes = [body(*pose) for pose in poses]
+    return union_all([a.union(b).convex_hull for a, b in zip(boxes, boxes[1:])])
 
 
-poses.append((62.5, 18.47, math.radians(140)))
-arc(59.25, 21.2, 5.6, 140, 224)
-arc(*poses[-1][:2], -5.6, 224, 180-tilt)
-u, v, t = poses[-1]
-first = 35.4+6.1*math.sin(t)
-arc(first, v+(u-first)*sa/ca, 6.1, 180-tilt, 256)
-u, v, t = poses[-1]
-arc(u+(11-v)/math.tan(t), 11, 7, 256, 270)
-poses.append((poses[-1][0], 4.1, math.radians(270)))
-boxes = [Polygon([xy(u+l*math.cos(t)-w*math.sin(t), v+l*math.sin(t)+w*math.cos(t))
-                  for l, w in [(-1.05, -.925), (3.65, -.925), (3.65, .925), (-1.05, .925)]])
-         for u, v, t in poses]
-swept = union_all([a.union(b).convex_hull for a, b in zip(boxes, boxes[1:])])
+poses = [(*lane(-1.1), t0)]
+poses.extend((*bend(d), math.radians(d)) for d in range(angle_in, angle_out+1))
+poses.append((exit_u+4.1*slope, 4.1, t1))
+swept = envelope(poses)
 add('prujezd', 'zone', type='swept', polygon=list(swept.simplify(.035).exterior.coords)[:-1],
-    note='Orientační průjezd osobního auta 4,7 × 1,85 m od odbočky po hranici silnice. Bez odbočení na silnice a parkovacích manévrů.')
+    note='Orientační průjezd osobního auta 4,7 × 1,85 m po přímém příjezdu a jediným obloukem k výjezdu. Odbočení na silnice a parkování nejsou v ploše zahrnuté.')
 driving = paving(['prijezd', 'park-ulicka', 'vyjezd'])
 all_features = list(features.values())
 paved = paving(k for k, f in features.items() if f['kind'] == 'surface' and
@@ -317,7 +342,8 @@ distances = metrics.park_distances(park_polys, site, base)
 assert all(present[k]['kind'] not in ('tree', 'trees') for k in remove)
 assert all(f['kinds'] == ['shrub'] for f in all_features if f['kind'] == 'clear')
 assert all(Polygon(f['polygon']).is_valid for f in all_features if 'polygon' in f)
-assert len(park_polys) == 8 and parcels['237/2'].buffer(.1).contains(park)
+assert len(park_polys) == 8 and parcels['237/2'].union(parcels['2189/5']).contains(park)
+assert all(parcels['237/2'].contains(Polygon(features[f'park-stani-{i}']['polygon'])) for i in range(2, 8))
 assert paved.difference(union_all(list(parcels.values()))).area < .01
 assert not any(paved.intersects(Polygon(f['footprint'])) for f in site if f['kind'] == 'building')
 assert driving.union(Polygon(present['road-local-north']['polygon'])).contains(swept.buffer(.3))
@@ -339,11 +365,37 @@ for f in site:
     if f['kind'] == 'trees':
         assert all(paved.distance(Point(p[:2])) > p[3] for p in f['items'])
 
+# Zkušební nájezd doprava z levé části uličky do každého stání. Předpoklad
+# pro ostatní auta je parkování uprostřed místa, bez přesahu přes čáry.
+def approach(i):
+    start_h, r = -.85, 4.8
+    # Zadní náprava je 1,3 m za středem karoserie 4,7 × 1,85 m.
+    a = station(i, depth/2) - 1.3*math.cos(beta)
+    h = half + depth/2 - 1.3*math.sin(beta)
+    finish = (h-start_h-r*(1-math.cos(beta)))/math.sin(beta)
+    assert finish > 0
+    start_a = a - r*math.sin(beta) - finish*math.cos(beta)
+    turn = [(*lane(start_a+r*math.sin(t), start_h+r*(1-math.cos(t))), t0-t)
+            for t in map(math.radians, range(angle+1))]
+    return [(*lane(start_a-1, start_h), t0), *turn, (*lane(a, h), t0-beta)]
+
+
+routes = [approach(i) for i in centers]
+vehicles = [body(*route[-1]) for route in routes]
+maneuver_area = driving.union(park)
+for idx, route in enumerate(routes):
+    n = len(centers)-idx
+    assert Polygon(features[f'park-stani-{n}']['polygon']).contains(vehicles[idx])
+    motion = envelope(route)
+    assert maneuver_area.contains(motion)
+    assert all(motion.disjoint(v) for j, v in enumerate(vehicles) if j != idx)
+
+
 # Plocha před novým oplocením, bez původní přístupové cesty a sjezdu do dvora.
-front = Polygon(path((-18.2, -.5), (24.3, -.5), (24.3, 2.45), (13.35, 2.45), (12.7, 3.25),
+forecourt = Polygon(path((-18.2, -.5), (24.3, -.5), (24.3, 2.45), (13.35, 2.45), (12.7, 3.25),
                      (9.5, 3.25), (9, 2.45), (7.35, 2.45), (7.35, 6), (-18.2, 6)))
 edge = Polygon(path(*fence[1:-1], (25.6, 19.2), (25.6, 2.45)))
-garden = parcels['235/2'].intersection(front.union(edge))
+garden = parcels['235/2'].intersection(forecourt.union(edge))
 garden_loss = garden.difference(Polygon(old_path).union(Polygon(present['sjezd-east']['polygon'])))
 linden = present['tree-e448-n402']
 clearance = paved.distance(Point(linden['pos'])) - linden['crown_r']
@@ -354,7 +406,7 @@ def sqm(geom):
 
 
 stats = {
-    'Stání pro zaměstnance': '7 (6 běžných a 1 vyhrazené ZTP)',
+    'Stání pro zaměstnance': '7 šikmých stání pod úhlem 60° (6 běžných a 1 ZTP)',
     'Stání K+R': '2 u školy, každé 7,6 × 2,45 m, návrh na 2 minuty',
     **metrics.stat_texts(distances),
     'Nové zpevněné plochy': f'{sqm(paved)} včetně předláždění (parkoviště {sqm(park)})',
@@ -368,14 +420,22 @@ stats = {
 }
 assert list(stats) == list(json.loads((DATA / 'variantA.json').read_text())['meta']['stats'])
 notes = [
-    'Od křižovatky se jede po vedlejší silnici a z ní na prašnou cestu. Opravil by se jen její začátek, zhruba 10 m. Před pokračováním cesty odbočí auta vlevo na parkoviště a vyjedou podél plotu na silnici před školou. Bílé šipky ukazují směr jízdy.',
-    'Lípa vpravo od školy se nekácí. Poloha a druh stromů jsou v modelu orientační. U výjezdu je mezi dlažbou a průmětem koruny jen asi '
+    f'Po odbočení z vedlejší silnice se jede asi {round(straight)} m rovně po prodloužené zpevněné cestě. '
+    'Za lípou jsou vpravo šikmá stání. Jediný levý oblouk navazuje na přímý výjezd podél plotu školky. Bílé šipky ukazují směr jízdy.',
+    'Do všech sedmi stání se najíždí předem pod úhlem 60°. Při odjezdu řidič vycouvá do jednosměrné uličky a pokračuje k výjezdu před školou. '
+    'Pěší mají chodník podél čel aut, mimo prostor pro couvání.',
+    'Lípa vpravo od školy se nekácí. Poloha a druh stromů jsou v modelu orientační. U výjezdu je mezi dlažbou a průmětem koruny lípy jen asi '
     f'{round(clearance*10)*10} cm. Polohu kmene, rozsah kořenů a ochranný prostor všech dotčených stromů musí v terénu určit arborista. Pokud výjezd zasáhne do kořenů, je třeba změnit trasu nebo ubrat stání.',
-    'Zaměstnanci jdou podél čel aut a plotu přímo k brance. Cestou kříží jen vjezd pro zásobování. Brána se proto posune za chodník. Vývěska a schránka se přemístí blíž ke škole. Kvůli chodníku se před domkem na hraní posune část plotu do zahrady.',
-    'Na straně k dětskému hřišti vede mezi auty a plotem chodník. Nejbližší místo je vyhrazené pro ZTP. Má 3,6 × 5,25 m včetně bočního pásu 1,2 m. Ostatní místa mají 2,55 × 5,25 m. Před projektem zaměřit sklony, obruby a návaznost na bezbariérový vstup.',
-    'Při plném parkovišti může auto projet bez otáčení. Oranžová plocha ve vrstvě rozhledů ukazuje průjezd vozu 4,7 × 1,85 m mezi silnicemi. Odbočení ze silnice a na silnici, parkovací manévry, provoz na pokračující cestě i průjezd techniky je třeba ověřit zvlášť.',
+    'Chodník vede podél plotu k brance a kříží jen vjezd pro zásobování. Brána se proto posune za chodník. Vývěska a schránka se přemístí blíž ke škole. Kvůli chodníku se před domkem na hraní posune část plotu do zahrady.',
+    'Ulička má v přímé části šířku 4,3 m. Šest běžných stání má šířku 2,5 m měřenou kolmo k boku auta. '
+    'Poslední místo u chodníku je vyhrazené pro ZTP. Má šířku 3,6 m včetně bočního pásu 1,2 m. Je nutné ověřit sklony, obruby a návaznost na bezbariérový vstup.',
+    'Oranžová plocha ve vrstvě rozhledů ukazuje průjezd auta 4,7 × 1,85 m při obsazených stáních. '
+    'Nájezdy do stání jsme orientačně vyzkoušeli v půdorysu se stejně velkými auty uprostřed sousedních míst. '
+    'Projektant musí prověřit parkování včetně vycouvání, napojení na obě silnice a průjezd techniky.',
     'Žlutá pole ukazují rozhled do 50 m. U výjezdu je nutné prověřit viditelnost přes stromy směrem ke křižovatce. S obcí, KSS LK a dopravní policií je třeba projednat obě napojení, jednosměrný provoz a návrh třicítky v době provozu školy.',
-    'Nejdřív ověřit hranice, vlastníky a právo průjezdu na 237/2, 2189/5 a 2479. Stopa prašné cesty je odhadnutá z ortofota. Její pokračování musí zůstat přístupné. Je třeba zaměřit břeh potoka a navrhnout odvodnění i místo pro sníh mimo kořeny.',
+    f'Na parcelu 2189/5 zasahují u prvního stání asi {round(park.intersection(parcels["2189/5"]).area)} m² parkoviště. '
+    'Nejdřív ověřit hranice, vlastníky a právo průjezdu na 237/2, 2189/5 a 2479. '
+    'Pokračování prašné cesty se u prvního místa mírně posouvá k potoku. Trasa vychází z ortofota. Je třeba zaměřit břeh, ověřit průjezd k dalším pozemkům a vyřešit odvodnění i místo pro sníh mimo kořeny.',
     'Z Dolní Řasnice řidič zastaví v zálivu K+R. Dítě vystoupí pravými dveřmi na chodník. Z opačného směru záliv přímo přístupný není. Prověřit rozhled přes stojící auta a prostor pro manévrování.',
     'U vstupu se přesadí rododendrony a odstraní dva malé keře. Před výkopy vytyčit plyn a kabely. Plocha dlažby zahrnuje i obnovu stávajících povrchů. Nezpevněné pokračování prašné cesty do ní nepočítáme.',
     'Od nejbližšího okraje stání nebo uličky, bez příjezdu, výjezdu a zálivu K+R, '
@@ -391,14 +451,14 @@ def camera(pos, target, fov):
 
 meta = dict(
     title='Varianta C – za lípou',
-    summary='Z vedlejší silnice se vjíždí po opraveném začátku prašné cesty. Za lípou je sedm stání pro zaměstnance. Auta vyjíždějí podél plotu školky na silnici před školou. K brance vede chodník a u školy zůstávají dvě místa K+R. Přechod pro chodce návrh nemá, obec ho zatím neplánuje. Lípa zůstává, trasu výjezdu musí prověřit arborista.',
+    summary='Po opravené prašné cestě se jede rovně až za lípu. Vpravo je sedm šikmých stání s nájezdem po směru jízdy. Jediná zatáčka vlevo vede k výjezdu před školou. K brance vede chodník, u školy zůstávají dvě místa K+R. Lípa zůstává, ochranu kořenů musí prověřit arborista.',
     stats=stats, notes=notes, cameras={
         'ptaci': dict(camera((6, -23, 80), (23, 14, 0), 47),
                       portrait=camera((-39, -5, 84), (22, 14, 0), 59)),
         'plan': dict(camera((24, 14.95, 108), (24, 15, 0), 40),
                      portrait=camera((21.95, 15, 108), (22, 15, 0), 56)),
         'parkoviste': dict(camera((22, 5, 53), (41, 16, 0), 49),
-                           portrait=camera((-3, 7, 67), (39, 17, 0), 60)),
+                           portrait=camera((-4, 9, 67), (39, 19, 0), 60)),
         'vchod': camera((2.35, -9.6, 1.65), (-.6, 7, 1.5), 65),
     })
 out = dict(meta=meta, remove=remove, features=all_features)

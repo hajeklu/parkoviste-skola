@@ -31,7 +31,7 @@ data/terrain.json   LOD terénu (hotovo)
 data/site.json      současný stav (site)
 data/variantA.json  varianta A podle studie (variantA)
 data/variantB.json  varianta B, parkoviště u východního sjezdu
-data/variantC.json  varianta C, jednosměrný průjezd za lípou
+data/variantC.json  varianta C, jedna zatáčka a šikmá stání za lípou (60°)
 js/variants.js      pořadí stavů a krátké názvy
 assets/             ortofoto a DEM (hotovo); případné další generované textury
 tools/              python skripty (prepare_base.py, georef.py, shot.py …)

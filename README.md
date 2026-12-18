@@ -16,7 +16,7 @@ Neoficiální 3D vizualizace pro diskusi v obci. Ukazuje čtyři stavy prostoru 
 
   Není to projekt. Rizika a co je potřeba ověřit (pozemky, souhlasy správce silnice a policie, sítě) jsou v poznámkách varianty.
 
-- **[Varianta C, parkoviště za lípou](https://hajeklu.github.io/parkoviste-skola/?v=C&cam=parkoviste)** má jednosměrný průjezd. Z vedlejší silnice se vjíždí po opraveném začátku prašné cesty. Za lípou je šest běžných stání a jedno vyhrazené. Auta vyjíždějí podél plotu školky na silnici před školou. Pěší jdou k brance po chodníku, dvě stání K+R jsou přímo u školy. Návrh zachovává všechny stromy. Je nutné ověřit kořeny lípy, rozhled při výjezdu, právo průjezdu a přístup k navazující cestě.
+- **[Varianta C, parkoviště za lípou](https://hajeklu.github.io/parkoviste-skola/?v=C&cam=parkoviste)** má přímý jednosměrný příjezd po opravené a prodloužené cestě. Vpravo se parkuje předem pod úhlem 60° na šesti běžných místech a jednom vyhrazeném. Po vycouvání do uličky řidič pokračuje jediným levým obloukem k výjezdu před školou podél plotu školky. Pěší jdou k brance po chodníku, dvě stání K+R jsou přímo u školy. Návrh zachovává všechny stromy. U prvního stání zasahuje parkoviště na parcelu 2189/5 a pokračování prašné cesty se mírně posouvá k potoku. Je nutné zaměřit břeh, ověřit přístup k dalším pozemkům, kořeny lípy a rozhled při výjezdu.
 
 Přechod pro chodce žádná varianta neukazuje, obec ho zatím neplánuje. Studie A ho navrhuje, ve vizualizaci je vynechaný.
 
@@ -65,7 +65,7 @@ Souřadnice: S-JTSK (EPSG:5514) posunuté do lokálního počátku E −680 750,
 
 ## Kontrola varianty C
 
-`python3 -I tools/varC_build.py` s knihovnou Shapely 2 znovu sestaví `data/variantC.json`. Skript přebírá vybrané společné prvky z B, počítá plochy a odstupy a kontroluje polohu stání vůči parcele, stromům a budovám. Oranžová plocha ve vrstvě rozhledů ukazuje modelový průjezd osobního auta od odbočky na prašnou cestu po výjezd u školy. Výpočty nenahrazují dopravní ani arboristický posudek.
+`python3 -I tools/varC_build.py` s knihovnou Shapely 2 znovu sestaví `data/variantC.json`. Skript přebírá vybrané společné prvky z B, počítá plochy a odstupy a kontroluje polohu stání vůči parcelám, stromům a budovám. V půdorysu zkouší i dopředný nájezd auta 4,7 × 1,85 m do každého stání za předpokladu, že na sousedních místech stojí stejně velká auta uprostřed. Oranžová plocha ve vrstvě rozhledů ukazuje modelový průjezd osobního auta od odbočky na prašnou cestu po výjezd u školy. Výpočty nenahrazují dopravní ani arboristický posudek.
 
 ## Zdroje a licence podkladů
 
