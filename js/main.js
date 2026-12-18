@@ -379,7 +379,7 @@ const app = {
   quality, showUI, isTouch, gpu: gpuName, qualitySource: qSource,
   presets: PRESETS,
   variant: '0',
-  layers: { labels: true, parcels: false, zones: false, life: true },
+  layers: { labels: false, parcels: false, zones: false, life: true },
   data: {},
   ready: false,
   requestRender,

@@ -45,6 +45,7 @@ Pak otevřete `http://localhost:8000/`. Parametry v URL:
 - `v=0|A|B|C`: zobrazená varianta;
 - `cam=ptaci|plan|frydlant|rasnice|prechod|vchod|hriste|parkoviste|chodec`: výchozí pohled;
 - starší odkazy s `cmp=` (porovnání na rozdělené obrazovce, zrušené 12/2026) otevřou jen variantu z `v=`;
+- `lay=labels` zapne popisky, které jsou při běžném otevření skryté. Přepínají se i v panelu **Zobrazit → Popisky**.
 - `q=low|high`: kvalita vykreslení;
 - `ui=0`: skryté ovládání.
 
