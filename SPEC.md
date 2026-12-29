@@ -29,6 +29,7 @@ js/start.js     výběr interaktivního modelu nebo náhledu
 js/preview.js   rychlý náhled snímků bez WebGL
 js/labels.js    promítání a viditelnost popisků 3D modelu
 js/ui.js        panel, přepínač variant, kamery, přepínače vrstev, srovnání, texty
+js/fotky.js     fotorealistické pohledy: náhledy v panelu a prohlížení přes celou obrazovku
 js/materials.js procedurální PBR materiály (builders)
 js/builders/*.js stavitelé prvků podle `kind` (builders); index.js = registr
 data/base.json      parcely, budovy RÚIAN (hotovo, tools/prepare_base.py)
@@ -38,6 +39,7 @@ data/variantA.json  varianta A podle studie (variantA)
 data/variantB.json  varianta B, parkoviště u východního sjezdu
 data/variantC.json  varianta C, jedna zatáčka a šikmá stání za lípou (60°)
 js/variants.js      pořadí stavů a krátké názvy
+assets/fotky/       předem spočítané fotorealistické pohledy variant A, B a C
 assets/             ortofoto a DEM (hotovo); případné další generované textury
 tools/              python skripty (prepare_base.py, site_build.py, orez.py …)
 _work/              pracovní podklady, NEPUBLIKUJE SE (je v .gitignore): výkresy, PDF rendery, screenshoty

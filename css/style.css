@@ -550,3 +550,69 @@ body.preview #panel.collapsed .panel-body > .views { display: block; margin-top:
 body.preview #panel.collapsed .views > :not(.cams) { display: none; }
 body.preview #panel.collapsed .cams { justify-content: center; gap: 5px; }
 body.preview #panel.collapsed .chip { font-size: 12px; padding: 5px 8px; }
+
+/* ---------- fotorealistické pohledy: náhledy v panelu ---------- */
+.ph-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.ph-thumb {
+  border: 0; padding: 0; background: none; cursor: pointer; text-align: center;
+  font-size: 12px; font-weight: 550; color: var(--ink-2);
+}
+.ph-thumb img {
+  display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; object-fit: cover; margin-bottom: 3px;
+  border-radius: 8px; background: rgba(23, 34, 43, 0.08); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+}
+.ph-thumb:focus-visible { border-radius: 8px; }
+@media (hover: hover) { .ph-thumb:hover { color: var(--ink); } .ph-thumb:hover img { filter: brightness(1.08); } }
+/* sbalený panel (výchozí na telefonu): místo náhledů jedno tlačítko */
+.ph-open { display: none; width: 100%; color: var(--accent); font-weight: 600; }
+#panel.collapsed .panel-body > .photos { display: block; margin-top: 0; }
+#panel.collapsed .photos > :not(.ph-open) { display: none; }
+#panel.collapsed .ph-open { display: block; }
+body.walking #panel.collapsed .panel-body > .photos { display: none; }
+
+/* ---------- fotorealistické pohledy: přes celou obrazovku ---------- */
+#photos {
+  position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none;
+  margin: 0; border: 0; color: #fff; background: #10171d; overflow: hidden;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+}
+#photos[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+.ph-bar { display: flex; align-items: center; gap: 14px; padding: 10px 12px; }
+.ph-tabs { background: rgba(255, 255, 255, 0.12); }
+#photos .ph-tabs > button { min-width: 44px; min-height: 36px; font-size: 15px; font-weight: 700; color: #fff; }
+#photos .ph-tabs > button.on { background: var(--vc); }
+@media (hover: hover) { #photos .ph-tabs > button:not(.on):hover { background: rgba(255, 255, 255, 0.16); } }
+.ph-title { flex: 1; min-width: 0; font-size: 15px; line-height: 1.3; }
+.ph-count { margin-left: 10px; font-size: 13px; color: #b9c4cd; white-space: nowrap; font-variant-numeric: tabular-nums; }
+#photos .ph-close { width: 42px; height: 42px; font-size: 24px; line-height: 1; color: #fff; background: rgba(255, 255, 255, 0.12); border-color: transparent; }
+#photos .ph-close:hover { background: rgba(255, 255, 255, 0.24); }
+/* pevná mřížka: bez ní by se výška fotky neřídila volným místem a překryla by poznámku dole */
+.ph-stage { min-height: 0; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; }
+.ph-stage img {
+  grid-area: 1 / 1; display: block; width: auto; height: auto; max-width: 100%; max-height: 100%;
+  aspect-ratio: 8 / 5; object-fit: contain; background: center / cover no-repeat; user-select: none; -webkit-user-drag: none;
+}
+.ph-error { padding: 24px; text-align: center; }
+.ph-arrow {
+  position: absolute; top: 50%; width: 48px; height: 64px; margin-top: -32px; padding: 0; border: 0; border-radius: 12px;
+  color: #fff; background: rgba(16, 23, 29, 0.55); cursor: pointer; display: grid; place-items: center;
+}
+.ph-arrow:hover { background: rgba(16, 23, 29, 0.85); }
+.ph-arrow svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.ph-prev { left: calc(10px + env(safe-area-inset-left, 0px)); }
+.ph-next { right: calc(10px + env(safe-area-inset-right, 0px)); }
+.ph-note { margin: 0; padding: 8px 14px 10px; font-size: 12px; line-height: 1.35; text-align: center; color: #b9c4cd; }
+#photos button:focus-visible { outline-color: #fff; }
+@media (max-width: 720px), (max-height: 500px) {
+  .ph-bar { gap: 10px; padding: 8px; }
+  .ph-title { font-size: 14px; }
+  .ph-count { display: block; margin-left: 0; font-size: 12px; }
+  .ph-arrow { width: 40px; height: 56px; margin-top: -28px; }
+  .ph-prev { left: calc(4px + env(safe-area-inset-left, 0px)); }
+  .ph-next { right: calc(4px + env(safe-area-inset-right, 0px)); }
+}
+@media (max-height: 500px) {
+  .ph-bar { padding: 4px 8px; }
+  .ph-count { display: inline; margin-left: 8px; }
+  .ph-note { padding: 3px 12px 5px; font-size: 11px; }
+}

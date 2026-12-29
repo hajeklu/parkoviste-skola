@@ -1,6 +1,7 @@
 // Uživatelské rozhraní: panel variant, srovnávací tabulka, kamery, vrstvy, kvalita, načítání,
 // okno „O vizualizaci“.
 import { STATES, SHORT } from './variants.js';
+import { createPhotos } from './fotky.js';
 
 const VAR_NAMES = { '0': 'Současný stav', A: 'Varianta A – studie (12/2026)', B: 'Varianta B – u školy', C: 'Varianta C – za lípou' };
 // druhý řádek velkého tlačítka varianty
@@ -133,6 +134,7 @@ export function initUI(app, { show = true } = {}) {
 
   const info = h('section', { class: 'info', 'aria-live': 'polite' });
   const issuesBox = h('div', { class: 'issues', hidden: true });
+  const photos = createPhotos(h);
 
   const camBtns = {};
   const cams = h('div', { class: 'cams' });
@@ -199,7 +201,7 @@ export function initUI(app, { show = true } = {}) {
     location.href = url.href;
   } }, 'Rychlý náhled pro pomalejší zařízení');
   const body = h('div', { class: 'panel-body' },
-    seg, issuesBox, info,
+    seg, issuesBox, info, photos.section,
     h('section', { class: 'block views' }, h('h3', { text: 'Pohled' }), cams, walkBox,
       h('p', { class: 'hint focus-tip', text: preview
         ? 'Pohled posunete tažením a přiblížíte kolečkem nebo tlačítkem +. Pro otáčení a další pohledy otevřete 3D.'
@@ -328,6 +330,7 @@ export function initUI(app, { show = true } = {}) {
     }
     document.body.dataset.variant = app.variant;
     renderInfo();
+    photos.refresh(app.variant);
     renderZoneLegend();
     app.onPanelLayout && app.onPanelLayout();
   }

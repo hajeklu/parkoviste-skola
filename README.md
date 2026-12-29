@@ -66,6 +66,7 @@ Pak otevřete `http://localhost:8000/`. Parametry v URL:
   - `site.json`: současný stav;
   - `variantA.json`, `variantB.json` a `variantC.json` obsahují jednotlivé návrhy.
 - `assets/`: výškový model terénu (float32) a ortofoto pro vysokou a nízkou kvalitu.
+- `assets/fotky/`: fotorealistické pohledy variant (vždy plná velikost, `-m` pro telefon a `-s` náhled). Popisky a pořadí jsou v `js/fotky.js`.
 - `tools/`: skripty, které data vygenerovaly (Python 3, spouštět s `-I`). Po `prepare_base.py` a `site_build.py` vždy spustit `orez.py`, který model ořízne na školu a nejbližší okolí. Pracovní podklady a výkresy studie v repozitáři nejsou.
 - `SPEC.md`: datový formát prvků a rozhraní mezi moduly.
 
@@ -74,6 +75,10 @@ Souřadnice: S-JTSK (EPSG:5514) posunuté do lokálního počátku E −680 750,
 ## Obnovení rychlých náhledů
 
 Po úpravě dat nebo vzhledu modelu spusťte nad místním webem `node tools/previews.cjs http://localhost:8000/` (vyžaduje Node.js s balíčkem Playwright a Chrome). Skript uloží tři pohledy na každý stav do `assets/preview/`. Web načítá vždy jen zvolený snímek.
+
+## Obnovení fotorealistických pohledů
+
+Po změně návrhu varianty přestanou obrázky v `assets/fotky/` odpovídat modelu a je potřeba je spočítat znovu. Skripty pro výpočet nejsou součástí webu, jsou v místní pracovní složce `_work/foto/`.
 
 ## Kontrola varianty C
 
