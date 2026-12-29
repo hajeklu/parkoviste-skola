@@ -50,7 +50,8 @@ export function createPhotos(h) {
     document.body.append(dialog);
     // klepnutí na tmavé pozadí zavře
     dialog.addEventListener('click', (e) => { if (e.target === dialog || e.target === stage) dialog.close(); });
-    dialog.addEventListener('close', () => stage.replaceChildren());
+    // událost přichází se zpožděním: při rychlém zavření a otevření už je v okně nová fotka a ta musí zůstat
+    dialog.addEventListener('close', () => { if (!dialog.open) stage.replaceChildren(); });
 
     // Posun prstem do strany listuje. Při přiblížení stránky dvěma prsty tah posouvá výřez, listovat se nesmí.
     let start = null;
