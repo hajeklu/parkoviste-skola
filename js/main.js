@@ -6,6 +6,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { createSky } from './sky.js';
 import { createTerrain, getH } from './terrain.js';
 import { createGrass } from './grass.js';
+import { simplifyMaterials } from './lite.js';
 import { loadScene, prefetchScene, warmSurfaceMaterials } from './loader.js';
 import { initUI } from './ui.js';
 import { LabelLayer } from './labels.js';
@@ -25,6 +26,7 @@ window.__appStarted = true;
 
 // Kvalita: parametr q > ruční volba uložená v prohlížeči > odhad podle zařízení (a po startu rychlý test plynulosti).
 const QKEY = 'parkoviste-skola:quality';
+const RKEY = 'parkoviste-skola:restore';   // stav předávaný přes znovunačtení stránky (reloadKeepingState)
 const readStored = () => { try { return localStorage.getItem(QKEY); } catch (e) { return null; } };
 let qSource = 'auto';
 let quality;
@@ -34,6 +36,7 @@ let quality;
 const mobileDevice = isTouch || isSmall;
 const forgetStoredHigh = () => { try { if (localStorage.getItem(QKEY) === 'high') localStorage.removeItem(QKEY); } catch (e) { /* soukromý režim */ } };
 if (['high', 'low'].includes(P.get('q'))) { quality = P.get('q'); qSource = 'url'; }
+else if (readRestore()?.q) { quality = readRestore().q; qSource = 'session'; }
 else if (readStored() === 'low' || (readStored() === 'high' && !mobileDevice)) { quality = readStored(); qSource = 'stored'; }
 else {
   if (readStored() === 'high') forgetStoredHigh();
@@ -157,7 +160,7 @@ controls.dampingFactor = 0.52;
 controls.screenSpacePanning = false;
 controls.zoomToCursor = true;
 controls.minDistance = 1.5;
-controls.maxDistance = 320;   // model je jen škola a blízké okolí (terén za ~0,4 km mizí v oparu)
+controls.maxDistance = 170;   // model je jen škola a blízké okolí (terén za ~0,1 km mizí v oparu)
 // ze spoda se dívat nedá (88° od svislice); předvolby z očí smí začít níž (js/camguard.js, rohatka)
 controls.maxPolarAngle = THREE.MathUtils.degToRad(88);
 controls.rotateSpeed = isTouch ? 0.43 : 0.5;
@@ -166,7 +169,7 @@ controls.target.copy(toWorld(5, 6, 0));
 
 // Kamera zůstává u školy: střed otáčení se drží v kruhu AREA_R kolem areálu a kamera se při
 // posunu za okraj posune s ním. Obaluje controls.update() dřív než kolize, ty se tak řeší až po něm.
-const AREA_C = toWorld(12, 6, 0), AREA_R = 170;
+const AREA_C = toWorld(18, 12, 0), AREA_R = 66;
 {
   const upd = controls.update.bind(controls);
   const d = new THREE.Vector3();
@@ -223,7 +226,7 @@ function setupPost() {
   gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 5, rings: 2, samples: 12 });
   gtao.blendIntensity = 0.9;
   // AO jen v okolí školy: na vzdáleném terénu by hloubka z bufferu dělala pruhy
-  gtao.setSceneClipBox(new THREE.Box3(new THREE.Vector3(-300, -80, -300), new THREE.Vector3(300, 150, 300)));
+  gtao.setSceneClipBox(new THREE.Box3(new THREE.Vector3(-110, -30, -140), new THREE.Vector3(150, 60, 120)));
   outputPass = new OutputPass();
   outputPass.renderToScreen = true;
 }
@@ -234,6 +237,7 @@ function resize() {
   // Omezit počet pixelů i na velkém monitoru. Ovládání a text jsou v nativním rozlišení.
   const maxRatio = quality === 'high' ? 2 : Math.min(1.5, Math.sqrt(1100000 / Math.max(1, w*h)));
   pixelRatio = Math.min(window.devicePixelRatio || 1, maxRatio);
+  motion.applied = 1;
   renderer.setPixelRatio(pixelRatio);
   renderer.setSize(w, h, false);
   applyViewOffset();
@@ -303,8 +307,59 @@ function stepViewOffset(dt) {
   return true;
 }
 
+// ---------- stíny ----------
+// Scéna stojí, mapa stínů slunce se proto kreslí jen po změně (varianta, vrstva, kvalita) a pak se používá dál.
+// Víc snímků po sobě: vzdálené stromy si úroveň detailu nastaví až při prvním kreslení.
+let shadowFrames = 0;
+function refreshShadows() {
+  shadowFrames = 3;
+  requestRender(4);
+}
+
+// ---------- rozlišení při pohybu ----------
+// Když nízká kvalita při pohybu kamery nestíhá, kreslí se v menším rozlišení; jakmile se pohled zastaví,
+// překreslí se ostře. Během jednoho pohybu se jen zmenšuje (obraz neskáče sem a tam), po každém zastavení se
+// o kousek vrátí, aby jedno zaškobrtnutí nesnížilo rozlišení natrvalo.
+const motion = { scale: 1, applied: 1, until: 0, was: false, dts: [], sum: 0 };
+const MOTION_SLOW_MS = 26, MOTION_MIN = 0.5;
+function setRenderScale(k) {
+  if (motion.applied === k) return;
+  motion.applied = k;
+  renderer.setPixelRatio(pixelRatio * k);
+}
+// Volá smyčka před kreslením; dtMs = doba od minulého snímku, moving = kamera se v tomto snímku pohnula.
+function stepMotionScale(dtMs, moving) {
+  if (quality !== 'low' || !app.ready) return;
+  const now = performance.now();
+  if (moving) {
+    // jen snímky uvnitř souvislého pohybu, první po klidu nic neříká
+    if (motion.was) { motion.dts.push(dtMs); motion.sum += dtMs; }
+    motion.was = true;
+    motion.until = now + 200;
+    // osm snímků, na hodně pomalém zařízení stačí tři
+    if (motion.dts.length >= 8 || (motion.dts.length >= 3 && motion.sum > 250)) {
+      const med = motion.dts.sort((a, b) => a - b)[motion.dts.length >> 1];
+      motion.dts = [];
+      motion.sum = 0;
+      // počet pixelů podle toho, o kolik je snímek pomalý (nejvýš na polovinu strany)
+      if (med > MOTION_SLOW_MS) motion.scale = Math.max(MOTION_MIN, motion.scale * Math.max(0.7, Math.sqrt(MOTION_SLOW_MS / med)));
+    }
+    setRenderScale(motion.scale);
+    return;
+  }
+  motion.was = false;
+  if (now >= motion.until && motion.applied !== 1) {
+    motion.dts = [];
+    motion.sum = 0;
+    motion.scale = Math.min(1, motion.scale * 1.1);
+    setRenderScale(1);
+    requestRender(1);
+  }
+}
+
 // ---------- vykreslení ----------
 function renderScene() {
+  if (shadowFrames > 0 && quality === 'high') { shadowFrames--; sky.sun.shadow.needsUpdate = true; }
   if (quality === 'high' && sceneRT) {
     renderer.setRenderTarget(sceneRT);
     renderer.clear();
@@ -389,6 +444,7 @@ const app = {
   data: {},
   ready: false,
   requestRender,
+  refreshShadows,
   setVariant: () => {},
   setCamera: () => {},
   look: () => {},
@@ -533,7 +589,7 @@ function updateFlight(dt) {
 }
 
 const walk = createWalk({
-  camera, dom: canvas, getH: ground,
+  camera, dom: canvas, getH: ground, area: { x: AREA_C.x, y: -AREA_C.z, r: AREA_R },
   onChange: () => requestRender(),
   onExit: () => { controls.enabled = true; app.ui && app.ui.onWalk(false); },
   // tlačítko ✕ na dotykové liště (na telefonu není Esc)
@@ -663,7 +719,7 @@ let lastNear = -1;
 const tmpV = new THREE.Vector3();
 
 // Výšku nad terénem a kolize hlídá js/camguard.js (orbit, přelet) a js/walk.js (chůze); tady jen
-// poslední pojistka a meze cíle.
+// poslední pojistka.
 function clampCamera() {
   if (walk.active) return;
   const gh = ground(camera.position.x, -camera.position.z);
@@ -671,10 +727,6 @@ function clampCamera() {
     camera.position.y = gh + 0.3;
     app.camClampHits = (app.camClampHits || 0) + 1;
   }
-  // nepouštět pohled daleko mimo podklady
-  const lim = 2500;
-  controls.target.x = THREE.MathUtils.clamp(controls.target.x, -lim, lim);
-  controls.target.z = THREE.MathUtils.clamp(controls.target.z, -lim, lim);
 }
 
 function updateClipping() {
@@ -694,14 +746,12 @@ function updateClipping() {
     lastNear = near;
   }
   if (app.grass) app.grass.update(camera, hAbove);
-  const d = walk.active ? 140 : camera.position.distanceTo(controls.target);
-  sky.setShadowDistance(THREE.MathUtils.clamp(d * 2.1 + 70, 110, 420));
 }
 
 function frame() {
   requestAnimationFrame(frame);
   clock.update();
-  const dt = Math.min(clock.getDelta(), 0.1);
+  const dtMs = clock.getDelta() * 1000, dt = Math.min(dtMs / 1000, 0.1);
   let moving = false;
   if (updateFlight(dt)) moving = true;
   if (stepViewOffset(dt)) moving = true;
@@ -711,6 +761,7 @@ function frame() {
     if (controls.update(dt)) moving = true;
     navigation?.sync();
   }
+  stepMotionScale(dtMs, moving);
   if (moving) requestRender();
   idleTimer += dt;
   // Na klidu se nekreslí (šetří baterii). Dočtené textury si o překreslení řeknou samy (onLoad níž);
@@ -765,21 +816,24 @@ app.setQuality = (q, opts = {}) => {
     const temp = q === 'high' && mobileDevice;
     qSource = app.qualitySource = temp ? 'session' : 'user';
     try { if (temp) localStorage.removeItem(QKEY); else localStorage.setItem(QKEY, q); } catch (e) { /* soukromý režim */ }
-    if (temp && q !== quality) app.ui && app.ui.toast('Vysoká kvalita je na telefonu náročná na paměť a baterii. Platí jen do zavření stránky; když se zobrazení zasekne nebo zčerná, přepněte na Nízkou.', 9000);
   }
   if (q === quality) { app.ui && app.ui.onQuality(q); return true; }
+  // Vysoká kvalita potřebuje textury a geometrii, které se v nízké vůbec nevyrábějí: stránka se načte znovu
+  // a vrátí se do stejného stavu.
+  if (q === 'high' && app.ready) { reloadKeepingState({ q }); return true; }
+  try { sessionStorage.removeItem(RKEY); } catch (e) { /* soukromý režim */ }
   quality = app.quality = q;
   renderer.shadowMap.enabled = q === 'high';
   sky.setQuality(q);
   if (app.terrain && app.terrain.setQuality) app.terrain.setQuality(q);
   if (app.grass) app.grass.setQuality(q);
+  if (q === 'low' && app.featureRoot) simplifyMaterials(app.featureRoot, sky.reflection);
   app.ui && app.ui.onQuality(q);
   if (!app.ready) { resize(); return true; }
-  // Jiná kvalita = jiný cíl kreslení a stíny, tedy nové shadery (Safari je překládá i několik sekund). Přeloží
-  // se na pozadí a plátno mezitím drží poslední snímek; nová velikost plátna a kreslení až potom.
+  // Nízká kvalita má jiné materiály, tedy nové shadery (Safari je překládá i několik sekund). Přeloží se
+  // na pozadí a plátno mezitím drží poslední snímek; nová velikost plátna a kreslení až potom.
   const token = ++qualityToken;
   holdFrames = true;
-  if (q === 'high') setupPost();   // cíl kreslení vysoké kvality, pro který se shadery překládají
   shaders.add(scene);
   shaders.wait(() => {}).catch(() => {}).finally(() => {
     if (token !== qualityToken) return;   // mezitím další přepnutí
@@ -790,7 +844,7 @@ app.setQuality = (q, opts = {}) => {
 };
 let qualityToken = 0;
 
-// Rychlý test plynulosti po startu: když vysoká kvalita běží pod ~24 snímků/s, přepne se na nízkou.
+// Rychlý test plynulosti po startu: když vysoká kvalita běží pod ~40 snímků/s, přepne se na nízkou.
 // Jen při automatické volbě (ne q= v adrese ani ruční volba); ?autoq=1 test vynutí (pro kontrolu).
 function autoQualityTest() {
   const force = P.get('autoq') === '1';
@@ -813,7 +867,7 @@ function autoQualityTest() {
     const s = (dts.length > 3 ? dts.slice(2) : dts).sort((a, b) => a - b);
     const med = s.length ? s[Math.floor(s.length / 2)] : 0;
     const fps = med ? Math.round(1000 / med) : 0;
-    const minFps = parseFloat(P.get('autoqmin')) || 24;   // autoqmin= jen pro kontrolu přepnutí
+    const minFps = parseFloat(P.get('autoqmin')) || 40;   // autoqmin= jen pro kontrolu přepnutí
     const slow = med > 1000 / minFps;
     app.autoQuality = { tested: true, fps, frames: s.length, switched: false, quality };
     if (slow && quality === 'high' && qSource === 'auto') {
@@ -834,7 +888,6 @@ function autoQualityTest() {
 // obsah je, stránka se znovu načte a vrátí se do stejného stavu (varianta a pohled jsou v adrese,
 // poloha kamery a vrstvy se předají přes sessionStorage, viz restoreAfterReload).
 let ctxLost = false;
-const RKEY = 'parkoviste-skola:restore';
 function bakedTexturesInScene() {
   let n = 0;
   const own = new Set([scene.environment, sky.skyCube, sky.skyEquirect].filter(Boolean));
@@ -849,7 +902,13 @@ function bakedTexturesInScene() {
   });
   return n > 0;
 }
-function reloadKeepingState() {
+// q = kvalita, se kterou se má stránka načíst (přepnutí na vysokou); bez q jde o obnovu po ztrátě kontextu
+function reloadKeepingState({ q } = {}) {
+  if (q) {
+    // q= v adrese má přednost před uloženou volbou, jinak by se přepnutí hned vrátilo
+    const url = new URL(location.href);
+    if (url.searchParams.has('q')) { url.searchParams.set('q', q); try { history.replaceState(history.state, '', url); } catch (e) { /* např. file:// */ } }
+  }
   try {
     const st = { t: Date.now(), layers: { ...app.layers }, camId: app.camId || null, touched: camTouched,
       pos: camera.position.toArray(), target: controls.target.toArray(), fov: camera.fov,
@@ -858,7 +917,7 @@ function reloadKeepingState() {
         return { x: camera.position.x, y: -camera.position.z, heading: THREE.MathUtils.radToDeg(Math.atan2(d.x, -d.z)), eye: walk.eye };
       })() : null,
       collapsed: document.getElementById('panel') ? document.getElementById('panel').classList.contains('collapsed') : true,
-      reloads: ((readRestore() || {}).reloads || 0) + 1 };
+      q, reloads: ((readRestore() || {}).reloads || 0) + (q ? 0 : 1) };
     sessionStorage.setItem(RKEY, JSON.stringify(st));
   } catch (e) { /* soukromý režim: načte se výchozí pohled */ }
   location.reload();
@@ -893,6 +952,7 @@ canvas.addEventListener('webglcontextrestored', () => {
     app.setQuality('low');
     app.ui && app.ui.toast('3D zobrazení je zpět, v nízké kvalitě: vysoká je pro toto zařízení náročná na paměť.', 8000);
   } else if (app.ui) app.ui.hideToast('ctx');
+  refreshShadows();
   requestRender(6);
 }, false);
 // návrat na záložku / do prohlížeče: překreslit (některé prohlížeče obsah plátna na pozadí zahodí)
@@ -958,9 +1018,8 @@ async function start() {
   // ladění vzhledu za běhu (app.sky.setLook) musí převzít i opar terénu
   sky.onLook = () => { terrain.setLook({ skyScale: sky.lightScale, skySat: sky.skySat, skyGain: sky.skyGain, skyPow: sky.skyPow }); requestRender(3); };
   try {
-    app.grass = createGrass({ terrain, quality });
+    app.grass = quality === 'high' ? createGrass({ terrain, quality }) : null;
     if (app.grass) scene.add(app.grass.mesh);
-    terrain.onNearOrtho = (tex) => { if (app.grass) app.grass.setOrtho(tex); requestRender(); };
   } catch (e) {
     console.error('Stébla trávy se nepodařilo připravit', e);
     app.grass = null;
@@ -1013,18 +1072,19 @@ async function start() {
   finish();
 }
 
-// Po znovunačtení kvůli ztrátě kontextu WebGL (reloadKeepingState): vrstvy, panel a poloha kamery jako předtím.
+// Po znovunačtení (ztráta kontextu WebGL, přepnutí na vysokou kvalitu; reloadKeepingState): vrstvy, panel a poloha kamery jako předtím.
 function restoreAfterReload() {
   const st = readRestore();
   if (!st || !showUI) return;
+  if (st.q === 'high' && mobileDevice && !st.told) app.ui.toast('Vysoká kvalita je na telefonu náročná na paměť a baterii. Platí jen do zavření stránky; když se zobrazení zasekne nebo zčerná, přepněte na Nízkou.', 9000);
   // záznam zůstává (kvůli počtu znovunačtení) jen do vypršení; poloha se použije jednou
-  try { sessionStorage.setItem(RKEY, JSON.stringify({ ...st, pos: null, walk: null })); } catch (e) { /* nic */ }
+  try { sessionStorage.setItem(RKEY, JSON.stringify({ ...st, pos: null, walk: null, told: true })); } catch (e) { /* nic */ }
   for (const [k, v] of Object.entries(st.layers || {})) if (k in app.layers && app.layers[k] !== v) app.setLayer(k, v);
   if (st.collapsed === false && app.ui && app.ui.setCollapsed) app.ui.setCollapsed(false);
   if (st.walk && PRESETS.chodec) {
     app.setCamera('chodec');
     walk.enter({ x: st.walk.x, y: st.walk.y, heading: st.walk.heading, eye: st.walk.eye, fov: camera.fov });
-  } else if (Array.isArray(st.pos) && Array.isArray(st.target) && st.touched) {
+  } else if (Array.isArray(st.pos) && Array.isArray(st.target) && (st.touched || !st.camId)) {
     flyTo({ pos: new THREE.Vector3().fromArray(st.pos), target: new THREE.Vector3().fromArray(st.target), fov: st.fov || camera.fov }, { instant: true });
     camTouched = true;
   }

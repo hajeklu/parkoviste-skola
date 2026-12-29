@@ -2,7 +2,6 @@
 // Slunce: azimut 135° (JV), výška 45°, aby stíny ve scéně seděly se stíny upečenými v ortofotu.
 import * as THREE from 'three';
 import { Sky } from 'three/addons/objects/Sky.js';
-import { SunLight } from 'three/addons/lights/SunLight.js';
 
 export const SUN_AZIMUTH = 135;
 export const SUN_ELEVATION = 45;
@@ -12,6 +11,17 @@ export function sunDirection(az = SUN_AZIMUTH, el = SUN_ELEVATION) {
   const a = THREE.MathUtils.degToRad(az);
   const e = THREE.MathUtils.degToRad(el);
   return new THREE.Vector3(Math.cos(e) * Math.sin(a), Math.sin(e), -Math.cos(e) * Math.cos(a)).normalize();
+}
+
+// Kruh, který pokrývá mapa stínů slunce (světové souřadnice; celý model z tools/orez.py i s korunami stromů).
+const SHADOW_AREA = { x: 18, z: -12, r: 94 };
+
+// Shader světel, ve kterém slunce v místech s váhou `weight` (0–1) nevrhá 3D stín: v ortofotu tam stín už je.
+export function bakedShadowLights(weight) {
+  const chunk = THREE.ShaderChunk.lights_fragment_begin;
+  const call = /getShadow\( directionalShadowMap\[ i \][^;]*?vDirectionalShadowCoord\[ i \] \)/;
+  if (!call.test(chunk)) console.warn('Neznámá verze shaderu světel three.js, stíny v ortofotu budou dvojité.');
+  return chunk.replace(call, (c) => `mix( ${c}, 1.0, ${weight} )`);
 }
 
 const SKY_PARAMS = {
@@ -126,12 +136,20 @@ function cubeToEquirect(renderer, cubeTex, w = 128, h = 64, target = null) {
     const f = THREE.DataUtils.fromHalfFloat;
     const avg = new THREE.Color(0, 0, 0), hor = new THREE.Color(0, 0, 0);
     let ws = 0, hn = 0;
+    const sh = new THREE.SphericalHarmonics3(), dir = new THREE.Vector3(), basis = new Array(9), da = (2 * Math.PI / w) * (Math.PI / h);
     for (let y = 0; y < h; y++) {
       const el = ((y + 0.5) / h - 0.5) * Math.PI;
       for (let x = 0; x < w; x++) {
         const i = (y * w + x) * 4;
         const r = f(buf[i]), g = f(buf[i + 1]), b = f(buf[i + 2]);
         if (!isFinite(r + g + b)) continue;
+        const az = (x + 0.5) / w * 2 * Math.PI;
+        dir.set(Math.cos(el) * Math.sin(az), Math.sin(el), -Math.cos(el) * Math.cos(az));
+        THREE.SphericalHarmonics3.getBasisAt(dir, basis);
+        for (let k = 0; k < 9; k++) {
+          const f9 = basis[k] * da * Math.cos(el);
+          sh.coefficients[k].x += r * f9; sh.coefficients[k].y += g * f9; sh.coefficients[k].z += b * f9;
+        }
         if (el > 0) {
           const wgt = Math.sin(el) * Math.cos(el);
           avg.r += r * wgt; avg.g += g * wgt; avg.b += b * wgt; ws += wgt;
@@ -142,7 +160,7 @@ function cubeToEquirect(renderer, cubeTex, w = 128, h = 64, target = null) {
     if (ws > 0) {
       avg.multiplyScalar(1 / ws);
       if (hn) hor.multiplyScalar(1 / hn);
-      stats = { avg, horizon: hor };
+      stats = { avg, horizon: hor, sh };
     }
   } catch (e) {
     console.warn('Měření oblohy selhalo', e);
@@ -151,6 +169,7 @@ function cubeToEquirect(renderer, cubeTex, w = 128, h = 64, target = null) {
 }
 
 export function createSky(renderer, scene, quality) {
+  let low = quality === 'low';
   const sunDir = sunDirection();
 
   const sky = makeSky(sunDir, true);
@@ -160,11 +179,6 @@ export function createSky(renderer, scene, quality) {
   const envScene = new THREE.Scene();
   const envSky = makeSky(sunDir, false);
   envScene.add(envSky);
-
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  const envRT = pmrem.fromScene(envScene, 0, 0.1, 100000);
-  scene.environment = envRT.texture;
-  pmrem.dispose();
 
   const cubeRT = new THREE.WebGLCubeRenderTarget(64, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
   const cubeCam = new THREE.CubeCamera(1, 100000, cubeRT);
@@ -210,20 +224,28 @@ export function createSky(renderer, scene, quality) {
     tintSky(envSky, envTintOf(), look.envSat);
     const pm = new THREE.PMREMGenerator(renderer);
     const rt2 = pm.fromScene(envScene, 0, 0.1, 100000);
-    if (scene.environment && !lost) scene.environment.dispose();
     if (envRT2 && !lost) envRT2.dispose();
     envRT2 = rt2;
     scene.environment = rt2.texture;
     pm.dispose();
   }
-  rebuildEnv();
+  if (!low) rebuildEnv();
 
   const sunColor = new THREE.Color(...look.sun);
-  const sun = new SunLight(sunColor, sunIntensity);
-  sun.position.copy(sunDir);
+  // Model je malý a stojí: jedna mapa stínů přes celý výřez se spočítá jen při změně varianty nebo vrstvy
+  // (js/main.js refreshShadows), ne v každém snímku. Dřív stíny dělaly dvě třetiny volání kreslení.
+  const sun = new THREE.DirectionalLight(sunColor, sunIntensity);
+  sun.target.position.set(SHADOW_AREA.x, 0, SHADOW_AREA.z);
+  sun.position.copy(sunDir).multiplyScalar(160).add(sun.target.position);
+  scene.add(sun.target);
   sun.castShadow = true;
-  sun.shadow.camera.near = 0.5;
-  sun.shadow.camera.far = 250;
+  sun.shadow.autoUpdate = false;
+  Object.assign(sun.shadow.camera, {
+    left: -SHADOW_AREA.r, right: SHADOW_AREA.r,
+    // kruh na zemi se do směru slunce promítne zploštělý, nahoře se přidá výška stromů a školy
+    bottom: -SHADOW_AREA.r * sinEl - 4, top: SHADOW_AREA.r * sinEl + 22,
+    near: 1, far: 320,
+  });
   sun.shadow.bias = -0.00012;
   sun.shadow.normalBias = 0.035;
   sun.shadow.radius = 2.2;
@@ -232,6 +254,47 @@ export function createSky(renderer, scene, quality) {
   // Doplňkové světlo: teplý odraz od okolí shora, od trávy a hlíny zespodu.
   const hemi = new THREE.HemisphereLight(new THREE.Color(...look.hemiSky), new THREE.Color(...look.hemiGround), 1);
   scene.add(hemi);
+
+  // ---- nízká kvalita ----
+  // Světlo oblohy jako devět čísel (sférické harmonické) místo čtení předfiltrované mapy v každém pixelu
+  // a viditelná obloha jednou vykreslená do krychle místo počítání mraků v každém snímku.
+  const probe = new THREE.LightProbe();
+  let skyBox = null, skyRT = null;
+  function updateProbe() {
+    const et = envTintOf();
+    probe.sh.copy(m.sh || new THREE.SphericalHarmonics3());
+    for (const c of probe.sh.coefficients) {
+      c.x *= et.r; c.y *= et.g; c.z *= et.b;
+      const l = c.x * 0.2126 + c.y * 0.7152 + c.z * 0.0722;
+      c.set(l + (c.x - l) * look.envSat, l + (c.y - l) * look.envSat, l + (c.z - l) * look.envSat);
+    }
+    probe.intensity = lightScale * look.envK;
+  }
+  function bakeSky() {
+    if (!skyBox) {
+      skyRT = new THREE.WebGLCubeRenderTarget(512, { type: THREE.HalfFloatType });
+      skyBox = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), new THREE.ShaderMaterial({
+        name: 'sky-baked', side: THREE.BackSide, depthWrite: false, uniforms: { cube: { value: skyRT.texture } },
+        vertexShader: 'varying vec3 vD; void main() { vD = position; gl_Position = ( projectionMatrix * vec4( mat3( viewMatrix ) * position, 1.0 ) ).xyww; }',
+        fragmentShader: `uniform samplerCube cube; varying vec3 vD;
+void main() {
+  gl_FragColor = vec4( textureCube( cube, vD ).rgb, 1.0 );
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+}`,
+      }));
+      skyBox.frustumCulled = false;
+      // až po neprůhledných prvcích: obloha se nepočítá tam, kde ji zakrývají
+      skyBox.renderOrder = 1000;
+    }
+    const sc = new THREE.Scene();
+    const visible = sky.visible;
+    sky.visible = true;
+    sc.add(sky);
+    new THREE.CubeCamera(1, 100000, skyRT).update(renderer, sc);
+    scene.add(sky, skyBox);
+    sky.visible = visible;
+  }
 
   // Měřítko světel: osvětlená vodorovná plocha s albedem a se po tónování (Neutral, který střední tóny
   // o kousek ztmaví) zobrazí zhruba jako a (ortofoto sedí samo se sebou). Škáluje se světlo, ne expozice, aby neosvětlené materiály (překryvy, čáry)
@@ -255,7 +318,9 @@ export function createSky(renderer, scene, quality) {
     hemi.groundColor.setRGB(...look.hemiGround);
     hemi.intensity = hemiI * lightScale;
     scene.environmentIntensity = lightScale * look.envK;
+    updateProbe();
     tintSky(sky, new THREE.Color(lightScale, lightScale, lightScale), look.skySat, look.skyGain, look.skyPow);
+    if (low && skyBox) bakeSky();
     if (api) {
       api.lightScale = lightScale;
       if (api.onLook) api.onLook();
@@ -265,12 +330,17 @@ export function createSky(renderer, scene, quality) {
   applyLook();
 
   function setQuality(q) {
-    const size = q === 'high' ? 3072 : 1024;
-    if (sun.shadow.mapSize.x !== size) {
-      sun.shadow.mapSize.set(size, size);
+    low = q === 'low';
+    const size = Math.min(4096, renderer.capabilities.maxTextureSize);
+    sun.shadow.mapSize.set(size, size);
+    sun.shadow.radius = 2.2;
+    if (low) {
       if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
+      bakeSky();
+      scene.environment = null;
+      scene.add(probe);
     }
-    sun.shadow.radius = q === 'high' ? 2.2 : 1.4;
+    sky.visible = !low;
   }
   setQuality(quality);
 
@@ -288,11 +358,13 @@ export function createSky(renderer, scene, quality) {
     get skyPow() { return look.skyPow; },
     horizonColor: m.horizon,
     look,
+    // odraz oblohy pro sklo a lak v nízké kvalitě (js/lite.js)
+    get reflection() { return skyRT && skyRT.texture; },
     // ladění vzhledu za běhu (kontrola proti fotkám): setLook({ envK, hemiK, skySat, ... })
     setLook(p = {}) {
       const envChanged = (p.envTint && String(p.envTint) !== String(look.envTint)) || (p.envSat !== undefined && p.envSat !== look.envSat);
       Object.assign(look, p);
-      if (envChanged) rebuildEnv();
+      if (envChanged && !low) rebuildEnv();
       applyLook();
       return { ...look, lightScale };
     },
@@ -302,11 +374,7 @@ export function createSky(renderer, scene, quality) {
     restore() {
       cubeCam.update(renderer, envScene);
       cubeToEquirect(renderer, cubeRT.texture, eq.rt.width, eq.rt.height, eq.rt);
-      rebuildEnv(true);
-    },
-    // Vzdálenost stínů podle pohledu (dál = hrubší kaskády).
-    setShadowDistance(d) {
-      sun.shadow.camera.far = d;
+      if (low) bakeSky(); else rebuildEnv(true);
     },
   };
   return api;

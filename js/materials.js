@@ -11,7 +11,7 @@ const cache = new Map();
 export function initMaterials(ctx = {}) {
   renderer = ctx.renderer || null;
   quality = ctx.quality === 'low' ? 'low' : 'high';
-  try { maxAniso = renderer ? Math.min(16, renderer.capabilities.getMaxAnisotropy()) : 8; } catch (e) { maxAniso = 8; }
+  try { maxAniso = renderer ? Math.min(quality === 'low' ? 4 : 16, renderer.capabilities.getMaxAnisotropy()) : 8; } catch (e) { maxAniso = 8; }
 }
 export function getQuality() { return quality; }
 
@@ -106,6 +106,17 @@ function dataTex(arr, w, h, srgb) {
 function fieldToTextures(f, { normalScale = 1, aoFromHeight = 0 } = {}) {
   const { w, h } = f;
   const n = w * h;
+  // Nízká kvalita používá jen barvu (js/lite.js): normály a drsnost nepočítat ani nenahrávat do grafiky.
+  if (quality === 'low') {
+    const alb = new Uint8Array(n * 4);
+    for (let i = 0; i < n; i++) {
+      alb[i * 4] = to8(f.C[i * 3]); alb[i * 4 + 1] = to8(f.C[i * 3 + 1]); alb[i * 4 + 2] = to8(f.C[i * 3 + 2]);
+      alb[i * 4 + 3] = f.A ? to8(f.A[i]) : 255;
+    }
+    const map = dataTex(alb, w, h, true);
+    map.repeat.set(1 / f.tu, 1 / f.tv);
+    return { map, normalMap: null, ormMap: null };
+  }
   const alb = new Uint8Array(n * 4), nor = new Uint8Array(n * 4), orm = new Uint8Array(n * 4);
   const psu = f.tu / w, psv = f.tv / h;
   const H = f.H;
@@ -1058,14 +1069,14 @@ function genConcreteCached() { return tConc || (tConc = genConcrete({ tile: 2.0 
 // Střechy proto tam, kam nesvítí slunce, dostanou doplňkový rozptyl: plný u tmavých krytin, u světlých
 // (max. složka albeda nad 0,3) žádný, ty tónování nepotemní. Osvětlené plochy se nemění.
 const ROOF_SHADE_FILL = 0.62;   // doplňkový rozptyl × albedo (pro srovnání: osvětlená vodorovná plocha ≈ 1,1 × albedo)
-const ROOF_SUN_MARK = '#if ( NUM_DIR_LIGHTS > 0 ) && defined( RE_Direct )';
+const ROOF_SUN_MARK = '#if ( NUM_RECT_AREA_LIGHTS > 0 ) && defined( RE_Direct_RectArea )';
 // za smyčkou slunce: kolik přímého slunce plocha dostává (0 = stín nebo odvrácená, 1 = kolmo na slunce)
 const ROOF_SUN_CAPTURE = `
 float roofSunVis = 0.0;
-#if ( NUM_SUN_LIGHTS > 0 ) && defined( RE_Direct )
+#if ( NUM_DIR_LIGHTS > 0 ) && defined( RE_Direct )
   roofSunVis = saturate( dot( geometryNormal, directLight.direction ) )
     * max( directLight.color.r, max( directLight.color.g, directLight.color.b ) )
-    / max( max( sunLights[ 0 ].color.r, max( sunLights[ 0 ].color.g, sunLights[ 0 ].color.b ) ), 1e-6 );
+    / max( max( directionalLights[ 0 ].color.r, max( directionalLights[ 0 ].color.g, directionalLights[ 0 ].color.b ) ), 1e-6 );
 #endif
 `;
 const ROOF_FILL_GLSL = `
@@ -1109,7 +1120,7 @@ export function applyRoofShadeFill(root) {
   root.traverse((o) => {
     if (!o.material) return;
     for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
-      if (!m || !m.isMeshStandardMaterial || m.userData.roofShadeFill) continue;
+      if (!m || !(m.isMeshStandardMaterial || m.isMeshLambertMaterial) || m.userData.roofShadeFill) continue;
       const nm = m.name || '';
       const roofM = /^roof-/.test(nm), plasterM = /^plaster/.test(nm);
       if (!roofM && !plasterM) continue;

@@ -1,21 +1,11 @@
-// Terén: 4 úrovně detailu (near / mid / far / hor) z data/terrain.json.
-// Každá úroveň je pravidelná síť ve vrcholech DEM. Vnější úroveň má díru pod vnitřní (s překryvem
-// jedné buňky, vnitřní vrcholy překryvu snížené), vnitřní úroveň má na okraji výšky i barvy plynule
-// navázané na vnější úroveň a krátkou svislou „sukni“ proti prosvítání. Bez viditelných švů.
+// Terén: kruhový výřez kolem školy (data/terrain.json, vyrábí tools/orez.py). Pravidelná síť po 1 m;
+// za vnitřním poloměrem `area.fade` terén plynule mizí v oparu a dál leží jen plochá „mlha“ v barvě oblohy
+// u obzoru (hazeRing). Zbytek vesnice v modelu není, aby běžel i na slabších zařízeních.
 //
 // getH(x, y) vrací výšku terénu (three.js Y) přesně podle vykreslené sítě (lineárně po trojúhelnících
-// v buňkách 1 m, uvnitř buňky ≈ bilineárně) z nejjemnější dostupné úrovně.
+// v buňkách 1 m, uvnitř buňky ≈ bilineárně); mimo výřez výšku nejbližšího okraje.
 import * as THREE from 'three';
-import { SKY_GRADE_GLSL } from './sky.js';
-
-const ORDER = ['near', 'mid', 'far', 'hor'];
-const R_EFF = 6371000 / (1 - 0.13);       // poloměr Země s refrakcí
-const EDGE_BAND = { near: 14, mid: 70, far: 700 };   // pás navázání na vnější úroveň (m)
-const HOLE_DROP = { mid: 0.8, far: 6, hor: 30 };     // snížení vnějších vrcholů pod vnitřní úrovní
-const SKIRT = { near: 1.5, mid: 6, far: 40 };
-// Scéna je jen škola a blízké okolí: terén mezi těmito vzdálenostmi od středu (m) přejde do oparu
-// a dál leží jen plochá „mlha“ v barvě oblohy u obzoru (hazeRing), žádné údolí ani horizont.
-const EDGE_FADE = [360, 585];
+import { SKY_GRADE_GLSL, bakedShadowLights } from './sky.js';
 
 // teplý posun zeleně z ortofota (stejný v js/grass.js)
 export const VEG_TINT = [1.18, 1.02, 0.66];
@@ -35,14 +25,10 @@ float meadowW( vec2 lp ) {
 }
 `;
 
-const lods = [];          // seřazeno od nejjemnější: { name, x0, y0, x1, y1, res, nx, ny, h }
-
-function curvature(x, y) {
-  return (x * x + y * y) / (2 * R_EFF);
-}
+let grid = null;          // { x0, y0, x1, y1, res, nx, ny, h }
 
 function lodHeight(L, x, y) {
-  // výška na síti úrovně L (lineárně po trojúhelnících; diagonála z SV do JZ rohu buňky)
+  // výška na síti L (lineárně po trojúhelnících; diagonála z SV do JZ rohu buňky)
   let fx = (x - L.x0) / L.res;
   let fz = (L.y1 - y) / L.res;
   fx = Math.min(Math.max(fx, 0), L.nx - 1.000001);
@@ -56,15 +42,7 @@ function lodHeight(L, x, y) {
 }
 
 export function getH(x, y) {
-  for (const L of lods) {
-    if (x >= L.x0 && x <= L.x1 && y >= L.y0 && y <= L.y1) return lodHeight(L, x, y);
-  }
-  const L = lods[lods.length - 1];
-  return L ? lodHeight(L, x, y) : 0;
-}
-
-export function terrainReady() {
-  return lods.length > 0;
+  return grid ? lodHeight(grid, x, y) : 0;
 }
 
 // Bilineární vzorek DEM (středy pixelů), mimo rozsah se drží okraje.
@@ -178,35 +156,19 @@ const FRAG_DECL = `
 varying vec3 vTWorld;
 uniform sampler2D tOrtho;
 uniform vec4 uBox;
-#ifdef HAS_PARENT
-uniform sampler2D tParent;
-uniform vec4 uPBox;
-uniform float uBand;
-#endif
-#ifdef DETAIL
 uniform sampler2D tDetail;
 uniform sampler2D tDetailN;
-#endif
-#ifdef REGRASS
 uniform sampler2D tMask;
-uniform vec4 uMaskBox;
 uniform float uMaskOn;
-#endif
-#if defined( REGRASS ) || defined( CANOPY )
 uniform vec3 uGrass;
-#endif
-#ifdef CANOPY
 uniform sampler2D tCanopy;
-uniform vec4 uCanBox;
 uniform float uCanOn;
-#endif
 uniform sampler2D tSky;
 uniform float uSkyScale;
 uniform float uSkySat;
 uniform float uSkyGain;
 uniform float uSkyPow;
-uniform float uHaze;
-uniform float uHazeMax;
+uniform vec2 uCenter;
 uniform vec2 uEdge;
 uniform float uSat;
 uniform float uGain;
@@ -221,14 +183,8 @@ const vec3 HAY = vec3( 0.25, 0.185, 0.07 );       // suchá louka z pohledu chod
 
 const FRAG_MAP = `
 vec2 lp = vec2( vTWorld.x, - vTWorld.z );
-vec3 tCol = texture2D( tOrtho, ( lp - uBox.xy ) / ( uBox.zw - uBox.xy ) ).rgb;
-#ifdef HAS_PARENT
-{
-  float edge = min( min( lp.x - uBox.x, uBox.z - lp.x ), min( lp.y - uBox.y, uBox.w - lp.y ) );
-  float wP = 1.0 - smoothstep( 0.0, uBand, edge );
-  if ( wP > 0.0 ) tCol = mix( tCol, texture2D( tParent, ( lp - uPBox.xy ) / ( uPBox.zw - uPBox.xy ) ).rgb, wP );
-}
-#endif
+vec2 tUv = ( lp - uBox.xy ) / ( uBox.zw - uBox.xy );
+vec3 tCol = texture2D( tOrtho, tUv ).rgb;
 float tLum = dot( tCol, vec3( 0.2126, 0.7152, 0.0722 ) );
 // mírné doladění barev ortofota (snímek bývá plochý a zamlžený)
 tCol = max( mix( vec3( tLum ), tCol, uSat ), 0.0 ) * uGain;
@@ -243,9 +199,8 @@ tLum = dot( tCol, vec3( 0.2126, 0.7152, 0.0722 ) );
 // její upečený stín. Pod korunou hrabanka, ve stínu koruny na trávě tráva; stín pak dělá 3D strom
 // (jinak by tu byla modrošedá plocha bez 3D stínů a šedé skvrny tam, kde se upečený stín nekryje se stromem).
 float tCanW = 0.0;
-#ifdef CANOPY
 {
-  vec2 cs = uCanOn * texture2D( tCanopy, ( lp - uCanBox.xy ) / ( uCanBox.zw - uCanBox.xy ) ).rg;
+  vec2 cs = uCanOn * texture2D( tCanopy, tUv ).rg;
   if ( cs.r + cs.g > 0.002 ) {
     float dark0 = 1.0 - smoothstep( 0.022, 0.075, tLum );
     // stín na trávě je do zelena, stín na asfaltu nebo střeše ne (ten zůstává upečený)
@@ -257,16 +212,18 @@ float tCanW = 0.0;
     tLum = dot( tCol, vec3( 0.2126, 0.7152, 0.0722 ) );
   }
 }
-#endif
 float tGr = tCol.g / ( tCol.r + tCol.g + tCol.b + 1e-4 );
 tGrass = smoothstep( 0.355, 0.425, tGr ) * smoothstep( 0.004, 0.02, tLum );
 float tDist = length( vTWorld - cameraPosition );
-#ifdef DETAIL
 tFade = 1.0 - smoothstep( 18.0, 150.0, tDist );
 vec4 d1 = texture2D( tDetail, lp / 23.0 );
-vec4 d2 = texture2D( tDetail, lp / 3.1 + 0.37 );
 vec4 d3 = texture2D( tDetail, lp * 1.35 );
+#ifdef LOW
+vec4 d2 = d1, d4 = d3;   // nízká kvalita: poloviční počet čtení textur
+#else
+vec4 d2 = texture2D( tDetail, lp / 3.1 + 0.37 );
 vec4 d4 = texture2D( tDetail, vec2( lp.x * 0.81 - lp.y * 0.59, lp.x * 0.59 + lp.y * 0.81 ) * 3.7 );
+#endif
 tCol *= 1.0 + ( d1.r - 0.5 ) * 0.22 * tGrass;
 tCol *= 1.0 + ( d2.g - 0.5 ) * 0.32 * tGrass * ( 1.0 - smoothstep( 60.0, 260.0, tDist ) );
 float fineG = ( d3.b - 0.5 ) * 0.45 + ( d4.b - 0.5 ) * 0.35;
@@ -282,11 +239,8 @@ tCol *= 1.0 + mix( fineH, fineG, tGrass ) * tFade;
     tCol = mix( tCol, hay, mw * graze * 0.8 );
   }
 }
-#endif
-#ifdef REGRASS
 {
-  vec2 uvM = ( lp - uMaskBox.xy ) / ( uMaskBox.zw - uMaskBox.xy );
-  float m = uMaskOn * texture2D( tMask, uvM ).r;
+  float m = uMaskOn * texture2D( tMask, tUv ).r;
   if ( m > 0.001 ) {
     vec3 g = uGrass * VEG_TINT * ( 0.84 + 0.32 * d1.r ) * ( 0.86 + 0.28 * d2.g );
     g = mix( g, g * vec3( 1.10, 1.04, 0.78 ), smoothstep( 0.55, 0.85, d2.r ) * 0.45 );
@@ -296,7 +250,6 @@ tCol *= 1.0 + mix( fineH, fineG, tGrass ) * tFade;
     tLum = mix( tLum, 1.0, m );
   }
 }
-#endif
 // upečený stín v ortofotu: tam už 3D stín nepřidávat (jinak by vznikl dvojitý); pod korunami a v jejich
 // stínu na trávě ale stín dělají 3D stromy
 tBaked = ( 1.0 - smoothstep( 0.022, 0.075, tLum ) ) * ( 1.0 - tCanW );
@@ -313,7 +266,7 @@ diffuseColor.rgb *= tCol;
 
 const FRAG_NORMAL = `
 #include <normal_fragment_maps>
-#ifdef DETAIL
+#ifndef LOW
 {
   vec2 n1 = texture2D( tDetailN, lp * 1.1 ).rg * 2.0 - 1.0;
   vec2 n2 = texture2D( tDetailN, lp / 2.9 + 0.5 ).rg * 2.0 - 1.0;
@@ -325,74 +278,65 @@ const FRAG_NORMAL = `
 #endif
 `;
 
+// Okraj výřezu: terén od uEdge.x do uEdge.y (m od středu) plynule zmizí v barvě oblohy u obzoru.
+// Barva oparu se počítá jen v tomto pásu, zbytek plochy ji neplatí.
 const FRAG_HAZE = `
 #include <opaque_fragment>
 {
-  vec3 vd = vTWorld - cameraPosition;
-  float dd = length( vd );
-  vd /= max( dd, 1e-3 );
-  float el = asin( clamp( max( vd.y, 0.003 ), - 1.0, 1.0 ) );
-  float az = atan( vd.x, - vd.z );
-  vec3 hz = texture2D( tSky, vec2( fract( az / 6.2831853 ), 0.5 + el / 3.14159265 ) ).rgb * uSkyScale;
-  // stejná úprava jako viditelná obloha (js/sky.js tintSky), aby opar navazoval na obzor
-  hz = skyGrade( hz, uSkySat, uSkyGain, uSkyPow );
-  float hf = ( 1.0 - exp( - dd * uHaze ) ) * uHazeMax;
-  // model končí kousek za obcí: terén od uEdge.x do uEdge.y (m od středu) plynule zmizí v oparu
-  hf = max( hf, smoothstep( uEdge.x, uEdge.y, length( vTWorld.xz ) ) );
-  gl_FragColor.rgb = mix( gl_FragColor.rgb, hz, hf );
+  float hf = smoothstep( uEdge.x, uEdge.y, length( vTWorld.xz - uCenter ) );
+  if ( hf > 0.0 ) {
+    vec3 vd = normalize( vTWorld - cameraPosition );
+    float el = asin( clamp( max( vd.y, 0.003 ), - 1.0, 1.0 ) );
+    float az = atan( vd.x, - vd.z );
+    vec3 hz = textureLod( tSky, vec2( fract( az / 6.2831853 ), 0.5 + el / 3.14159265 ), 0.0 ).rgb * uSkyScale;
+    // stejná úprava jako viditelná obloha (js/sky.js tintSky), aby opar navazoval na obzor
+    gl_FragColor.rgb = mix( gl_FragColor.rgb, skyGrade( hz, uSkySat, uSkyGain, uSkyPow ), hf );
+  }
 }
 `;
 
-function makeMaterial(opts) {
-  const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.96, metalness: 0.0 });
-  mat.name = 'terrain-' + opts.name;
-  const uniforms = {
-    tOrtho: { value: opts.ortho },
-    uBox: { value: new THREE.Vector4(opts.box.x0, opts.box.y0, opts.box.x1, opts.box.y1) },
-    tParent: { value: opts.parentOrtho || null },
-    uPBox: { value: opts.parentBox ? new THREE.Vector4(opts.parentBox.x0, opts.parentBox.y0, opts.parentBox.x1, opts.parentBox.y1) : new THREE.Vector4() },
-    uBand: { value: opts.band || 1 },
-    tDetail: { value: opts.detail },
-    tDetailN: { value: opts.detailN },
-    tMask: { value: opts.mask },
-    uMaskBox: { value: new THREE.Vector4(opts.box.x0, opts.box.y0, opts.box.x1, opts.box.y1) },
+function makeUniforms(o) {
+  return {
+    tOrtho: { value: o.ortho },
+    uBox: { value: new THREE.Vector4(o.box.x0, o.box.y0, o.box.x1, o.box.y1) },
+    tDetail: { value: o.detail },
+    tDetailN: { value: o.detailN },
+    tMask: { value: o.mask },
     uMaskOn: { value: 0 },
     uGrass: { value: new THREE.Color(0.06, 0.1, 0.03) },
-    tCanopy: { value: opts.mask },
-    uCanBox: { value: new THREE.Vector4(opts.box.x0, opts.box.y0, opts.box.x1, opts.box.y1) },
+    tCanopy: { value: o.mask },
     uCanOn: { value: 0 },
-    tSky: { value: opts.sky },
-    uSkyScale: { value: opts.skyScale || 1 },
-    uSkySat: { value: opts.skySat ?? 1 },
-    uSkyGain: { value: opts.skyGain ?? 1 },
-    uSkyPow: { value: opts.skyPow ?? 1 },
-    uHaze: { value: 5.2e-5 },
-    uHazeMax: { value: 0.96 },
-    uEdge: { value: new THREE.Vector2(EDGE_FADE[0], EDGE_FADE[1]) },
+    tSky: { value: o.sky },
+    uSkyScale: { value: o.skyScale },
+    uSkySat: { value: o.skySat },
+    uSkyGain: { value: o.skyGain },
+    uSkyPow: { value: o.skyPow },
+    uCenter: { value: new THREE.Vector2(o.area.center[0], -o.area.center[1]) },
+    uEdge: { value: new THREE.Vector2(...o.area.fade) },
     uSat: { value: 1.08 },
     uGain: { value: 1.0 },
     uIndSpec: { value: 0.3 },
   };
+}
+
+// low: bez odlesků a s polovinou čtení textur (Lambert), jinak plný PBR materiál. Uniformy sdílejí oba.
+function makeMaterial(uniforms, low) {
+  const mat = low ? new THREE.MeshLambertMaterial({ color: 0xffffff })
+    : new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.96, metalness: 0.0 });
+  mat.name = 'terrain-near';
   mat.userData.terrainUniforms = uniforms;
   mat.defines = mat.defines || {};
-  if (opts.parentOrtho) mat.defines.HAS_PARENT = '';
-  if (opts.detailOn) mat.defines.DETAIL = '';
-  if (opts.regrass) mat.defines.REGRASS = '';
-  if (opts.canopy) mat.defines.CANOPY = '';
-  const lightsChunk = THREE.ShaderChunk.lights_fragment_begin;
-  const shadowCall = 'getSunShadow( sunShadowMap[ i ], sunLightShadow, UNROLLED_LOOP_INDEX )';
-  const patchedLights = lightsChunk.includes(shadowCall)
-    ? lightsChunk.replace(shadowCall, `mix( ${shadowCall}, 1.0, tBaked )`)
-    : lightsChunk;
+  if (low) mat.defines.LOW = '';
+  const lights = bakedShadowLights('tBaked');
   mat.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);
     shader.vertexShader = VERT_DECL + shader.vertexShader.replace(
-      '#include <worldpos_vertex>',
-      '#include <worldpos_vertex>\n vTWorld = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;');
+      '#include <project_vertex>',
+      '#include <project_vertex>\n vTWorld = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;');
     shader.fragmentShader = FRAG_DECL + shader.fragmentShader
       .replace('#include <map_fragment>', FRAG_MAP)
       .replace('#include <normal_fragment_maps>', FRAG_NORMAL)
-      .replace('#include <lights_fragment_begin>', patchedLights)
+      .replace('#include <lights_fragment_begin>', lights)
       // Tráva a hlína nemají hladký lesk: odlesk oblohy při pohledu skoro vodorovně by tmavá místa
       // (upečené stíny) zbarvil do modrošeda. Odraz okolí proto jen zčásti.
       .replace('#include <aomap_fragment>', 'reflectedLight.indirectSpecular *= uIndSpec;\n#include <aomap_fragment>')
@@ -403,97 +347,44 @@ function makeMaterial(opts) {
 }
 
 // ---------- geometrie ----------
-function buildGrid(info, dem, parent) {
+function buildGrid(info, dem) {
   const res = (info.x1 - info.x0) / info.dem_w;
   const nx = info.dem_w + 1, ny = info.dem_h + 1;
   const h = new Float32Array(nx * ny);
-  const band = EDGE_BAND[info.name] || 0;
-  for (let j = 0; j < ny; j++) {
-    const y = info.y1 - j * res;
-    for (let i = 0; i < nx; i++) {
-      const x = info.x0 + i * res;
-      let v = demSample(dem, info, x, y);
-      if (parent && band > 0) {
-        const edge = Math.min(x - info.x0, info.x1 - x, y - info.y0, info.y1 - y);
-        if (edge < band) {
-          const t = edge / band;
-          const w = t * t * (3 - 2 * t);
-          v = lodHeight(parent, x, y) * (1 - w) + v * w;
-          // přesná shoda na hraně: parent už obsahuje zakřivení, tady ho odečteme a přičteme níž
-          v -= curvature(x, y) * (1 - w);
-        }
-      }
-      h[j * nx + i] = v + curvature(x, y);
-    }
-  }
-  return { name: info.name, x0: info.x0, y0: info.y0, x1: info.x1, y1: info.y1, res, nx, ny, h };
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) h[j * nx + i] = demSample(dem, info, info.x0 + i * res, info.y1 - j * res);
+  return { x0: info.x0, y0: info.y0, x1: info.x1, y1: info.y1, res, nx, ny, h };
 }
 
-function buildGeometry(L, child, skirtDepth, holeDrop) {
-  const { nx, ny, res } = L;
-  const pos = [], nor = [];
-  const hMesh = Float32Array.from(L.h);
-  const inside = (x, y) => child && x > child.x0 + 1e-6 && x < child.x1 - 1e-6 && y > child.y0 + 1e-6 && y < child.y1 - 1e-6;
-  if (child) {
-    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
-      const x = L.x0 + i * res, y = L.y1 - j * res;
-      if (inside(x, y)) hMesh[j * nx + i] -= holeDrop;
-    }
-  }
-  const normalAt = (i, j) => {
-    const i0 = Math.max(i - 1, 0), i1 = Math.min(i + 1, nx - 1);
-    const j0 = Math.max(j - 1, 0), j1 = Math.min(j + 1, ny - 1);
-    const dhdx = (L.h[j * nx + i1] - L.h[j * nx + i0]) / ((i1 - i0) * res);
-    const dhdz = (L.h[j1 * nx + i] - L.h[j0 * nx + i]) / ((j1 - j0) * res);   // +Z = jih
-    const n = new THREE.Vector3(-dhdx, 1, -dhdz).normalize();
-    return n;
-  };
-  for (let j = 0; j < ny; j++) {
-    for (let i = 0; i < nx; i++) {
-      const x = L.x0 + i * res, y = L.y1 - j * res;
-      pos.push(x, hMesh[j * nx + i], -y);
-      const n = normalAt(i, j);
+// Síť jen z buněk, které zasahují do kruhu o poloměru `radius`; vrcholy mimo se vynechají.
+function buildGeometry(L, [cx, cy], radius) {
+  const { nx, ny, res, h } = L;
+  const pos = [], nor = [], idx = [];
+  const ids = new Int32Array(nx * ny).fill(-1);
+  const n = new THREE.Vector3();
+  const vertex = (i, j) => {
+    const k = j * nx + i;
+    if (ids[k] < 0) {
+      const i0 = Math.max(i - 1, 0), i1 = Math.min(i + 1, nx - 1), j0 = Math.max(j - 1, 0), j1 = Math.min(j + 1, ny - 1);
+      n.set(-(h[j * nx + i1] - h[j * nx + i0]) / ((i1 - i0) * res), 1, -(h[j1 * nx + i] - h[j0 * nx + i]) / ((j1 - j0) * res)).normalize();   // +Z = jih
+      ids[k] = pos.length / 3;
+      pos.push(L.x0 + i * res, h[k], -(L.y1 - j * res));
       nor.push(n.x, n.y, n.z);
     }
-  }
-  const idx = [];
-  const holeX0 = child ? child.x0 + res : 0, holeX1 = child ? child.x1 - res : 0;
-  const holeY0 = child ? child.y0 + res : 0, holeY1 = child ? child.y1 - res : 0;
+    return ids[k];
+  };
   for (let j = 0; j < ny - 1; j++) {
     for (let i = 0; i < nx - 1; i++) {
-      if (child) {
-        const xa = L.x0 + i * res, xb = xa + res;
-        const yb = L.y1 - j * res, ya = yb - res;
-        if (xa >= holeX0 - 1e-6 && xb <= holeX1 + 1e-6 && ya >= holeY0 - 1e-6 && yb <= holeY1 + 1e-6) continue;
-      }
-      const a = j * nx + i, b = a + 1, c = a + nx, d = c + 1;
+      // nejbližší bod buňky ke středu
+      const x = L.x0 + i * res, y = L.y1 - j * res;
+      if (Math.hypot(Math.max(x - cx, cx - x - res, 0), Math.max(cy - y, y - res - cy, 0)) > radius) continue;
+      const a = vertex(i, j), b = vertex(i + 1, j), c = vertex(i, j + 1), d = vertex(i + 1, j + 1);
       idx.push(a, c, b, b, c, d);
-    }
-  }
-  if (skirtDepth > 0) {
-    // obvod: sever (j=0) → východ → jih → západ, svislé pásy dolů
-    const ring = [];
-    for (let i = 0; i < nx; i++) ring.push([i, 0]);
-    for (let j = 1; j < ny; j++) ring.push([nx - 1, j]);
-    for (let i = nx - 2; i >= 0; i--) ring.push([i, ny - 1]);
-    for (let j = ny - 2; j > 0; j--) ring.push([0, j]);
-    const base = pos.length / 3;
-    for (const [i, j] of ring) {
-      const k = j * nx + i;
-      pos.push(pos[k * 3], pos[k * 3 + 1] - skirtDepth, pos[k * 3 + 2]);
-      nor.push(nor[k * 3], nor[k * 3 + 1], nor[k * 3 + 2]);
-    }
-    for (let r = 0; r < ring.length; r++) {
-      const r2 = (r + 1) % ring.length;
-      const t0 = ring[r][1] * nx + ring[r][0], t1 = ring[r2][1] * nx + ring[r2][0];
-      const b0 = base + r, b1 = base + r2;
-      idx.push(t0, t1, b0, b0, t1, b1);
     }
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
-  g.setIndex(pos.length / 3 > 65535 ? new THREE.Uint32BufferAttribute(idx, 1) : new THREE.Uint16BufferAttribute(idx, 1));
+  g.setIndex(idx);
   g.computeBoundingSphere();
   g.computeBoundingBox();
   return g;
@@ -575,26 +466,19 @@ async function bytesToTexture(bytes) {
 
 export async function createTerrain({ renderer, quality, skyTexture, skyScale = 1, skySat = 1, skyGain = 1, skyPow = 1, onProgress, baseUrl = '' }) {
   const info = await (await fetch(baseUrl + 'data/terrain.json')).json();
-  const maxAniso = renderer.capabilities.getMaxAnisotropy();
+  const low = quality === 'low';
+  const maxAniso = Math.min(low ? 4 : 16, renderer.capabilities.getMaxAnisotropy());
   const { detail, normal } = makeDetailTextures(maxAniso);
   const blank = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1);
   blank.needsUpdate = true;
 
-  const names = ORDER.filter((n) => info[n]);
-  for (const n of names) info[n].name = n;
+  const near = info.near, area = info.area;
 
-  // Výšky i letecké snímky se stahují najednou a průběh se hlásí podle stažených bajtů (snímky jsou většina
-  // z ~4 MB, na pomalém připojení je to nejdelší část načítání).
-  const files = [];
-  for (const n of names) {
-    files.push({ n, dem: true, url: baseUrl + info[n].dem, got: 0, len: 0, done: false });
-    let url = info[n].ortho;
-    if (n === 'near' && quality === 'low') url = url.replace(/\.jpg$/, '_2k.jpg');
-    files.push({ n, dem: false, url: baseUrl + url, fallback: url !== info[n].ortho ? baseUrl + info[n].ortho : null, got: 0, len: 0, done: false });
-  }
-  // dočtení ortofota ve vysoké kvalitě za běhu (setQuality)
-  const loader = new THREE.TextureLoader();
-  const loadTex = (url) => new Promise((resolve, reject) => loader.load(url, resolve, undefined, reject));
+  // Výšky i letecký snímek se stahují najednou a průběh se hlásí podle stažených bajtů.
+  const files = [
+    { dem: true, url: baseUrl + near.dem, got: 0, len: 0, done: false },
+    { dem: false, url: baseUrl + (low && near.ortho_low || near.ortho), got: 0, len: 0, done: false },
+  ];
   const EST = 1e6;   // odhad velikosti souboru, dokud server nepošle Content-Length
   const mb = (b) => (b / 1e6).toLocaleString('cs-CZ', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const report = () => {
@@ -618,83 +502,44 @@ export async function createTerrain({ renderer, quality, skyTexture, skyScale = 
     return bytes;
   };
   report();
-  const dems = {}, orthos = {};
-  await Promise.all(files.map(async (f) => {
-    if (f.dem) {
-      const bytes = await fetchFile(f, f.url).catch(() => { throw new Error('Chybí DEM ' + info[f.n].dem); });
-      dems[f.n] = new Float32Array(bytes.buffer, bytes.byteOffset, bytes.byteLength >> 2);
-      return;
-    }
-    let tex;
-    try { tex = await bytesToTexture(await fetchFile(f, f.url)); }
-    catch (e) {
-      if (!f.fallback) throw e;
-      tex = await bytesToTexture(await fetchFile(f, f.fallback));
-    }
-    tex.colorSpace = THREE.SRGBColorSpace;
-    tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
-    tex.anisotropy = maxAniso;
-    tex.minFilter = THREE.LinearMipmapLinearFilter;
-    tex.generateMipmaps = true;
-    orthos[f.n] = tex;
-  }));
+  const [demBytes, ortho] = await Promise.all([
+    fetchFile(files[0], files[0].url).catch(() => { throw new Error('Chybí DEM ' + near.dem); }),
+    fetchFile(files[1], files[1].url).then(bytesToTexture),
+  ]);
+  ortho.colorSpace = THREE.SRGBColorSpace;
+  ortho.wrapS = ortho.wrapT = THREE.ClampToEdgeWrapping;
+  ortho.anisotropy = maxAniso;
+  ortho.minFilter = THREE.LinearMipmapLinearFilter;
+  ortho.generateMipmaps = true;
   onProgress && onProgress(0.95, 'Stavím terén…');
 
-  // výšky od nejhrubší úrovně, aby se jemnější mohla navázat na vnější
-  const grids = {};
-  for (let k = names.length - 1; k >= 0; k--) {
-    const n = names[k];
-    const parent = k < names.length - 1 ? grids[names[k + 1]] : null;
-    grids[n] = buildGrid(info[n], dems[n], parent);
-  }
-  lods.length = 0;
-  for (const n of names) lods.push(grids[n]);
+  grid = buildGrid(near, new Float32Array(demBytes.buffer, demBytes.byteOffset, demBytes.byteLength >> 2));
 
   const group = new THREE.Group();
   group.name = 'terrain';
-  const materials = {};
-  for (let k = 0; k < names.length; k++) {
-    const n = names[k];
-    const child = k > 0 ? grids[names[k - 1]] : null;
-    const parentName = k < names.length - 1 ? names[k + 1] : null;
-    const geo = buildGeometry(grids[n], child, SKIRT[n] || 0, HOLE_DROP[n] || 0);
-    const mat = makeMaterial({
-      name: n,
-      ortho: orthos[n],
-      box: info[n],
-      parentOrtho: parentName ? orthos[parentName] : null,
-      parentBox: parentName ? info[parentName] : null,
-      band: EDGE_BAND[n] || 1,
-      detail, detailN: normal,
-      detailOn: n === 'near' || n === 'mid',
-      regrass: n === 'near',
-      canopy: n === 'near' || n === 'mid',
-      mask: blank,
-      sky: skyTexture || blank,
-      skyScale, skySat, skyGain, skyPow,
-    });
-    const mesh = new THREE.Mesh(geo, mat);
-    mesh.name = 'terrain-' + n;
-    mesh.receiveShadow = true;
-    mesh.castShadow = false;
-    mesh.matrixAutoUpdate = false;
-    mesh.userData.kind = 'terrain';
-    mesh.renderOrder = -10 - k;
-    group.add(mesh);
-    materials[n] = mat;
-  }
+  const uniforms = makeUniforms({
+    ortho, box: near, area, detail, detailN: normal, mask: blank,
+    sky: skyTexture || blank, skyScale, skySat, skyGain, skyPow,
+  });
+  const radius = area.fade[1];
+  const mesh = new THREE.Mesh(buildGeometry(grid, area.center, radius), makeMaterial(uniforms, low));
+  mesh.name = 'terrain-near';
+  mesh.receiveShadow = true;
+  mesh.castShadow = false;
+  mesh.matrixAutoUpdate = false;
+  mesh.userData.kind = 'terrain';
+  mesh.renderOrder = -10;
+  group.add(mesh);
 
   // Plochý prstenec za okrajem terénu v barvě oblohy u obzoru, aby pod obzorem nebyla vidět
   // spodní polovina oblohy. Sdílí uniformy oblohy s terénem (setLook mění obojí).
-  const outer = names[names.length - 1];
-  if (outer && outer !== 'near') {
+  {
     let hMin = Infinity;
-    const R = info[outer].x1 - 12;
     for (let a = 0; a < 360; a += 2) {
       const r = THREE.MathUtils.degToRad(a);
-      hMin = Math.min(hMin, getH(Math.cos(r) * R, Math.sin(r) * R));
+      hMin = Math.min(hMin, getH(area.center[0] + Math.cos(r) * radius, area.center[1] + Math.sin(r) * radius));
     }
-    const tu = materials[outer].userData.terrainUniforms;
+    const tu = uniforms;
     const ringMat = new THREE.ShaderMaterial({
       name: 'terrain-haze-ring',
       uniforms: { tSky: tu.tSky, uSkyScale: tu.uSkyScale, uSkySat: tu.uSkySat, uSkyGain: tu.uSkyGain, uSkyPow: tu.uSkyPow },
@@ -713,9 +558,9 @@ void main() {
   #include <colorspace_fragment>
 }`,
     });
-    const ring = new THREE.Mesh(new THREE.RingGeometry(info[outer].x1 - 10, 40000, 96, 1), ringMat);
+    const ring = new THREE.Mesh(new THREE.RingGeometry(radius - 1, 40000, 96, 1), ringMat);
     ring.rotation.x = -Math.PI / 2;
-    ring.position.y = (isFinite(hMin) ? hMin : 0) - 1.5;
+    ring.position.set(area.center[0], hMin - 1.5, -area.center[1]);
     ring.updateMatrix();
     ring.matrixAutoUpdate = false;
     ring.name = 'terrain-haze-ring';
@@ -725,25 +570,19 @@ void main() {
     group.add(ring);
   }
 
-  if (materials.near) {
-    const gc = estimateGrass(orthos.near.image, info.near);
-    for (const m of Object.values(materials)) m.userData.terrainUniforms.uGrass.value.copy(gc);
-  }
+  uniforms.uGrass.value.copy(estimateGrass(ortho.image, near));
 
-  const near = info.near || info[names[0]];
   const MASK_SIZE = 1024;
-  let nearHi = quality !== 'low';
 
   return {
     group,
     getH,
     info,
-    materials,
-    bounds: { x0: near.x0, y0: near.y0, x1: near.x1, y1: near.y1 },
+    area,
     // pro stébla trávy u kamery (js/grass.js)
-    nearGrid: grids.near || null,
-    nearOrtho: orthos.near || null,
-    grassColor: materials.near ? materials.near.userData.terrainUniforms.uGrass.value : null,
+    nearGrid: grid,
+    nearOrtho: ortho,
+    grassColor: uniforms.uGrass.value,
     // Maska „přetrávnění“: polygony (lokální souřadnice) → textura přes oblast near.
     makeMask(polygons) {
       if (!polygons || !polygons.length) return null;
@@ -772,12 +611,12 @@ void main() {
       tex.generateMipmaps = false;
       return tex;
     },
-    // Maska korun stromů pro úroveň 'near' nebo 'mid': stromy [x, y, výška, poloměr koruny, spodek koruny]
+    // Maska korun stromů: stromy [x, y, výška, poloměr koruny, spodek koruny]
     // v lokálních m → textura RG (R = koruna, G = její stín na zemi; slunce az. 135°, výška 45° jako ortofoto).
-    makeCanopy(trees, which = 'near') {
-      const box = info[which];
-      if (!box || !materials[which] || !trees || !trees.length) return null;
-      const S = which === 'near' ? 1024 : (quality === 'low' ? 1024 : 2048);
+    makeCanopy(trees) {
+      if (!trees || !trees.length) return null;
+      const box = near;
+      const S = low ? 512 : 1024;
       const cv = document.createElement('canvas');
       cv.width = cv.height = S;
       const c2 = cv.getContext('2d', { willReadFrequently: true });
@@ -789,7 +628,7 @@ void main() {
       const cvB = document.createElement('canvas');
       cvB.width = cvB.height = S;
       const cB = cvB.getContext('2d', { willReadFrequently: true });
-      const blur = `blur(${which === 'near' ? 2 : 1}px)`;
+      const blur = `blur(${low ? 1 : 2}px)`;
       const pass = (shadow) => {
         c2.fillStyle = '#000';
         c2.fillRect(0, 0, S, S);
@@ -837,48 +676,23 @@ void main() {
       tex.needsUpdate = true;
       return tex;
     },
-    setCanopy(which, tex) {
-      const m = materials[which];
-      if (!m) return;
-      const u = m.userData.terrainUniforms;
-      u.tCanopy.value = tex || blank;
-      u.uCanOn.value = tex ? 1 : 0;
+    setCanopy(tex) {
+      uniforms.tCanopy.value = tex || blank;
+      uniforms.uCanOn.value = tex ? 1 : 0;
     },
     setMask(tex) {
-      const m = materials.near;
-      if (!m) return;
-      const u = m.userData.terrainUniforms;
-      u.tMask.value = tex || blank;
-      u.uMaskOn.value = tex ? 1 : 0;
+      uniforms.tMask.value = tex || blank;
+      uniforms.uMaskOn.value = tex ? 1 : 0;
     },
-    // „Vysoká“ kvalita potřebuje plné ortofoto blízkého okolí; při startu v „nízké“ se dočte později.
+    // Za běhu se přepíná jen na nízkou; vysoká znamená nové načtení stránky (js/main.js setQuality).
     setQuality(q) {
-      if (q !== 'high' || nearHi || !info.near || !materials.near) return;
-      nearHi = true;
-      loadTex(baseUrl + info.near.ortho).then((tex) => {
-        tex.colorSpace = THREE.SRGBColorSpace;
-        tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
-        tex.anisotropy = maxAniso;
-        tex.minFilter = THREE.LinearMipmapLinearFilter;
-        const old = orthos.near;
-        orthos.near = tex;
-        materials.near.userData.terrainUniforms.tOrtho.value = tex;
-        if (this.onNearOrtho) this.onNearOrtho(tex);
-        if (old && old !== tex) old.dispose();
-      }).catch((e) => { nearHi = false; console.warn('Ortofoto ve vysoké kvalitě se nenačetlo', e); });
+      if (q !== 'low' || 'LOW' in mesh.material.defines) return;
+      mesh.material.dispose();
+      mesh.material = makeMaterial(uniforms, true);
     },
-    setLook({ saturation, gain, haze, skyScale, skySat, skyGain, skyPow, indSpec } = {}) {
-      for (const m of Object.values(materials)) {
-        const u = m.userData.terrainUniforms;
-        if (saturation !== undefined) u.uSat.value = saturation;
-        if (gain !== undefined) u.uGain.value = gain;
-        if (haze !== undefined) u.uHaze.value = haze;
-        if (skyScale !== undefined) u.uSkyScale.value = skyScale;
-        if (skySat !== undefined) u.uSkySat.value = skySat;
-        if (skyGain !== undefined) u.uSkyGain.value = skyGain;
-        if (skyPow !== undefined) u.uSkyPow.value = skyPow;
-        if (indSpec !== undefined) u.uIndSpec.value = indSpec;
-      }
+    setLook({ saturation, gain, skyScale, skySat, skyGain, skyPow, indSpec } = {}) {
+      const values = { uSat: saturation, uGain: gain, uSkyScale: skyScale, uSkySat: skySat, uSkyGain: skyGain, uSkyPow: skyPow, uIndSpec: indSpec };
+      for (const [k, v] of Object.entries(values)) if (v !== undefined) uniforms[k].value = v;
     },
   };
 }

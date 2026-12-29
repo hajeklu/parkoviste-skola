@@ -5,9 +5,9 @@
 import * as THREE from 'three';
 import { WALK_RADIUS } from './camguard.js';
 
-const WALK_R = 260;   // procházka: nejvýš tolik metrů od středu areálu
 
-export function createWalk({ camera, dom, getH, onChange, onExit, onClose }) {
+// area: { x, y, r } = kruh, ve kterém se dá chodit (lokální metry)
+export function createWalk({ camera, dom, getH, area, onChange, onExit, onClose }) {
   const state = {
     active: false,
     x: 0, y: 0,
@@ -192,8 +192,8 @@ export function createWalk({ camera, dom, getH, onChange, onExit, onClose }) {
         const ny = state.y + (fy * f + ry * s) / len * speed * dt;
         moveTo(nx, ny);
         // procházka jen po škole a blízkém okolí (dál terén mizí v oparu, js/terrain.js)
-        const ox = state.x - 12, oy = state.y - 6, oL = Math.hypot(ox, oy);
-        if (oL > WALK_R) { state.x = 12 + ox * WALK_R / oL; state.y = 6 + oy * WALK_R / oL; }
+        const ox = state.x - area.x, oy = state.y - area.y, oL = Math.hypot(ox, oy);
+        if (oL > area.r) { state.x = area.x + ox * area.r / oL; state.y = area.y + oy * area.r / oL; }
         moved = true;
       }
       // jiná varianta nebo vrstva aut a lidí: chodec nesmí zůstat v nově viditelném prvku

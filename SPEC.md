@@ -21,7 +21,9 @@ Statický web (GitHub Pages, bez buildu): three.js **0.187.0** z jsDelivr přes 
 ```
 index.html, css/style.css           jádro (core)
 js/main.js      renderer, scéna, světla, obloha, kamera, ovládání, postprocessing, smyčka
-js/terrain.js   terén z data/terrain.json (LOD near/mid/far/hor), export getH(x,y)
+js/terrain.js   terén z data/terrain.json (jedna mřížka, kruhový výřez), export getH(x,y)
+js/sky.js       obloha, slunce, stíny a světlo oblohy pro obě kvality
+js/lite.js      jednoduché materiály pro nízkou kvalitu
 js/loader.js    načte data/*.json, staví vrstvy přes builders/index.js, přepínání variant
 js/start.js     výběr interaktivního modelu nebo náhledu
 js/preview.js   rychlý náhled snímků bez WebGL
@@ -30,14 +32,14 @@ js/ui.js        panel, přepínač variant, kamery, přepínače vrstev, srovná
 js/materials.js procedurální PBR materiály (builders)
 js/builders/*.js stavitelé prvků podle `kind` (builders); index.js = registr
 data/base.json      parcely, budovy RÚIAN (hotovo, tools/prepare_base.py)
-data/terrain.json   LOD terénu (hotovo)
+data/terrain.json   rozsah terénu a výřezu (tools/orez.py)
 data/site.json      současný stav (site)
 data/variantA.json  varianta A podle studie (variantA)
 data/variantB.json  varianta B, parkoviště u východního sjezdu
 data/variantC.json  varianta C, jedna zatáčka a šikmá stání za lípou (60°)
 js/variants.js      pořadí stavů a krátké názvy
 assets/             ortofoto a DEM (hotovo); případné další generované textury
-tools/              python skripty (prepare_base.py, georef.py, shot.py …)
+tools/              python skripty (prepare_base.py, site_build.py, orez.py …)
 _work/              pracovní podklady, NEPUBLIKUJE SE (je v .gitignore): výkresy, PDF rendery, screenshoty
 ```
 
@@ -46,14 +48,13 @@ navrhnout vlastníkovi souboru, ne přepsat cizí soubor.
 
 ## Terén (`js/terrain.js`)
 
-- `data/terrain.json`: pro každé LOD `x0,y0,x1,y1` (lokální m), `dem` (float32 LE, řádek 0 = sever,
-  hodnoty `H - H0`, středy pixelů), `dem_w`, `dem_h`, `ortho` (JPEG pokrývající přesně bbox).
-- near = 280 m (DEM 1 m, ortofoto 4096 px ≈ 7 cm/px), mid = 1,2 km (4 m). Dál model nesahá: terén
-  od 360 m od středu plynule mizí v oparu (barva oblohy u obzoru) a za okrajem leží plochý prstenec
-  stejné barvy. Kamera se drží u školy (střed otáčení max. 170 m od areálu, vzdálenost max. 320 m,
-  procházka max. 260 m od středu).
-- Vnější LOD mají díru tam, kde je jemnější LOD (nebo se kreslí pod ním o kousek níž), bez viditelných švů.
-- `getH(x, y)` vrací výšku terénu (three.js Y) bilineárně z nejjemnějšího dostupného DEM.
+- `data/terrain.json`: `area` (`center`, `fade`: vzdálenosti, mezi kterými terén zmizí v oparu) a `near` s `x0,y0,x1,y1`
+  (lokální m), `dem` (float32 LE, řádek 0 = sever, hodnoty `H - H0`, středy pixelů), `dem_w`, `dem_h`, `ortho` (3072 px)
+  a `ortho_low` (1536 px, nízká kvalita); JPEG pokrývá přesně bbox.
+- Model je jen škola, parkoviště a nejbližší okolí: kruh kolem bodu (18, 12), do 84 m plný, do 104 m se rozplyne
+  v oparu (barva oblohy u obzoru), za okrajem leží plochý prstenec stejné barvy. Prvky `site.json` končí v 86 m. Velikost
+  výřezu drží `tools/orez.py` (terén i prvky). Kamera i procházka zůstávají do 66 m od středu, vzdálenost max. 170 m.
+- `getH(x, y)` vrací výšku terénu (three.js Y) bilineárně z DEM.
 - Ortofoto je z léta, dopoledne: stíny míří k SZ. **Slunce ve scéně: azimut ~135° (JV), výška ~45°**, aby
   sedělo s upečenými stíny v ortofotu. Na blízko přidat procedurální detail (tráva, šum), aby ortofoto
   nepůsobilo rozmazaně z pohledu chodce.
@@ -162,7 +163,7 @@ Plochy (`surface`) musí sledovat terén: rozdělit na síť ~0,5 m a výšku br
   `window.__app = { ready, setVariant(v), setCamera(id), look(pos[3], target[3], fov), setLayer(name,on) }`;
   `window.__ready = true` až po načtení dat a zahřívacích snímcích (10 ve vysoké a 3 v nízké kvalitě) nebo po načtení rychlého náhledu. Chyby do `console.error`.
 - **Kamera a kolize (`js/camguard.js`, jádro).** Kamera se nedostane pod terén, do budov ani skrz pevné prvky:
-  - Terén: `getH()` je přesně vykreslená síť (ověřeno raycastem proti všem LOD, rozdíl pod 1e-9 m), výška nad zemí se měří z ní.
+  - Terén: `getH()` je přesně vykreslená síť (ověřeno raycastem, rozdíl pod 1e-9 m), výška nad zemí se měří z ní.
   - Tělesa se staví z dat po načtení (`collision.build(app.data, app.hiddenIn)`) jako konvexní mnohostěny: budovy (stěny
     po okap + střecha s přesahem podle `roof`), zídky, ploty, zábradlí, brány (sloupky a křídla v poloze podle `open`), auta
     a lidé (jen se zapnutou vrstvou „Auta a lidé“), kmeny stromů včetně hromadných `trees` (u modřínu i pásmo pahýlů pod
@@ -355,4 +356,14 @@ Data bez nových vlastností se vykreslí jako dřív, pokud není uvedeno jinak
 - Jednotlivé listnaté stromy (`tree`): kmen 6 segmentů, větve 4, bez větviček ke shlukům listí, kořenový náběh 10 segmentů.
   Listí i rozmístění jako na vysoké kvalitě.
 - Atlas SPZ 1024 × 448 (dřív 2048 × 896).
-- Geometrie se staví podle kvality při načtení; přepnutí kvality za běhu (`setQuality`) budovy ani stromy nepřestaví.
+- Materiály: `js/lite.js` převede všechny `MeshStandardMaterial` na `MeshLambertMaterial` (bez normál, drsnosti a AO), terén
+  počítá světlo stejně. Místo odrazové mapy oblohy světlo z oblohy dodá `LightProbe`, lak a sklo mají slabý odraz.
+  Tráva a vržené stíny nejsou.
+- Rozlišení: během pohybu kamery se sníží (nejvýš na polovinu), když snímky trvají přes 26 ms; po zastavení se dokreslí ostrý.
+- Geometrie se staví podle kvality při načtení. Přepnutí z vysoké na nízkou proběhne za běhu (budovy ani stromy se
+  nepřestaví), z nízké na vysokou se stránka načte znovu a vrátí variantu, vrstvy, panel i pohled.
+
+### Stíny ve vysoké kvalitě
+
+- Jedna mapa stínů 4096 × 4096 pro celý výřez. Překreslí se jen při změně varianty, vrstvy nebo kvality
+  (`app.refreshShadows()`), pohyb kamery nic nepřepočítává. Kdo za běhu hýbe tělesem, musí `refreshShadows()` zavolat.

@@ -12,6 +12,7 @@ import { buildPerson } from './person.js';
 import { buildEquipment, buildPoleWires } from './equipment.js';
 import { buildBuilding } from './building.js';
 import { batchLayer } from './batch.js';
+import { simplifyMaterials } from '../lite.js';
 import { buildEdgeTufts } from './edges.js';
 
 const BUILDERS = {
@@ -83,6 +84,8 @@ export async function buildLayer(features, ctx) {
     try { const t = buildEdgeTufts(list, ctx); if (t) group.add(t); }
     catch (e) { console.error('Trsy trávy u obrubníků se nepodařilo vytvořit', e); }
   }
+  // nízká kvalita: lehké materiály už před sloučením, spojí se jich pak víc do jednoho volání
+  if (ctx && ctx.quality === 'low') simplifyMaterials(group, ctx.reflection);
   // statickou geometrii sloučit podle materiálu (prvky zůstávají jako skrývatelné kořeny s id)
   if (!(ctx && ctx.batch === false)) {
     try { group.userData.batch = batchLayer(group); }

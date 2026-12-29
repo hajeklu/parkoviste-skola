@@ -162,21 +162,21 @@ function nearestOnRing(ring, q) {
   return best;
 }
 
-function buildParcels(base, getH) {
+function buildParcels(base, getH, area) {
   const group = new THREE.Group();
   group.name = 'parcels';
   group.userData.overlay = 'parcels';
   if (!base || !base.parcels) return group;
   const SCHOOL = new Set(['st. 285', '235/2', '235/3']);
   const segsN = [], segsS = [];
-  const LIM = 260;
+  // za okrajem modelu (js/terrain.js area) hranice nekreslit
+  const inArea = (x, y) => Math.hypot(x - area.center[0], y - area.center[1]) < area.fade[0];
   const step = 1.5;
   const lift = 0.22;
   for (const p of base.parcels) {
     const ring0 = p.rings && p.rings[0];
     if (!ring0) continue;
-    const xs = ring0.map((q) => q[0]), ys = ring0.map((q) => q[1]);
-    if (Math.max(...xs) < -LIM || Math.min(...xs) > LIM || Math.max(...ys) < -LIM || Math.min(...ys) > LIM) continue;
+    const ys = ring0.map((q) => q[1]);
     const target = SCHOOL.has(p.label) ? segsS : segsN;
     for (const ring of p.rings) {
       for (let i = 0; i < ring.length - 1; i++) {
@@ -187,6 +187,7 @@ function buildParcels(base, getH) {
           const t0 = k / n, t1 = (k + 1) / n;
           const x0 = a[0] + (b[0] - a[0]) * t0, y0 = a[1] + (b[1] - a[1]) * t0;
           const x1 = a[0] + (b[0] - a[0]) * t1, y1 = a[1] + (b[1] - a[1]) * t1;
+          if (!inArea((x0 + x1) / 2, (y0 + y1) / 2)) continue;
           target.push(x0, getH(x0, y0) + lift, -y0, x1, getH(x1, y1) + lift, -y1);
         }
       }
@@ -222,6 +223,7 @@ function buildParcels(base, getH) {
         for (let i = 0; i + 1 < xsI.length; i += 2) if (!best || xsI[i + 1] - xsI[i] > best[1] - best[0]) best = [xsI[i], xsI[i + 1]];
         if (best) pt = [(best[0] + best[1]) / 2, ymid];
       }
+      if (!inArea(pt[0], pt[1])) continue;
       const el = document.createElement('div');
       el.className = 'lbl parcel' + (SCHOOL.has(p.label) ? ' school' : '');
       el.textContent = p.label;
@@ -310,7 +312,7 @@ export async function loadScene(app, { onProgress: report = () => {}, stub = fal
     quality: app.quality,
     sun: app.sky.sunDir.clone(),
     loadTexture: makeTextureLoader(renderer),
-    env: scene.environment,
+    reflection: app.sky.reflection,
     onFeature, yieldIfBusy,
   };
   app.builderCtx = ctx;
@@ -482,7 +484,7 @@ export async function loadScene(app, { onProgress: report = () => {}, stub = fal
   }
 
   // Koruny stromů pro terén: pod nimi hrabanka a stíny 3D korun místo tmavého ortofota (js/terrain.js).
-  // Pro blízké okolí zvlášť pro každý stav (varianty některé stromy kácí nebo sázejí), pro širší okolí jednou.
+  // Zvlášť pro každý stav (varianty některé stromy kácí nebo sázejí).
   const canopyNear = {};
   if (app.terrain && app.terrain.makeCanopy) {
     // [x, y, výška, poloměr koruny, spodek koruny]
@@ -499,9 +501,6 @@ export async function loadScene(app, { onProgress: report = () => {}, stub = fal
       }
     };
     try {
-      const all = [];
-      for (const f of siteFeatures) circ(f, all);
-      app.terrain.setCanopy('mid', app.terrain.makeCanopy(all, 'mid'));
       for (const s of STATES) {
         const out = [];
         for (const f of siteFeatures) {
@@ -515,14 +514,14 @@ export async function loadScene(app, { onProgress: report = () => {}, stub = fal
         }
         const d = varData[s];
         if (d) for (const f of d.features || []) if (f && f.status !== 'related') circ(f, out);
-        canopyNear[s] = app.terrain.makeCanopy(out, 'near');
+        canopyNear[s] = app.terrain.makeCanopy(out);
       }
     } catch (e) {
       console.error('Masku korun stromů pro terén se nepodařilo připravit', e);
     }
   }
 
-  const parcels = buildParcels(base, getH);
+  const parcels = buildParcels(base, getH, app.terrain.area);
   root.add(parcels);
   if (onShaders) { try { onShaders(parcels); } catch (e) { console.warn('Předběžný překlad shaderů selhal', e); } }
   scene.add(root);
@@ -553,7 +552,7 @@ export async function loadScene(app, { onProgress: report = () => {}, stub = fal
     for (const w of dynWrappers) w.visible = w.userData.showIn.includes(v);
     for (const x of VARIANTS) varGroups[x].visible = x === v;
     if (app.terrain) app.terrain.setMask(masks[v] || null);
-    if (app.terrain && app.terrain.setCanopy) app.terrain.setCanopy('near', canopyNear[v] || null);
+    if (app.terrain && app.terrain.setCanopy) app.terrain.setCanopy(canopyNear[v] || null);
     if (app.grass) {
       app.grass.setRegrass(masks[v] || null);
       app.grass.setPaved(pavedMasks[v] || null);
@@ -569,7 +568,7 @@ export async function loadScene(app, { onProgress: report = () => {}, stub = fal
     app.variant = v;
     applyVariant(v);
     app.ui && app.ui.refresh();
-    app.requestRender(3);
+    app.refreshShadows();
     // kamera navázaná na variantu (parkoviště …) přeletí na předvolbu nové varianty
     app.refreshCamera && app.refreshCamera();
     app.onStateChange && app.onStateChange();
@@ -581,7 +580,7 @@ export async function loadScene(app, { onProgress: report = () => {}, stub = fal
     applyLayers();
     app.ui && app.ui.refresh();
     app.labels && app.labels.refresh(scene);
-    app.requestRender(3);
+    app.refreshShadows();
     return true;
   };
   app.featureRoot = root;

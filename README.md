@@ -2,7 +2,7 @@
 
 Neoficiální 3D vizualizace pro diskusi v obci. Ukazuje čtyři stavy prostoru před školou (č. p. 258, pozemky st. 285 a 235/2):
 
-- **Současný stav:** škola, ploty, silnice III/2911, stromy a okolní domy podle leteckých a výškových dat ČÚZK.
+- **Současný stav:** škola, ploty, silnice III/2911, stromy a nejbližší domy podle leteckých a výškových dat ČÚZK. Model končí asi 90 m od školy, dál mizí v oparu.
 - **Varianta A, studie (12/2026):**
   - 7 stání pro zaměstnance na trávníku západně od školy;
   - 2 stání K+R;
@@ -25,6 +25,8 @@ Přechod pro chodce žádná varianta neukazuje, obec ho zatím neplánuje. Stud
 Stránka přepíná varianty velkými tlačítky Dnes / A / B / C, nabízí předem nastavené pohledy (ptačí, od Frýdlantu, od Dolní Řasnice, dítě u silnice, vchod, hřiště, parkoviště, chodec) a srovnávací tabulku čísel.
 
 ## Pomalejší počítače
+
+Nízká kvalita (na telefonech a slabších počítačích se zapne sama) má jednoduché materiály bez vržených stínů a při pohybu dočasně sníží rozlišení, když zařízení nestíhá. Přepnutí na vysokou kvalitu stránku znovu načte a vrátí stejný pohled.
 
 [Rychlý náhled](https://hajeklu.github.io/parkoviste-skola/?q=lite) používá předem vykreslené snímky. Přepnete mezi všemi čtyřmi variantami, ptačím pohledem, plánem a detailem. Plán při změně varianty zachová polohu i přiblížení. Tlačítko **3D** načte interaktivní model v nízké kvalitě, pokud zařízení podporuje WebGL 2.
 
@@ -60,11 +62,11 @@ Pak otevřete `http://localhost:8000/`. Parametry v URL:
 - `index.html`, `css/`, `js/`: aplikace (three.js z jsDelivr). Builderům 3D prvků patří `js/builders/` a procedurálním materiálům `js/materials.js`.
 - `data/`:
   - `base.json`: parcely a budovy z RÚIAN v lokálních souřadnicích;
-  - `terrain.json`: úrovně detailu terénu;
+  - `terrain.json`: rozsah terénu a výřezu;
   - `site.json`: současný stav;
   - `variantA.json`, `variantB.json` a `variantC.json` obsahují jednotlivé návrhy.
-- `assets/`: výškové modely terénu (float32) a ortofoto v několika úrovních detailu.
-- `tools/`: skripty, které data vygenerovaly (Python 3, spouštět s `-I`). Pracovní podklady a výkresy studie v repozitáři nejsou.
+- `assets/`: výškový model terénu (float32) a ortofoto pro vysokou a nízkou kvalitu.
+- `tools/`: skripty, které data vygenerovaly (Python 3, spouštět s `-I`). Po `prepare_base.py` a `site_build.py` vždy spustit `orez.py`, který model ořízne na školu a nejbližší okolí. Pracovní podklady a výkresy studie v repozitáři nejsou.
 - `SPEC.md`: datový formát prvků a rozhraní mezi moduly.
 
 Souřadnice: S-JTSK (EPSG:5514) posunuté do lokálního počátku E −680 750, N −955 580, výšky Bpv mínus 336 m.

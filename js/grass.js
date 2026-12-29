@@ -4,6 +4,7 @@
 // zeleň), na zpevněných plochách návrhu nerostou a na „přetrávněných“ místech variant ano.
 import * as THREE from 'three';
 import { VEG_TINT, MEADOW } from './terrain.js';
+import { bakedShadowLights } from './sky.js';
 
 const PATCH = 56;          // strana čtverce se stébly [m]
 const FADE0 = 15, FADE1 = 26;
@@ -100,11 +101,7 @@ export function createGrass({ terrain, quality }) {
   };
 
   const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.92, metalness: 0, side: THREE.DoubleSide });
-  const shadowCall = 'getSunShadow( sunShadowMap[ i ], sunLightShadow, UNROLLED_LOOP_INDEX )';
-  const lightsChunk = THREE.ShaderChunk.lights_fragment_begin;
-  const patchedLights = lightsChunk.includes(shadowCall)
-    ? lightsChunk.replace(shadowCall, `mix( ${shadowCall}, 1.0, vGBaked )`)
-    : lightsChunk;
+  const patchedLights = bakedShadowLights('vGBaked');
 
   mat.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);
@@ -211,7 +208,6 @@ float terrainY( vec2 lp ) {
   return {
     mesh,
     setQuality(v) { q = v; },
-    setOrtho(tex) { if (tex) uniforms.tOrthoG.value = tex; },
     setPaved(tex) { uniforms.tPaved.value = tex || blank; },
     setRegrass(tex) { uniforms.tRegrass.value = tex || blank; uniforms.uRegrassOn.value = tex ? 1 : 0; },
     // viditelné jen v kvalitě „vysoká“ a u země

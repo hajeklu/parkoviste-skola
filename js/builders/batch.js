@@ -27,6 +27,7 @@ function baseKey(m) {
   for (const t of TEX_KEYS) { const v = m[t]; k.push(v && v.isTexture ? v.uuid : ''); }
   for (const t of NUM_KEYS) { const v = m[t]; k.push(v === undefined ? '' : String(v)); }
   if (m.emissive) k.push(m.emissive.getHexString());
+  if (m.isMeshLambertMaterial) k.push(m.combine);
   if (m.normalScale) k.push(m.normalScale.x + ',' + m.normalScale.y);
   if (m.specularColor) k.push(m.specularColor.getHexString());
   if (m.sheenColor) k.push(m.sheenColor.getHexString());

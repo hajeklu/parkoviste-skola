@@ -1,24 +1,24 @@
 {
- "near": {
-  "x0": -140.0,
-  "y0": -140.0,
-  "x1": 140.0,
-  "y1": 140.0,
-  "dem": "assets/dem_near.bin",
-  "dem_w": 280,
-  "dem_h": 280,
-  "dem_note": "float32 LE, row 0 = sever (y1), hodnoty = H - H0, středy pixelů",
-  "ortho": "assets/ortho_near.jpg"
+ "area": {
+  "center": [
+   18,
+   12
+  ],
+  "fade": [
+   84,
+   104
+  ]
  },
- "mid": {
-  "x0": -600.0,
-  "y0": -600.0,
-  "x1": 600.0,
-  "y1": 600.0,
-  "dem": "assets/dem_mid.bin",
-  "dem_w": 300,
-  "dem_h": 300,
-  "dem_note": "float32 LE, row 0 = sever (y1), hodnoty = H - H0, středy pixelů",
-  "ortho": "assets/ortho_mid.jpg"
+ "near": {
+  "x0": -86,
+  "y0": -92,
+  "x1": 122,
+  "y1": 116,
+  "dem": "assets/dem_near.bin",
+  "dem_w": 208,
+  "dem_h": 208,
+  "dem_note": "float32 LE, row 0 = sever (y1), hodnoty = H - H0, st\u0159edy pixel\u016f",
+  "ortho": "assets/ortho_near.jpg",
+  "ortho_low": "assets/ortho_near_low.jpg"
  }
 }
