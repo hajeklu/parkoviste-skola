@@ -78,8 +78,15 @@ const PRESETS = {
   // od jihu přes louku: průčelí školy, hřiště, obě místa pro parkoviště a předprostor
   ptaci: {
     label: 'Ptačí pohled', pos: R(-10, -45, 48), target: R(18, 16, 0), fov: 45,
-    // na výšku (mobil): podél osy silnice od JZ, škola a obě místa pro parkoviště vyplní obraz
-    portrait: { pos: [-29.2, -24.3, 70], target: [11, 9, 0], fov: 60, fit: false },
+    // na výšku (mobil): stejný směr jako na šířku, aby byl vidět vchod; celé okolí se do úzkého obrazu
+    // nevejde, u variant A a B se proto pohled posune k jejich parkovišti
+    portrait: {
+      pos: R(-4, -42, 54), target: R(21, 12, 0), fov: 60, fit: false,
+      byVariant: {
+        A: { pos: R(-20, -36, 56), target: R(11, 13, 0) },
+        B: { pos: R(2, -42, 54), target: R(27, 12, 0) },
+      },
+    },
   },
   plan: { label: 'Shora (plán)', pos: [6, 4.97, 165], target: [6, 5, 0], fov: 38 },
   // osa asfaltu leží ~0,8 m jihovýchodně od přímky road(); pravý jízdní pruh je ±1,6 m od osy.
@@ -638,7 +645,7 @@ function resolvePreset(id, v = app.variant) {
   if (p.byVariant && p.byVariant[v]) return { ...p, ...p.byVariant[v], src: 'core-variant' };
   const dyn = p.dynamic === 'parking' && parkingPreset(p, v);
   if (dyn) return { ...dyn, src: 'dynamic' };
-  if (p.portrait && viewAspect() < 0.8) return { ...p, ...p.portrait, src: 'portrait' };
+  if (p.portrait && viewAspect() < 0.8) return { ...p, ...p.portrait, ...p.portrait.byVariant?.[v], src: 'portrait' };
   return { ...p, src: 'preset' };
 }
 app.resolvePreset = resolvePreset;
